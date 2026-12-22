@@ -179,7 +179,7 @@ export function ReferenceSectionView({
           <h2 className="text-lg font-semibold tracking-tight">{groupName}</h2>
           <Badge variant="muted">{items.length}</Badge>
         </div>
-        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
           {items.map((n) => {
             const guide = NODE_GUIDES[n.kind];
             return (
@@ -219,7 +219,7 @@ export function ReferenceSectionView({
             <h2 className="text-lg font-semibold tracking-tight">Live OS Theme Tokens</h2>
             <Badge variant="muted">{THEME_TOKENS.length}</Badge>
           </div>
-          <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
             {THEME_TOKENS.map((t) => (
               <ItemCard
                 key={t.token}
@@ -287,7 +287,7 @@ export function ReferenceSectionView({
             <h2 className="text-lg font-semibold tracking-tight">Animation Curves</h2>
             <Badge variant="muted">{MOTION_SPEC.curves.length}</Badge>
           </div>
-          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
             {MOTION_SPEC.curves.map((c) => (
               <ItemCard
                 key={c.name}
@@ -328,7 +328,7 @@ export function ReferenceSectionView({
             <h2 className="text-lg font-semibold tracking-tight">3D Primitives (`&lt;scene3d&gt;`)</h2>
             <Badge variant="muted">{PRIMITIVES_3D.length}</Badge>
           </div>
-          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+          <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
             {PRIMITIVES_3D.map((s) => (
               <ItemCard
                 key={s.enumName}

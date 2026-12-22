@@ -62,7 +62,7 @@ export default async function ReferenceSectionPage({
   };
 
   return (
-    <div className="mx-auto max-w-5xl px-6 py-10 lg:px-10">
+    <div className="mx-auto max-w-7xl px-6 py-10 lg:px-10">
       <JsonLd data={jsonLd} />
       <ReferenceSectionView section={section as RefSectionSlug} initialQuery={sp?.q || ""} />
     </div>
