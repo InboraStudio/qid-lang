@@ -1,45 +1,66 @@
 import type { Metadata } from "next";
-import { ReferenceView } from "@/components/reference-view";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
+import { REF_SECTIONS } from "@/content/reference-sections";
+import { Badge } from "@/components/ui/badge";
 import { SITE_URL } from "@/content/site";
 import { JsonLd } from "@/components/json-ld";
 
 export const metadata: Metadata = {
   title: "Language Reference",
   description:
-    "Complete searchable reference for QID (.qid): style properties, 23 node kinds, 32 named colors, live theme tokens, 29 vector icons, 8 3D primitives, motion curves, built-ins, and qidc CLI.",
+    "Browse QID (.qid) reference by category: Properties, Nodes & Widgets, Colors & Tokens, Motion & 3D, Vector Icons, Built-in Functions, and CLI commands — each with live previews, examples, and tips.",
   alternates: { canonical: "/reference" },
 };
 
-export default async function ReferencePage({
-  searchParams,
-}: {
-  searchParams: Promise<{ tab?: string; q?: string }>;
-}) {
-  const sp = await searchParams;
+export default function ReferenceHubPage() {
   const jsonLd = {
     "@context": "https://schema.org",
-    "@type": "TechArticle",
-    headline: "QID (.qid) Language Reference",
-    description: metadata.description,
-    url: `${SITE_URL}/reference`,
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
+      { "@type": "ListItem", position: 2, name: "Reference", item: `${SITE_URL}/reference` },
+    ],
   };
 
   return (
-    <div className="mx-auto max-w-6xl px-6 py-10 lg:px-10">
+    <div className="mx-auto max-w-5xl px-6 py-12 lg:px-10">
       <JsonLd data={jsonLd} />
-      <header className="mb-8 space-y-2">
+      <header className="space-y-3">
         <div className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-          Reference
+          Language Reference
         </div>
-        <h1 className="text-3xl font-semibold tracking-tight">
-          QID Language Reference
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
+          Every part of QID, grouped by type
         </h1>
-        <p className="max-w-2xl text-sm text-muted-foreground">
+        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
           Verified directly against <code className="font-mono text-xs text-foreground">tools/qidc/qidc.c</code> and{" "}
-          <code className="font-mono text-xs text-foreground">userspace/libqid/qid_runtime.h</code>. Click any color swatch or icon to copy it.
+          <code className="font-mono text-xs text-foreground">userspace/libqid/qid_runtime.h</code>. Pick any section to see every item openly with live visual previews, copyable code examples, and tips.
         </p>
       </header>
-      <ReferenceView initialTab={sp?.tab || "props"} initialQuery={sp?.q || ""} />
+
+      <div className="mt-10 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+        {REF_SECTIONS.map((sec) => (
+          <Link
+            key={sec.slug}
+            href={`/reference/${sec.slug}`}
+            className="group flex flex-col justify-between gap-4 rounded-lg border border-border bg-card/70 p-5 transition-colors hover:border-foreground/20 hover:bg-card"
+          >
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <h2 className="text-base font-semibold tracking-tight text-foreground group-hover:underline underline-offset-4">
+                  {sec.title}
+                </h2>
+                <Badge variant="muted">{sec.count}</Badge>
+              </div>
+              <p className="text-xs leading-relaxed text-muted-foreground">{sec.desc}</p>
+            </div>
+            <div className="flex items-center gap-1.5 font-mono text-[11px] text-muted-foreground group-hover:text-foreground">
+              Browse {sec.title} <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" />
+            </div>
+          </Link>
+        ))}
+      </div>
     </div>
   );
 }

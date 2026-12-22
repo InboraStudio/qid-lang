@@ -55,10 +55,9 @@ function SidebarContent({
             <ul className="space-y-0.5">
               {group.items.map((item) => {
                 const active =
-                  item.href === "/"
-                    ? pathname === "/"
-                    : pathname === item.href ||
-                      (item.href !== "/learn" && pathname.startsWith(item.href));
+                  item.href === "/" || item.href === "/learn" || item.href === "/reference"
+                    ? pathname === item.href
+                    : pathname === item.href || pathname.startsWith(`${item.href}/`);
                 const slug = item.href.replace("/learn/", "");
                 const done =
                   item.href.startsWith("/learn/") && completed.includes(slug);

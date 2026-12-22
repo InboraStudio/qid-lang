@@ -52,10 +52,22 @@ export const SIDEBAR_NAV: NavSection[] = [
     ],
   },
   {
+    title: "Language Reference",
+    items: [
+      { label: "Overview", href: "/reference" },
+      { label: "Properties", href: "/reference/properties", badge: "45" },
+      { label: "Nodes & Widgets", href: "/reference/nodes", badge: "23" },
+      { label: "Colors & Tokens", href: "/reference/colors", badge: "32" },
+      { label: "Motion & 3D", href: "/reference/motion" },
+      { label: "Vector Icons", href: "/reference/icons", badge: "29" },
+      { label: "Built-ins", href: "/reference/builtins", badge: "26" },
+      { label: "CLI & Shell", href: "/reference/cli", badge: "11" },
+    ],
+  },
+  {
     title: "Tools",
     items: [
-      { label: "Interactive Playground", href: "/playground", badge: "Try" },
-      { label: "Language Reference", href: "/reference" },
+      { label: "Interactive Playground", href: "/playground", badge: "Live" },
     ],
   },
 ];

@@ -2,6 +2,16 @@ import type { MetadataRoute } from "next";
 import { SITE_URL } from "@/content/site";
 import { LEARNING_STAGES } from "@/content/stages";
 
+const REF_SLUGS = [
+  "properties",
+  "nodes",
+  "colors",
+  "motion",
+  "icons",
+  "builtins",
+  "cli",
+];
+
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
   const base: MetadataRoute.Sitemap = [
@@ -19,5 +29,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.85,
   }));
 
-  return [...base, ...stages];
+  const refs: MetadataRoute.Sitemap = REF_SLUGS.map((slug) => ({
+    url: `${SITE_URL}/reference/${slug}`,
+    lastModified: now,
+    changeFrequency: "monthly",
+    priority: 0.8,
+  }));
+
+  return [...base, ...stages, ...refs];
 }

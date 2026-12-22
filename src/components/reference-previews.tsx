@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTheme } from "next-themes";
 import { Play, Loader2, Search } from "lucide-react";
 import { Switch, Slider, Checkbox, Progress } from "@/components/ui/inputs";
 import { cn } from "@/lib/utils";
@@ -146,6 +147,8 @@ export function LoopPreviewStrip() {
 /* ── Single rotating 3D primitive preview ───────────────────────────── */
 export function Primitive3DMiniPreview({ shape }: { shape: string }) {
   const ref = React.useRef<HTMLCanvasElement | null>(null);
+  const { resolvedTheme } = useTheme();
+  const isLight = resolvedTheme === "light";
 
   React.useEffect(() => {
     const canvas = ref.current;
@@ -226,13 +229,16 @@ export function Primitive3DMiniPreview({ shape }: { shape: string }) {
       }
     }
 
+    const bg = isLight ? "#f4f2ed" : "#0b0b0f";
+    const wire = isLight ? "#7a5724" : "#c89b54";
+
     let raf = 0;
     let a = 0.4;
     const render = () => {
       a += 0.018;
-      const w = canvas.width = 160;
-      const h = canvas.height = 100;
-      ctx.fillStyle = "#0b0b0f";
+      const w = (canvas.width = 160);
+      const h = (canvas.height = 100);
+      ctx.fillStyle = bg;
       ctx.fillRect(0, 0, w, h);
 
       const cy = Math.cos(a), sy = Math.sin(a);
@@ -246,8 +252,8 @@ export function Primitive3DMiniPreview({ shape }: { shape: string }) {
         return [w / 2 + (x1 * f) / z2, h / 2 - (y2 * f) / z2];
       };
 
-      ctx.strokeStyle = "#c89b54";
-      ctx.lineWidth = 1.1;
+      ctx.strokeStyle = wire;
+      ctx.lineWidth = isLight ? 1.25 : 1.1;
       for (const [i, j] of edges) {
         const p1 = proj(verts[i]);
         const p2 = proj(verts[j]);
@@ -260,13 +266,13 @@ export function Primitive3DMiniPreview({ shape }: { shape: string }) {
     };
     raf = requestAnimationFrame(render);
     return () => cancelAnimationFrame(raf);
-  }, [shape]);
+  }, [shape, isLight]);
 
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-border bg-[#0b0b0f] p-2.5">
+    <div className="flex items-center gap-3 rounded-lg border border-border bg-[#f4f2ed] p-2.5 dark:bg-[#0b0b0f]">
       <canvas ref={ref} width={160} height={100} className="h-[100px] w-[160px] rounded" />
-      <div className="font-mono text-[10px] leading-relaxed text-zinc-400">
-        <div className="text-zinc-200">&lt;{shape} /&gt;</div>
+      <div className="font-mono text-[10px] leading-relaxed text-zinc-600 dark:text-zinc-400">
+        <div className="font-medium text-zinc-900 dark:text-zinc-200">&lt;{shape} /&gt;</div>
         <div>Wireframe auto-spin</div>
         <div>Software Z-buffer</div>
       </div>

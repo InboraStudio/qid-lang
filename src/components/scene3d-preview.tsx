@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { useTheme } from "next-themes";
 import { Switch } from "@/components/ui/inputs";
 import { Badge } from "@/components/ui/badge";
 
@@ -170,6 +171,8 @@ function buildScene(): MeshObj[] {
 
 export function Scene3DPreview({ compact = false }: { compact?: boolean }) {
   const canvasRef = React.useRef<HTMLCanvasElement | null>(null);
+  const { resolvedTheme } = useTheme();
+  const isLight = resolvedTheme === "light";
   const [showGrid, setShowGrid] = React.useState(true);
   const [wireframe, setWireframe] = React.useState(false);
   const [autoOrbit, setAutoOrbit] = React.useState(true);
@@ -184,13 +187,15 @@ export function Scene3DPreview({ compact = false }: { compact?: boolean }) {
     showGrid: true,
     wireframe: false,
     autoOrbit: true,
+    isLight: false,
   });
 
   React.useEffect(() => {
     stateRef.current.showGrid = showGrid;
     stateRef.current.wireframe = wireframe;
     stateRef.current.autoOrbit = autoOrbit;
-  }, [showGrid, wireframe, autoOrbit]);
+    stateRef.current.isLight = isLight;
+  }, [showGrid, wireframe, autoOrbit, isLight]);
 
   React.useEffect(() => {
     const canvas = canvasRef.current;
@@ -237,11 +242,11 @@ export function Scene3DPreview({ compact = false }: { compact?: boolean }) {
         s.yaw += dt * 0.24;
       }
 
-      ctx.fillStyle = "#08080b";
+      ctx.fillStyle = s.isLight ? "#f4f2ed" : "#08080b";
       ctx.fillRect(0, 0, w, h);
 
       if (s.showGrid) {
-        ctx.strokeStyle = "rgba(255,255,255,0.065)";
+        ctx.strokeStyle = s.isLight ? "rgba(24,24,27,0.10)" : "rgba(255,255,255,0.065)";
         ctx.lineWidth = 1;
         const gy = -1.25;
         for (let i = -4; i <= 4; i++) {
@@ -346,11 +351,11 @@ export function Scene3DPreview({ compact = false }: { compact?: boolean }) {
   }, []);
 
   return (
-    <div className="overflow-hidden rounded-lg border border-border bg-[#0b0b0e]">
-      <div className="flex items-center justify-between border-b border-border/80 bg-[#0f0f13] px-3.5 py-2">
+    <div className="overflow-hidden rounded-lg border border-border bg-[#f4f2ed] dark:bg-[#0b0b0e]">
+      <div className="flex items-center justify-between border-b border-border/80 bg-[#eceae4] px-3.5 py-2 dark:bg-[#0f0f13]">
         <div className="flex items-center gap-2">
-          <span className="h-2 w-2 rounded-full bg-[#8fb89a]" />
-          <span className="font-mono text-[11px] text-zinc-300">scene3d.qid</span>
+          <span className="h-2 w-2 rounded-full bg-[#6b9e78]" />
+          <span className="font-mono text-[11px] text-zinc-700 dark:text-zinc-300">scene3d.qid</span>
         </div>
         <Badge variant="muted">6 Primitives</Badge>
       </div>
@@ -378,11 +383,11 @@ export function Scene3DPreview({ compact = false }: { compact?: boolean }) {
         }}
       >
         <canvas ref={canvasRef} className="block h-full w-full" />
-        <span className="pointer-events-none absolute bottom-2.5 right-3 rounded bg-black/60 px-2 py-0.5 font-mono text-[10px] text-zinc-400">
+        <span className="pointer-events-none absolute bottom-2.5 right-3 rounded bg-background/80 px-2 py-0.5 font-mono text-[10px] text-muted-foreground border border-border/60">
           Drag to orbit · Scroll to zoom
         </span>
       </div>
-      <div className="flex flex-wrap items-center gap-4 border-t border-border/80 bg-[#0f0f13] px-3.5 py-2.5 text-xs text-zinc-300">
+      <div className="flex flex-wrap items-center gap-4 border-t border-border/80 bg-[#eceae4] px-3.5 py-2.5 text-xs text-zinc-700 dark:bg-[#0f0f13] dark:text-zinc-300">
         <label className="flex items-center gap-2 cursor-pointer">
           <Switch checked={showGrid} onCheckedChange={setShowGrid} />
           <span>Grid</span>

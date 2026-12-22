@@ -39,14 +39,14 @@ const ITEMS: SearchItem[] = [
   ...NODE_KINDS.map((n) => ({
     label: `${n.kind} (${n.tags.split(",")[0]})`,
     hint: n.description,
-    href: `/reference?tab=nodes&q=${encodeURIComponent(n.kind)}`,
+    href: `/reference/nodes?q=${encodeURIComponent(n.kind)}`,
     group: "Nodes",
     icon: Hash,
   })),
   ...BUILTINS.map((b) => ({
     label: b.signature,
     hint: b.description,
-    href: `/reference?tab=builtins&q=${encodeURIComponent(b.signature.split("(")[0])}`,
+    href: `/reference/builtins?q=${encodeURIComponent(b.signature.split("(")[0])}`,
     group: "Built-ins",
     icon: Hash,
   })),

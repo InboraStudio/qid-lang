@@ -13,7 +13,14 @@
 - [Stage 6 — OS Shell & C FFI](https://qid-lang.vercel.app/learn/os-shell-and-ffi)
 - [Interactive Playground](https://qid-lang.vercel.app/playground): Live demos with `.qid` source and emitted C99.
 - [Compiler & Runtime Workflow](https://qid-lang.vercel.app/workflow): End-to-end `qidc` pipeline and CLI commands.
-- [Language Reference](https://qid-lang.vercel.app/reference): Full searchable spec of properties, 23 nodes, colors, icons, motion curves, 3D primitives, and built-ins.
+- [Language Reference](https://qid-lang.vercel.app/reference): Grouped hub for every part of QID.
+  - [Properties](https://qid-lang.vercel.app/reference/properties)
+  - [Nodes & Widgets](https://qid-lang.vercel.app/reference/nodes)
+  - [Colors & Tokens](https://qid-lang.vercel.app/reference/colors)
+  - [Motion & 3D](https://qid-lang.vercel.app/reference/motion)
+  - [Vector Icons](https://qid-lang.vercel.app/reference/icons)
+  - [Built-in Functions](https://qid-lang.vercel.app/reference/builtins)
+  - [CLI & Shell](https://qid-lang.vercel.app/reference/cli)
 
 ## Extended Context
 - [Full Specification (llms-full.txt)](https://qid-lang.vercel.app/llms-full.txt)
