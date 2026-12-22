@@ -1,0 +1,57 @@
+# QID (.qid) — Complete Language Reference (GEO / AI Context)
+
+Entity: QID (Quin Interface Design Language), file extension `.qid`.
+Creator: Inbora Studio (Dr Chamyoung / Alok).
+Compiler: `qidc` (`tools/qidc/qidc.c`).
+Runtime: `libqid.a` (`userspace/libqid/qid_runtime.{h,c}`, `qid_3d.c`).
+Target: Native C99 Ring-3 executables for Quin OS and QuinLand.
+
+## Core Architecture
+- Zero JavaScript VM, zero runtime CSS parser, zero virtual DOM diffing.
+- Flat retained-mode node graph (`QID_MAX_NODES = 256`, `QID_MAX_CHILD = 24`).
+- Integer Flex and Grid layout solver with `colSpan`, `grow`, `flex-wrap`, and `overflow: scroll`.
+- Event-driven partial damage rectangle redraws; 0% idle CPU when animations settle.
+
+## Three Syntax Styles
+1. **CSS-block style** (`bar.qid`, `notifyd.qid`): `window`/`layer`, `style {}`, `for i in 1..6`, `extern fn`.
+2. **JSX / React style** (`tony.qid`): inline JSX attributes and `{var}` interpolation.
+3. **Hybrid `.class` + JSX** (`hello_hybrid.qid`, `v5_showcase.qid`, recommended): `tokens {}`, nested `.class` blocks, `hover {}`, `active {}`, `@media (max-width: ...)` paired with JSX structure.
+
+## Design System
+- Static design tokens: `tokens { --bg: #0D0F14; }` referenced with `var(--bg)`.
+- Live OS theme tokens: `theme.surface`, `theme.surface_alt`, `theme.text`, `theme.text_muted`, `theme.border`, `theme.accent`, `theme.accent_soft`, `theme.hover`, `theme.warn`.
+- 32+ built-in color words (`white`, `silver`, `ice`, `cream`, `black`, `midnight`, `obsidian`, `charcoal`, `navy`, `graphite`, `slate`, `gray`, `blue`, `sky`, `cyan`, `teal`, `mint`, `emerald`, `green`, `lime`, `indigo`, `violet`, `purple`, `lavender`, `pink`, `rose`, `red`, `coral`, `orange`, `gold`, `amber`, `yellow`).
+- Surfaces: 2-stop and 3-stop linear, radial, and conic gradients; `pattern: dots | grid`; `glass: dark | light` with `glass-blur`; `sheen: subtle | bright`; `glow`; `shadow: none | soft | medium | deep`.
+- Per-side accent borders (`border-top/right/bottom/left`) and asymmetric 4-corner radii (`border-corner: 16px 4px 16px 4px`).
+
+## 23 Built-in Node Kinds
+Layout: `Box`, `Card`, `Row`, `Col`, `Grid`, `Spacer`, `Divider`.
+Content: `Text`, `Badge`, `Circle`, `Icon` (29 vector icons), `Image` (`cover|contain|fill`).
+Controls: `Button`, `Toggle`, `Checkbox`, `Slider`, `Input` (supports `type="password"`), `Select`, `Tabs`.
+Visual & 3D: `Progress`, `Ring`, `Spinner`, `Scene3D`.
+
+## Motion Engine
+- Curves: `none`, `linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`, `smooth`, `spring`, `bouncy`.
+- Entrances (`enter:`): `fade`, `slide-up`, `slide-down`, `slide-left`, `slide-right`, `pop` (plus `enter-speed` and `delay`).
+- Loops (`loop:`): `pulse`, `float`, `breathe`, `shimmer`.
+- Interactions: `hover { bg, border-color, color, lift, scale, glow }` and `active { bg, border-color, scale }`.
+
+## Declarative 3D (`<scene3d>`)
+- Software Z-buffered rasterizer (`qid_3d.c`) with near-plane clipping, orbit camera drag, and wheel zoom.
+- Limits: `QID_MAX_SCENES = 4`, `QID_MAX_3D_OBJS = 32`.
+- 8 primitives: `cube`, `sphere`, `pyramid`, `cone`, `cylinder`, `torus`, `diamond`, `plane`.
+- Props: `color`, `size`, `pos`, `rot`, `spin`, `metal`, `wire`.
+
+## Built-in Standard Library
+- State/Math: `toggle`, `inc`, `dec`, `cycle`, `set`, `clamp`, `min`, `max`, `abs`.
+- Lists: `push`, `pop`, `remove`, `clear`, `len`, plus `<each item in list>`.
+- Strings: `str_eq`, `str_has`, `str_len`.
+- File I/O: `load_file`, `save_file`, `file_exists`, `dir_count`.
+- OS & Shell: `notify`, `launch`, `copy`, `paste`, `open_windows`, `uptime`, `now_ms`, `switch_ws`, `switch_session`, `quit`.
+
+## CLI & Syscalls
+- `qidc check app.qid` — validate syntax and bindings.
+- `qidc emit app.qid -o app.gen.c` — emit readable C99 source.
+- `qidc build app.qid -o app.elf` — build native Ring-3 executable.
+- QuinLand syscalls: `SYS_SHELL_CTL (591)`, `SYS_SHELL_LAYER (592)`, `SYS_SHELL_EVENT (593)`.
+- Packaging: `python3 tools/pack-quinland.py` creates signed `.qpk` packs.

@@ -1,0 +1,141 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* Light mode — Notion warm paper */
+  :root {
+    --background: 40 16% 98%;
+    --foreground: 240 6% 10%;
+    --sidebar: 40 14% 96%;
+    --sidebar-border: 40 8% 89%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 6% 10%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 6% 10%;
+    --primary: 240 6% 10%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 40 10% 94%;
+    --secondary-foreground: 240 6% 12%;
+    --muted: 40 10% 94%;
+    --muted-foreground: 240 4% 44%;
+    --accent: 40 10% 93%;
+    --accent-foreground: 240 6% 10%;
+    --destructive: 0 58% 46%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 40 8% 88%;
+    --input: 40 8% 86%;
+    --ring: 240 5% 40%;
+    --radius: 0.5rem;
+  }
+
+  /* Dark mode — True obsidian & mature graphite (Notion Dark × Quin Graphite) */
+  .dark {
+    --background: 240 10% 3.5%;       /* #08080a — deep, calm, truly dark */
+    --foreground: 240 6% 93%;         /* #ececef — crisp off-white, not harsh */
+    --sidebar: 240 9% 4.8%;           /* #0b0b0d */
+    --sidebar-border: 240 5% 12.5%;   /* #1e1e21 */
+    --card: 240 8% 6.4%;              /* #0f0f12 */
+    --card-foreground: 240 6% 93%;
+    --popover: 240 8% 7.2%;           /* #111114 */
+    --popover-foreground: 240 6% 93%;
+    --primary: 240 6% 93%;            /* #ececef */
+    --primary-foreground: 240 10% 4%; /* #09090b */
+    --secondary: 240 6% 10%;          /* #18181b */
+    --secondary-foreground: 240 5% 86%;
+    --muted: 240 6% 9.5%;             /* #17171a */
+    --muted-foreground: 240 4% 55%;   /* #88888f */
+    --accent: 240 6% 12%;             /* #1d1d21 */
+    --accent-foreground: 240 6% 94%;
+    --destructive: 0 42% 45%;
+    --destructive-foreground: 0 0% 96%;
+    --border: 240 5% 13.5%;           /* #212124 — razor hairline */
+    --input: 240 5% 15%;              /* #242428 */
+    --ring: 240 5% 45%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  ::selection {
+    background-color: rgba(168, 192, 220, 0.22);
+    color: inherit;
+  }
+}
+
+/* Subtle dot-grid surface inspired by QID's `pattern: dots` */
+.qid-dots {
+  background-image: radial-gradient(circle, rgba(255, 255, 255, 0.055) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+:root:not(.dark) .qid-dots {
+  background-image: radial-gradient(circle, rgba(24, 24, 27, 0.075) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+.qid-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+/* Refined, thin dark scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(128, 128, 136, 0.22);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(128, 128, 136, 0.36);
+}
+
+/* Notion-style calm heading anchors */
+.doc-prose h2,
+.doc-prose h3 {
+  scroll-margin-top: 5rem;
+}
+
+/* Restrained code syntax theme matching Quin OS Graphite/Steel/Sage */
+.tok-kw { color: #b8c7dc; font-weight: 500; }       /* muted steel blue */
+.tok-tag { color: #d8c19a; }                         /* warm sand */
+.tok-attr { color: #9c9ca6; }                        /* neutral zinc */
+.tok-prop { color: #93b0cb; }                        /* soft slate blue */
+.tok-str { color: #96b89e; }                         /* calm sage */
+.tok-num { color: #cbb28a; }                         /* muted brass */
+.tok-cmt { color: #56565f; font-style: italic; }     /* quiet graphite */
+.tok-sel { color: #c7cdd8; }                         /* silver class */
+.tok-var { color: #a7b4c9; }                         /* ice steel */
+.tok-hex { color: #d4b27a; }                         /* amber literal */
+.tok-punc { color: #6e6e78; }
+
+:root:not(.dark) .tok-kw { color: #36506e; }
+:root:not(.dark) .tok-tag { color: #7a5724; }
+:root:not(.dark) .tok-attr { color: #575761; }
+:root:not(.dark) .tok-prop { color: #2f5578; }
+:root:not(.dark) .tok-str { color: #2f6841; }
+:root:not(.dark) .tok-num { color: #845920; }
+:root:not(.dark) .tok-cmt { color: #94949e; }
+:root:not(.dark) .tok-sel { color: #1f2937; }
+:root:not(.dark) .tok-var { color: #3c5472; }
+:root:not(.dark) .tok-hex { color: #8b601f; }
+:root:not(.dark) .tok-punc { color: #8e8e98; }

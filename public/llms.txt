@@ -1,0 +1,20 @@
+# QID (.qid) — Quin Interface Design Language
+
+> Official documentation for QID (`.qid`), a human-readable declarative programming and UI design language created by Inbora Studio (Dr Chamyoung / Alok) for Quin OS and the QuinLand tiling session. QID compiles ahead-of-time via `qidc` into native C99 with zero JavaScript VM, zero runtime CSS parser, and zero virtual DOM.
+
+## Key Pages
+- [Overview](https://qid-lang.vercel.app/): Philosophy, syntax styles, live interactive preview, FAQ.
+- [Curriculum Map](https://qid-lang.vercel.app/learn): Six-stage learning path from Easy to Expert.
+- [Stage 1 — First Window & Styles](https://qid-lang.vercel.app/learn/easy-basics)
+- [Stage 2 — Design System & Layout](https://qid-lang.vercel.app/learn/design-and-layout)
+- [Stage 3 — State & Components](https://qid-lang.vercel.app/learn/state-and-components)
+- [Stage 4 — Widgets & Motion](https://qid-lang.vercel.app/learn/widgets-and-motion)
+- [Stage 5 — Declarative 3D](https://qid-lang.vercel.app/learn/declarative-3d)
+- [Stage 6 — OS Shell & C FFI](https://qid-lang.vercel.app/learn/os-shell-and-ffi)
+- [Interactive Playground](https://qid-lang.vercel.app/playground): Live demos with `.qid` source and emitted C99.
+- [Compiler & Runtime Workflow](https://qid-lang.vercel.app/workflow): End-to-end `qidc` pipeline and CLI commands.
+- [Language Reference](https://qid-lang.vercel.app/reference): Full searchable spec of properties, 23 nodes, colors, icons, motion curves, 3D primitives, and built-ins.
+
+## Extended Context
+- [Full Specification (llms-full.txt)](https://qid-lang.vercel.app/llms-full.txt)
+- [GitHub Repository](https://github.com/InboraStudio/qid-lang)
