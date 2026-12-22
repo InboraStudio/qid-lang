@@ -17,6 +17,14 @@ import {
 } from "@/content/reference";
 import { PROP_GUIDES, NODE_GUIDES, BUILTIN_GUIDES } from "@/content/reference-guides";
 import { QidVectorIcon } from "@/components/qid-live-runner";
+import {
+  CurveMiniPreview,
+  EnterPreviewStrip,
+  LoopPreviewStrip,
+  NodeMiniPreview,
+  Primitive3DMiniPreview,
+  PropertyMiniPreview,
+} from "@/components/reference-previews";
 import { CodeBlock } from "@/components/code-block";
 import { Input } from "@/components/ui/controls";
 import { Badge } from "@/components/ui/badge";
@@ -27,6 +35,7 @@ function ExpandCard({
   header,
   meta,
   description,
+  preview,
   example,
   exampleLang = "qid",
   tip,
@@ -36,6 +45,7 @@ function ExpandCard({
   header: React.ReactNode;
   meta?: React.ReactNode;
   description: string;
+  preview?: React.ReactNode;
   example?: string;
   exampleLang?: "qid" | "c" | "bash";
   tip?: string;
@@ -68,6 +78,7 @@ function ExpandCard({
 
       {open && (
         <div className="space-y-3 border-t border-border/80 bg-background/40 px-4 py-3.5">
+          {preview}
           {example && <CodeBlock code={example} lang={exampleLang} />}
           <div className="flex flex-wrap items-start justify-between gap-3">
             {tip && (
@@ -196,6 +207,7 @@ export function ReferenceView({
                 }
                 meta={<Badge variant="muted">{p.category}</Badge>}
                 description={p.notes}
+                preview={<PropertyMiniPreview property={p.property} />}
                 example={guide?.example}
                 tip={guide?.tip}
                 playgroundHref="/playground?demo=v5-showcase"
@@ -220,6 +232,7 @@ export function ReferenceView({
                 }
                 meta={<Badge variant="muted">{n.group}</Badge>}
                 description={n.description}
+                preview={<NodeMiniPreview kind={n.kind} />}
                 example={guide?.example}
                 tip={guide?.tip}
                 playgroundHref={n.kind === "Scene3D" ? "/playground?demo=scene3d" : "/playground?demo=v5-showcase"}
@@ -303,6 +316,7 @@ export function ReferenceView({
                   </>
                 }
                 description={c.feel}
+                preview={<CurveMiniPreview curve={c.name} />}
                 example={`.panel {\n    animate: ${c.name === "bouncy" || c.name === "spring" ? "320ms" : "220ms"} ${c.name};\n    hover { lift: 2px; }\n}`}
                 tip={
                   c.name === "spring"
@@ -321,11 +335,7 @@ export function ReferenceView({
               <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Entrance Transitions (`enter:`)
               </h4>
-              <div className="flex flex-wrap gap-1.5">
-                {MOTION_SPEC.enters.map((e) => (
-                  <Badge key={e} variant="default" className="px-2 py-1 text-[11px]">{e}</Badge>
-                ))}
-              </div>
+              <EnterPreviewStrip />
               <CodeBlock
                 code={`.card {\n    enter: slide-up;\n    enter-speed: 280ms;\n    delay: 60ms;\n}`}
                 lang="qid"
@@ -338,14 +348,7 @@ export function ReferenceView({
               <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                 Continuous Loops (`loop:`)
               </h4>
-              <ul className="space-y-1.5 text-xs">
-                {MOTION_SPEC.loops.map((l) => (
-                  <li key={l.name} className="flex gap-2">
-                    <span className="font-mono text-foreground">{l.name}</span>
-                    <span className="text-muted-foreground">— {l.effect}</span>
-                  </li>
-                ))}
-              </ul>
+              <LoopPreviewStrip />
               <CodeBlock
                 code={`.live-dot {\n    loop: pulse;\n    loop-speed: 1800ms;\n}`}
                 lang="qid"
@@ -367,6 +370,7 @@ export function ReferenceView({
                   </>
                 }
                 description={`Supported properties: ${s.props}`}
+                preview={<Primitive3DMiniPreview shape={s.shape} />}
                 example={`<scene3d grid={true} autoOrbit={true} camera="14, 21, 7.1">\n    <${s.shape} color="#c89b54" size="1.0" pos="0, 0, 0" spin="18, 36, 0" metal="0.75" />\n</scene3d>`}
                 tip="Keep metal between 0.35 and 0.90 for crisp software-rasterized specular highlights without washout."
                 playgroundHref="/playground?demo=scene3d"
