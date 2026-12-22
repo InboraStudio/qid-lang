@@ -55,7 +55,7 @@ function HelloPreview() {
     <PreviewChrome title="hello_hybrid.qid" meta="Interactive · live watch">
       <div className="mx-auto max-w-md rounded-2xl rounded-br-md border border-[#2a2c34] border-l-[3px] border-l-[#5e81ac] bg-[#141418]/90 p-6 text-center shadow-2xl">
         <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-[#3a3d46] bg-[#202229] font-mono text-xs font-semibold text-zinc-200">
-          {(name.trim().slice(0, 2) || "QD").toUpperCase()}
+          {((name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("")) || "QD").toUpperCase()}
         </div>
         <h4 className="text-xl font-semibold tracking-tight text-zinc-100">
           I am {name || "QID"}.

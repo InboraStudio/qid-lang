@@ -43,8 +43,8 @@ export const SIDEBAR_NAV: NavSection[] = [
   {
     title: "Learn QID",
     items: [
-      { label: "1. First Window & Styles", href: "/learn/easy-basics", badge: "Easy" },
-      { label: "2. Design System & Layout", href: "/learn/design-and-layout", badge: "Medium" },
+      { label: "1. First Window", href: "/learn/easy-basics", badge: "Easy" },
+      { label: "2. Design & Layout", href: "/learn/design-and-layout", badge: "Medium" },
       { label: "3. State & Components", href: "/learn/state-and-components", badge: "Medium+" },
       { label: "4. Widgets & Motion", href: "/learn/widgets-and-motion", badge: "Hard" },
       { label: "5. Declarative 3D", href: "/learn/declarative-3d", badge: "Hard+" },

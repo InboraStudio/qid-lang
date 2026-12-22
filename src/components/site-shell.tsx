@@ -245,15 +245,15 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-4 font-mono text-[11px]">
-            <Link href="/llms.txt" className="hover:text-foreground">
+            <a href="/llms.txt" className="hover:text-foreground">
               llms.txt
-            </Link>
-            <Link href="/llms-full.txt" className="hover:text-foreground">
+            </a>
+            <a href="/llms-full.txt" className="hover:text-foreground">
               llms-full.txt
-            </Link>
-            <Link href="/sitemap.xml" className="hover:text-foreground">
+            </a>
+            <a href="/sitemap.xml" className="hover:text-foreground">
               sitemap.xml
-            </Link>
+            </a>
             <a
               href={SITE.repoUrl}
               target="_blank"
