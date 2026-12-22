@@ -148,12 +148,12 @@ export function PlaygroundView({ initialDemo }: { initialDemo?: string }) {
             </TabsList>
 
             <TabsContent value="editor">
-              <div className="overflow-hidden rounded-lg border border-border bg-[#09090b]">
-                <div className="flex items-center justify-between border-b border-border/80 bg-[#0d0d10] px-3.5 py-2">
-                  <span className="font-mono text-[11px] text-zinc-400">
+              <div className="overflow-hidden rounded-lg border border-border bg-[#f6f5f2] dark:bg-[#09090b]">
+                <div className="flex items-center justify-between border-b border-border/80 bg-[#efede8] px-3.5 py-2 dark:bg-[#0d0d10]">
+                  <span className="font-mono text-[11px] text-zinc-600 dark:text-zinc-400">
                     {example.filename} · {lineCount} lines
                   </span>
-                  <span className="font-mono text-[10px] text-[#8fb89a]">
+                  <span className="font-mono text-[10px] text-[#2f6841] dark:text-[#8fb89a]">
                     {parsed.root
                       ? `OK · ${Object.keys(parsed.tokens).length} tokens · ${parsed.states.length} state vars`
                       : "CSS-block / layer mode"}
@@ -176,7 +176,7 @@ export function PlaygroundView({ initialDemo }: { initialDemo?: string }) {
                   }}
                   spellCheck={false}
                   aria-label="Editable QID source code"
-                  className="block h-[470px] w-full resize-y bg-[#09090b] p-4 font-mono text-[12px] leading-[1.65] text-[#e4e4e7] focus:outline-none"
+                  className="block h-[470px] w-full resize-y bg-[#f6f5f2] p-4 font-mono text-[12px] leading-[1.65] text-[#27272a] focus:outline-none dark:bg-[#09090b] dark:text-[#e4e4e7]"
                 />
               </div>
             </TabsContent>
@@ -204,7 +204,7 @@ export function PlaygroundView({ initialDemo }: { initialDemo?: string }) {
 
           {parsed.warnings.length > 0 && parsed.root && (
             <div className="mt-2.5 flex items-start gap-2 rounded-md border border-border bg-card px-3 py-2 text-[11px] text-muted-foreground">
-              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#c9ab78]" />
+              <AlertCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#8a6627] dark:text-[#c9ab78]" />
               <span>{parsed.warnings.join(" · ")}</span>
             </div>
           )}
@@ -253,7 +253,7 @@ export function PlaygroundView({ initialDemo }: { initialDemo?: string }) {
                   >
                     <span className="text-muted-foreground">{k}</span>
                     <span className="text-zinc-500">=</span>
-                    <span className="text-[#96b89e]">
+                    <span className="text-[#2f6841] dark:text-[#96b89e]">
                       {Array.isArray(v) ? `[${v.length}]` : typeof v === "string" ? `"${v.slice(0, 22)}"` : String(v)}
                     </span>
                   </span>
@@ -263,7 +263,7 @@ export function PlaygroundView({ initialDemo }: { initialDemo?: string }) {
           )}
 
           <div className="flex items-start gap-2.5 rounded-lg border border-border bg-card/60 px-3.5 py-2.5 text-xs text-muted-foreground">
-            <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#93b0cb]" />
+            <Sparkles className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2f5578] dark:text-[#93b0cb]" />
             <span>
               <strong className="font-medium text-foreground">Try editing:</strong> change a color word (<code className="font-mono text-[11px]">mint</code>, <code className="font-mono text-[11px]">amber</code>, <code className="font-mono text-[11px]">obsidian</code>), tweak <code className="font-mono text-[11px]">round: pill</code>, add a new <code className="font-mono text-[11px]">&lt;button onClick={`{inc(likes)}`}&gt;+1&lt;/button&gt;</code>, or add a <code className="font-mono text-[11px]">&lt;badge&gt;</code>.
             </span>

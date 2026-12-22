@@ -77,7 +77,7 @@ function SidebarContent({
                     >
                       <span className="flex items-center gap-2 truncate">
                         {done && (
-                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#8fb89a]" />
+                          <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#2f6841] dark:text-[#8fb89a]" />
                         )}
                         <span className="truncate">{item.label}</span>
                       </span>

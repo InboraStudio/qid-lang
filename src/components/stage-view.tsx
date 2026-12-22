@@ -22,9 +22,9 @@ import { Tabs, TabsList, TabsTrigger, TabsContent, Separator } from "@/component
 import { useStageProgress } from "@/lib/progress";
 
 const CALLOUT_META = {
-  info: { icon: Info, iconColor: "text-[#93b0cb]", label: "Note" },
-  tip: { icon: Lightbulb, iconColor: "text-[#8fb89a]", label: "Tip" },
-  warning: { icon: AlertTriangle, iconColor: "text-[#c9ab78]", label: "Important" },
+  info: { icon: Info, iconColor: "text-[#2f5578] dark:text-[#93b0cb]", label: "Note" },
+  tip: { icon: Lightbulb, iconColor: "text-[#2f6841] dark:text-[#8fb89a]", label: "Tip" },
+  warning: { icon: AlertTriangle, iconColor: "text-[#8a6627] dark:text-[#c9ab78]", label: "Important" },
   compiler: { icon: Cpu, iconColor: "text-foreground/75", label: "Compiler Fact" },
 };
 
@@ -180,7 +180,7 @@ export function StageView({
           >
             {done ? (
               <>
-                <CheckCircle2 className="h-3.5 w-3.5 text-[#8fb89a]" /> Completed
+                <CheckCircle2 className="h-3.5 w-3.5 text-[#2f6841] dark:text-[#8fb89a]" /> Completed
               </>
             ) : (
               <>

@@ -114,17 +114,17 @@ export function CodeBlock({
   return (
     <div
       className={cn(
-        "group relative overflow-hidden rounded-lg border border-border bg-[#0b0b0e] text-[#d4d4d8] dark:bg-[#09090b]",
+        "group relative overflow-hidden rounded-lg border border-border bg-[#f6f5f2] text-[#27272a] dark:bg-[#09090b] dark:text-[#d4d4d8]",
         className
       )}
     >
-      <div className="flex items-center justify-between border-b border-border/80 bg-[#0f0f13] px-3.5 py-2 dark:bg-[#0d0d10]">
+      <div className="flex items-center justify-between border-b border-border/80 bg-[#efede8] px-3.5 py-2 dark:bg-[#0d0d10]">
         <div className="flex items-center gap-2">
-          <span className="font-mono text-[11px] text-zinc-400">
+          <span className="font-mono text-[11px] text-zinc-600 dark:text-zinc-400">
             {filename || lang}
           </span>
           {filename && (
-            <span className="rounded bg-white/[0.04] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-zinc-500">
+            <span className="rounded bg-black/[0.05] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-zinc-500 dark:bg-white/[0.04]">
               {lang}
             </span>
           )}
@@ -133,11 +133,11 @@ export function CodeBlock({
           type="button"
           onClick={handleCopy}
           aria-label="Copy code"
-          className="inline-flex h-6 items-center gap-1 rounded px-2 font-mono text-[10px] text-zinc-400 transition-colors hover:bg-white/[0.06] hover:text-zinc-100"
+          className="inline-flex h-6 items-center gap-1 rounded px-2 font-mono text-[10px] text-zinc-600 transition-colors hover:bg-black/[0.06] hover:text-zinc-900 dark:text-zinc-400 dark:hover:bg-white/[0.06] dark:hover:text-zinc-100"
         >
           {copied ? (
             <>
-              <Check className="h-3 w-3 text-[#8fb89a]" />
+              <Check className="h-3 w-3 text-[#2f6841] dark:text-[#8fb89a]" />
               Copied
             </>
           ) : (
@@ -157,7 +157,7 @@ export function CodeBlock({
             {lines.map((line, i) => (
               <div key={i} className="table-row">
                 {showLineNumbers && (
-                  <span className="table-cell select-none pr-4 text-right text-[11px] text-zinc-600">
+                  <span className="table-cell select-none pr-4 text-right text-[11px] text-zinc-400 dark:text-zinc-600">
                     {i + 1}
                   </span>
                 )}
