@@ -30,6 +30,16 @@ import {
   DijkstraLab,
   MazeBacktrackLab,
 } from "@/components/logic-lab-advanced";
+import {
+  AStarMazeLab,
+  FloodFillLab,
+  NQueensLab,
+} from "@/components/logic-lab-puzzles";
+import {
+  RpnCalcLab,
+  FastPowerLab,
+  PrimeSieveLab,
+} from "@/components/logic-lab-math";
 import { cn } from "@/lib/utils";
 
 /* ── Reactive Flow ───────────────────────────────────────────────────── */
@@ -389,8 +399,15 @@ function BfsGraphLab() {
   );
 }
 
-/* ── Registry with Category Filters (21 interactive previews!) ───────── */
+/* ── Registry with Category Filters (27 interactive previews!) ───────── */
 const LABS = [
+  { id: "astar", label: "A* Pathfinding", cat: "Mazes & Grid", badge: "f = g+h", render: () => <AStarMazeLab /> },
+  { id: "maze", label: "Maze Solver", cat: "Mazes & Grid", badge: "DFS+Undo", render: () => <MazeBacktrackLab /> },
+  { id: "flood", label: "Flood Fill", cat: "Mazes & Grid", badge: "Paint BFS", render: () => <FloodFillLab /> },
+  { id: "nqueens", label: "N-Queens (4×4)", cat: "Backtracking", badge: "Undo", render: () => <NQueensLab /> },
+  { id: "rpn", label: "Expression Calc", cat: "Math & Calc", badge: "RPN Stack", render: () => <RpnCalcLab /> },
+  { id: "pow", label: "Fast Power", cat: "Math & Calc", badge: "O(log b)", render: () => <FastPowerLab /> },
+  { id: "sieve", label: "Prime Sieve", cat: "Math & Calc", badge: "2..40", render: () => <PrimeSieveLab /> },
   { id: "flow", label: "Reactive Flow", cat: "Patterns", badge: "QID", render: () => <ReactiveFlowLab /> },
   { id: "bubble", label: "Bubble Sort", cat: "Sorting", badge: "O(n²)", render: () => <BubbleSortLab /> },
   { id: "selection", label: "Selection Sort", cat: "Sorting", badge: "O(n²)", render: () => <SelectionSortLab /> },
@@ -409,16 +426,15 @@ const LABS = [
   { id: "dfs", label: "DFS Graph", cat: "Graphs", badge: "Stack", render: () => <DfsGraphLab /> },
   { id: "dijkstra", label: "Dijkstra Path", cat: "Graphs", badge: "weighted", render: () => <DijkstraLab /> },
   { id: "dp", label: "Fibonacci DP", cat: "DP", badge: "O(n)", render: () => <FibonacciDpLab /> },
-  { id: "maze", label: "Maze Solver", cat: "Backtracking", badge: "DFS+Undo", render: () => <MazeBacktrackLab /> },
   { id: "window", label: "Sliding Window", cat: "Patterns", badge: "O(n)", render: () => <SlidingWindowLab /> },
   { id: "twoptr", label: "Two Pointers", cat: "Patterns", badge: "O(n)", render: () => <TwoPointersLab /> },
 ] as const;
 
-const CATS = ["All", "Sorting", "Searching", "Structures", "Trees", "Graphs", "DP", "Backtracking", "Patterns"] as const;
+const CATS = ["All", "Mazes & Grid", "Math & Calc", "Sorting", "Searching", "Structures", "Trees", "Graphs", "DP", "Backtracking", "Patterns"] as const;
 
 export function LogicLabView() {
   const [cat, setCat] = React.useState<(typeof CATS)[number]>("All");
-  const [activeId, setActiveId] = React.useState<string>("bubble");
+  const [activeId, setActiveId] = React.useState<string>("astar");
 
   const visible = cat === "All" ? LABS : LABS.filter((l) => l.cat === cat);
   const current = visible.find((l) => l.id === activeId) || visible[0];

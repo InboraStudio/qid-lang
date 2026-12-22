@@ -4,9 +4,9 @@ import { SITE_URL } from "@/content/site";
 import { JsonLd } from "@/components/json-ld";
 
 export const metadata: Metadata = {
-  title: "Logic & DSA Animation Lab (21 Interactive Previews)",
+  title: "Logic & DSA Animation Lab (27 Interactive Previews)",
   description:
-    "21 animated visualizers with synchronized code highlights across Sorting, Searching, Trees, Heaps, Hashing, Graphs, Dynamic Programming, Backtracking, Sliding Window, Two Pointers, and Reactive Flow.",
+    "27 animated visualizers with synchronized code highlights: A* Pathfinding, Maze Solver, Flood Fill, N-Queens, RPN Expression Calc, Fast Power, Prime Sieve, Sorting, Searching, Trees, Heaps, Hash Map, Graphs, DP, Sliding Window, Two Pointers, and Reactive Flow.",
   alternates: { canonical: "/logic-lab" },
 };
 

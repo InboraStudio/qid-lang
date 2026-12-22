@@ -192,7 +192,7 @@ export default function ReleasesPage() {
 
         <div className="flex flex-wrap gap-4 pt-1 text-xs">
           <Link href="/logic-lab" className="font-mono text-foreground underline underline-offset-4">
-            Open Logic &amp; DSA Lab (21 previews) →
+            Open Logic &amp; DSA Lab (27 previews) →
           </Link>
           <Link href="/reference" className="font-mono text-muted-foreground underline underline-offset-4 hover:text-foreground">
             Browse Language Reference →
