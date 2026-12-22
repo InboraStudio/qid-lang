@@ -18,6 +18,18 @@ import {
   DfsGraphLab,
   TwoPointersLab,
 } from "@/components/logic-lab-extra";
+import {
+  BstLab,
+  TreeTraversalLab,
+  MinHeapLab,
+  HashMapLab,
+} from "@/components/logic-lab-trees-hash";
+import {
+  FibonacciDpLab,
+  SlidingWindowLab,
+  DijkstraLab,
+  MazeBacktrackLab,
+} from "@/components/logic-lab-advanced";
 import { cn } from "@/lib/utils";
 
 /* ── Reactive Flow ───────────────────────────────────────────────────── */
@@ -377,7 +389,7 @@ function BfsGraphLab() {
   );
 }
 
-/* ── Registry with Category Filters (13 interactive previews!) ───────── */
+/* ── Registry with Category Filters (21 interactive previews!) ───────── */
 const LABS = [
   { id: "flow", label: "Reactive Flow", cat: "Patterns", badge: "QID", render: () => <ReactiveFlowLab /> },
   { id: "bubble", label: "Bubble Sort", cat: "Sorting", badge: "O(n²)", render: () => <BubbleSortLab /> },
@@ -389,12 +401,20 @@ const LABS = [
   { id: "binary", label: "Binary Search", cat: "Searching", badge: "O(log n)", render: () => <BinarySearchLab /> },
   { id: "sq", label: "Stack & Queue", cat: "Structures", badge: "LIFO/FIFO", render: () => <StackQueueLab /> },
   { id: "linked", label: "Linked List", cat: "Structures", badge: "pointers", render: () => <LinkedListLab /> },
+  { id: "heap", label: "Min-Heap", cat: "Structures", badge: "O(log n)", render: () => <MinHeapLab /> },
+  { id: "hashmap", label: "Hash Map", cat: "Structures", badge: "chaining", render: () => <HashMapLab /> },
+  { id: "bst", label: "BST Search", cat: "Trees", badge: "O(log n)", render: () => <BstLab /> },
+  { id: "traverse", label: "Tree Traversals", cat: "Trees", badge: "DFS ×3", render: () => <TreeTraversalLab /> },
   { id: "bfs", label: "BFS Graph", cat: "Graphs", badge: "Queue", render: () => <BfsGraphLab /> },
   { id: "dfs", label: "DFS Graph", cat: "Graphs", badge: "Stack", render: () => <DfsGraphLab /> },
+  { id: "dijkstra", label: "Dijkstra Path", cat: "Graphs", badge: "weighted", render: () => <DijkstraLab /> },
+  { id: "dp", label: "Fibonacci DP", cat: "DP", badge: "O(n)", render: () => <FibonacciDpLab /> },
+  { id: "maze", label: "Maze Solver", cat: "Backtracking", badge: "DFS+Undo", render: () => <MazeBacktrackLab /> },
+  { id: "window", label: "Sliding Window", cat: "Patterns", badge: "O(n)", render: () => <SlidingWindowLab /> },
   { id: "twoptr", label: "Two Pointers", cat: "Patterns", badge: "O(n)", render: () => <TwoPointersLab /> },
 ] as const;
 
-const CATS = ["All", "Sorting", "Searching", "Structures", "Graphs", "Patterns"] as const;
+const CATS = ["All", "Sorting", "Searching", "Structures", "Trees", "Graphs", "DP", "Backtracking", "Patterns"] as const;
 
 export function LogicLabView() {
   const [cat, setCat] = React.useState<(typeof CATS)[number]>("All");

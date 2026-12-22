@@ -12,7 +12,7 @@
 - [Stage 5 — Declarative 3D](https://qid-lang.vercel.app/learn/declarative-3d)
 - [Stage 6 — OS Shell & C FFI](https://qid-lang.vercel.app/learn/os-shell-and-ffi)
 - [Interactive Playground](https://qid-lang.vercel.app/playground): Live editable demos with `.qid` source and emitted C99.
-- [Logic & DSA Animation Lab](https://qid-lang.vercel.app/logic-lab): 13 animated visualizers (Reactive Flow, Bubble/Selection/Insertion/Merge/Quick Sort, Linear & Binary Search, Stack & Queue, Linked List, BFS & DFS Graphs, Two Pointers) with synchronized code highlights.
+- [Logic & DSA Animation Lab](https://qid-lang.vercel.app/logic-lab): 21 animated visualizers across Sorting, Searching, Structures (Stack/Queue/Linked List/Min-Heap/Hash Map), Trees (BST/Traversals), Graphs (BFS/DFS/Dijkstra), DP (Fibonacci), Backtracking (Maze Solver), Sliding Window, Two Pointers, and Reactive Flow.
 - [Release Notes — Alpha 2.4](https://qid-lang.vercel.app/releases): QID v5 Chill UI Kit (`color-mix()`, `hsl()`, `calc()`, `exit:`, `tooltip`, `<modal>`, `<textarea>`, virtualized `<list>`, `qid_parse.h`) and QuinLand stability fixes.
 - [Compiler & Runtime Workflow](https://qid-lang.vercel.app/workflow): End-to-end `qidc` pipeline and CLI commands.
 - [Language Reference](https://qid-lang.vercel.app/reference): Grouped hub for every part of QID.
