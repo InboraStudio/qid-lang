@@ -4,9 +4,9 @@ import { SITE_URL } from "@/content/site";
 import { JsonLd } from "@/components/json-ld";
 
 export const metadata: Metadata = {
-  title: "Interactive Playground",
+  title: "Interactive Live Playground",
   description:
-    "Explore real .qid source files side by side with interactive live output and emitted AOT C99 code — from Hello Hybrid to declarative 3D scenes and QuinLand status bars.",
+    "Edit real .qid code in your browser and preview live UI output, reactive state changes, and generated AOT C99 in real time — from Hello Hybrid to 3D scenes.",
   alternates: { canonical: "/playground" },
 };
 
