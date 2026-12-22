@@ -127,10 +127,13 @@ export default function HomePage() {
       <JsonLd data={howToJsonLd} />
 
       <section className="space-y-6">
-        <div className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 font-mono text-[11px] text-muted-foreground">
+        <Link
+          href="/releases"
+          className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 font-mono text-[11px] text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground"
+        >
           <span className="h-1.5 w-1.5 rounded-full bg-[#6b9e78]" />
-          <span>Quin Interface Design · {SITE.version} · Native AOT C99</span>
-        </div>
+          <span>Alpha 2.4 · QID v5 Chill UI Kit &amp; QuinLand · Release Notes →</span>
+        </Link>
 
         <div className="space-y-4">
           <h1 className="max-w-3xl text-4xl font-semibold tracking-tight text-foreground sm:text-5xl sm:leading-[1.08]">
@@ -151,8 +154,11 @@ export default function HomePage() {
           <Button asChild variant="outline" size="lg">
             <Link href="/playground">Open Playground</Link>
           </Button>
+          <Button asChild variant="outline" size="lg">
+            <Link href="/logic-lab">Logic &amp; DSA Lab</Link>
+          </Button>
           <Button asChild variant="ghost" size="lg">
-            <Link href="/reference">Language Reference</Link>
+            <Link href="/reference">Reference</Link>
           </Button>
         </div>
 

@@ -38,6 +38,7 @@ export const SIDEBAR_NAV: NavSection[] = [
       { label: "Overview", href: "/" },
       { label: "Curriculum Map", href: "/learn" },
       { label: "Workflow Pipeline", href: "/workflow", badge: "Live" },
+      { label: "Release Notes", href: "/releases", badge: "2.4" },
     ],
   },
   {
@@ -68,6 +69,7 @@ export const SIDEBAR_NAV: NavSection[] = [
     title: "Tools",
     items: [
       { label: "Interactive Playground", href: "/playground", badge: "Live" },
+      { label: "Logic & DSA Lab", href: "/logic-lab", badge: "5" },
     ],
   },
 ];
@@ -75,6 +77,7 @@ export const SIDEBAR_NAV: NavSection[] = [
 export const TOP_NAV = [
   { label: "Learn", href: "/learn" },
   { label: "Playground", href: "/playground" },
-  { label: "Workflow", href: "/workflow" },
+  { label: "Logic Lab", href: "/logic-lab" },
   { label: "Reference", href: "/reference" },
+  { label: "Releases", href: "/releases" },
 ] as const;

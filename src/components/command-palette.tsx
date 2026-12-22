@@ -20,6 +20,8 @@ const ITEMS: SearchItem[] = [
   { label: "Overview", hint: "QID home & quick start", href: "/", group: "Pages", icon: BookOpen },
   { label: "Curriculum Map", hint: "Easy to Expert learning path", href: "/learn", group: "Pages", icon: BookOpen },
   { label: "Interactive Playground", hint: "Live previews & C99 output", href: "/playground", group: "Pages", icon: Code2 },
+  { label: "Logic & DSA Lab", hint: "5 animated previews with synced code", href: "/logic-lab", group: "Pages", icon: Cpu },
+  { label: "Release Notes (Alpha 2.4)", hint: "QID v5 Chill UI Kit & fixes", href: "/releases", group: "Pages", icon: BookOpen },
   { label: "Workflow Pipeline", hint: "qidc compiler & runtime stages", href: "/workflow", group: "Pages", icon: Cpu },
   { label: "Language Reference", hint: "Properties, colors, icons & CLI", href: "/reference", group: "Pages", icon: Layers },
   ...LEARNING_STAGES.map((s) => ({
