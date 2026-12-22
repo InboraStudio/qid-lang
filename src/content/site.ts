@@ -69,7 +69,7 @@ export const SIDEBAR_NAV: NavSection[] = [
     title: "Tools",
     items: [
       { label: "Interactive Playground", href: "/playground", badge: "Live" },
-      { label: "Logic & DSA Lab", href: "/logic-lab", badge: "5" },
+      { label: "Logic & DSA Lab", href: "/logic-lab", badge: "13" },
     ],
   },
 ];
