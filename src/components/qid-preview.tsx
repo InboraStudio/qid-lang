@@ -53,7 +53,7 @@ function HelloPreview() {
 
   return (
     <PreviewChrome title="hello_hybrid.qid" meta="Interactive · live watch">
-      <div className="mx-auto max-w-md rounded-2xl rounded-br-md border border-[#2a2c34] border-l-[3px] border-l-[#5e81ac] bg-[#141418]/90 p-6 text-center shadow-2xl">
+      <div className="mx-auto max-w-md rounded-xl border border-[#27272e] bg-[#131316]/95 p-6 text-center shadow-2xl">
         <div className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-[#3a3d46] bg-[#202229] font-mono text-xs font-semibold text-zinc-200">
           {((name.trim().split(/\s+/).slice(0, 2).map((w) => w[0]).join("")) || "QD").toUpperCase()}
         </div>
@@ -242,7 +242,7 @@ function ControlCenterPreview() {
           <Badge variant={dnd ? "hard" : "easy"}>{dnd ? "QUIET" : "ONLINE"}</Badge>
         </div>
 
-        <div className="flex items-center gap-4 rounded-xl rounded-tr-sm border border-[#2a2b32] bg-[#141418]/90 p-3.5">
+        <div className="flex items-center gap-4 rounded-xl border border-[#27272e] bg-[#131316]/95 p-3.5">
           <div className="relative h-14 w-14 shrink-0">
             <svg viewBox="0 0 60 60" className="h-14 w-14 -rotate-90">
               <circle cx="30" cy="30" r={r} fill="none" stroke="#25252b" strokeWidth="5" />
@@ -333,7 +333,7 @@ function MotionPreview() {
   return (
     <PreviewChrome title="motion_demo.qid" meta={`curve: ${curveLabel} · 0% idle CPU`}>
       <div className="space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#2c2c34] border-l-[3px] border-l-[#6b9e78] bg-[#141418]/90 px-4 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#27272e] bg-[#131316]/95 px-4 py-3">
           <div className="flex items-center gap-3">
             <div className="flex h-9 w-9 animate-qid-float items-center justify-center rounded-full border border-[#424550] bg-[#202229] font-mono text-xs font-semibold text-zinc-100">
               M
@@ -408,8 +408,7 @@ function MotionPreview() {
           ].map((tile) => (
             <div
               key={tile.label}
-              className="rounded-xl border border-[#2a2a31] bg-[#141418]/90 p-3.5 transition-transform duration-200 hover:-translate-y-1"
-              style={{ borderTop: `2px solid ${tile.accent}` }}
+              className="rounded-xl border border-[#27272e] bg-[#131316]/95 p-3.5 transition-transform duration-200 hover:-translate-y-1"
             >
               <div className="text-[11px] font-medium text-zinc-200">{tile.label}</div>
               <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#24242b]">
@@ -430,7 +429,7 @@ function MotionPreview() {
         </div>
 
         {showNote && (
-          <div className="rounded-lg border border-[#2d323e] border-l-[3px] border-l-[#5e81ac] bg-[#12141a] px-3.5 py-2.5 text-xs text-zinc-300">
+          <div className="rounded-lg border border-[#27272e] bg-[#121216] px-3.5 py-2.5 text-xs text-zinc-300">
             <span className="inline-flex items-center gap-1.5 font-medium text-zinc-100">
               <Sparkles className="h-3 w-3 text-[#93b0cb]" />
               Re-triggered entrance
@@ -483,7 +482,7 @@ function NotesPreview() {
           ))}
         </div>
 
-        <div className="space-y-2 rounded-xl border border-[#2a2d36] border-l-[3px] border-l-[#5e81ac] bg-[#14151a] p-3.5">
+        <div className="space-y-2 rounded-xl border border-[#27272e] bg-[#131316] p-3.5">
           <div className="flex items-center justify-between text-[10px] font-mono text-zinc-400">
             <span>/tmp/qid_note.txt</span>
             <span className="text-[#8fb89a]">{status}</span>
@@ -550,7 +549,7 @@ function NotesPreview() {
             notes.map((n, i) => (
               <div
                 key={`${n}-${i}`}
-                className="flex items-center gap-2.5 rounded-md border border-[#262933] border-l-2 border-l-[#6b9e78] bg-[#15171d] px-3 py-1.5 text-xs text-zinc-200"
+                className="flex items-center gap-2.5 rounded-md border border-[#24242a] bg-[#141418] px-3 py-1.5 text-xs text-zinc-200"
               >
                 <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#6b9e78]" />
                 <span className="truncate">{n}</span>

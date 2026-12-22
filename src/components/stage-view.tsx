@@ -22,10 +22,10 @@ import { Tabs, TabsList, TabsTrigger, TabsContent, Separator } from "@/component
 import { useStageProgress } from "@/lib/progress";
 
 const CALLOUT_META = {
-  info: { icon: Info, border: "border-l-[#5e81ac]", label: "Note" },
-  tip: { icon: Lightbulb, border: "border-l-[#6b9e78]", label: "Tip" },
-  warning: { icon: AlertTriangle, border: "border-l-[#c89b54]", label: "Important" },
-  compiler: { icon: Cpu, border: "border-l-[#93b0cb]", label: "Compiler Fact" },
+  info: { icon: Info, iconColor: "text-[#93b0cb]", label: "Note" },
+  tip: { icon: Lightbulb, iconColor: "text-[#8fb89a]", label: "Tip" },
+  warning: { icon: AlertTriangle, iconColor: "text-[#c9ab78]", label: "Important" },
+  compiler: { icon: Cpu, iconColor: "text-foreground/75", label: "Compiler Fact" },
 };
 
 export function StageView({
@@ -60,7 +60,7 @@ export function StageView({
           <h1 className="text-3xl font-semibold tracking-tight text-foreground sm:text-[34px]">
             {stage.title}
           </h1>
-          <div className="rounded-lg border border-border border-l-[3px] border-l-foreground/40 bg-card/70 px-4 py-3 text-sm leading-relaxed text-muted-foreground">
+          <div className="rounded-lg border border-border bg-card/70 px-4 py-3 text-sm leading-relaxed text-muted-foreground">
             <span className="font-mono text-[10px] uppercase tracking-wider text-foreground/80">
               Summary ·{" "}
             </span>
@@ -145,9 +145,9 @@ export function StageView({
                 const Icon = meta.icon;
                 return (
                   <div
-                    className={`mt-2 flex gap-3 rounded-lg border border-border border-l-[3px] bg-card/60 px-4 py-3 text-xs leading-relaxed text-muted-foreground ${meta.border}`}
+                    className="mt-2 flex gap-3 rounded-lg border border-border bg-card/60 px-4 py-3 text-xs leading-relaxed text-muted-foreground"
                   >
-                    <Icon className="mt-0.5 h-4 w-4 shrink-0 text-foreground/75" />
+                    <Icon className={`mt-0.5 h-4 w-4 shrink-0 ${meta.iconColor}`} />
                     <div>
                       <div className="font-medium text-foreground">{sec.callout.title}</div>
                       <p className="mt-1">{sec.callout.body}</p>
