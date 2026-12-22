@@ -411,7 +411,7 @@ export function ReferenceSectionView({
           <h2 className="text-lg font-semibold tracking-tight">{groupName}</h2>
           <Badge variant="muted">{items.length}</Badge>
         </div>
-        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3.5 md:grid-cols-2 lg:grid-cols-3">
           {items.map((b) => {
             const guide = BUILTIN_GUIDES[b.signature];
             return (
