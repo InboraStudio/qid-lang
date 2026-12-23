@@ -1,0 +1,22 @@
+app Pictures {
+    let found = (files.list("~/Pictures") ?? []).filter(f => f.picture != nil)
+    state shown = nil
+
+    <window title="Pictures" width={640} height={420} background={surface} color={on-surface}>
+        <scroll width="fill" height="fill" padding={16}>
+            <grid columns={3} gap={12} width="fill">
+                <each f in found key={f.path}>
+                    <col gap={6} width="fill" on-click={ shown = f }>
+                        <image height={120} width="fill" src={f.picture} fit="cover" radius={14} />
+                        <row width="fill"><text size={12} lines={1} grow={1}>{f.name}</text><text size={12} color={on-surface-variant}>{size(f.size)}</text></row>
+                    </col>
+                </each>
+            </grid>
+        </scroll>
+        <if when={shown != nil}>
+            <box width="fill" height="fill" background={alpha(#000000, 0.8)} enter="fade 200ms" exit="fade 150ms" on-click={ shown = nil }>
+                <image place="center" width="86%" height="86%" src={shown?.large} fit="contain" radius={14} />
+            </box>
+        </if>
+    </window>
+}

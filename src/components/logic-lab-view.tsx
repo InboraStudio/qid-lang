@@ -40,27 +40,18 @@ import {
   FastPowerLab,
   PrimeSieveLab,
 } from "@/components/logic-lab-math";
+import { QidExample } from "@/components/qid-example";
+import { PROGRAMS, sourceOf, nameOf, filesOf } from "@/content/programs";
 import { cn } from "@/lib/utils";
 
 /* ── Reactive Flow ───────────────────────────────────────────────────── */
-const FLOW_LINES = [
-  "window Pricing() {",
-  "    int price = 25;",
-  "    int qty = 3;",
-  "    derived total = price * qty;",
-  "    watch total {",
-  '        badge = total >= 100 ? "Bulk" : "Std";',
-  "    }",
-  "    return <button onClick={inc(qty)}>+1</button>;",
-  "}",
-];
 
 function ReactiveFlowLab() {
   const [price, setPrice] = React.useState(25);
   const [qty, setQty] = React.useState(3);
   const [activeLine, setActiveLine] = React.useState(0);
   const [pulsed, setPulsed] = React.useState<string>("");
-  const [msg, setMsg] = React.useState("Click a control to watch state propagate through derived & watch blocks.");
+  const [msg, setMsg] = React.useState("Click a control to watch state reach the let and the watch.");
   const [tag, setTag] = React.useState("idle");
   const timers = React.useRef<number[]>([]);
 
@@ -78,20 +69,20 @@ function ReactiveFlowLab() {
     setPulsed(kind);
     setActiveLine(kind === "price" ? 2 : 3);
     setMsg(`1. State mutated (${kind})`);
-    setTag("dirty bit set");
+    setTag("state changed");
 
     timers.current.push(
       window.setTimeout(() => {
         setPulsed("total");
         setActiveLine(4);
-        setMsg(`2. Recomputed derived total = $${nextTotal}`);
-        setTag("zero VDOM");
+        setMsg(`2. Recomputed total = $${nextTotal}`);
+        setTag("let follows");
       }, 280),
       window.setTimeout(() => {
         setPulsed("ui");
         setActiveLine(6);
         setMsg(`3. watch patched badge → ${nextTier}`);
-        setTag("paint_dirty = 1");
+        setTag("drawn again");
       }, 600),
       window.setTimeout(() => { setPulsed(""); setActiveLine(0); }, 1100)
     );
@@ -102,7 +93,7 @@ function ReactiveFlowLab() {
   const nodes = [
     { id: "price", kind: "state", name: "price", val: `$${price}` },
     { id: "qty", kind: "state", name: "qty", val: `${qty}` },
-    { id: "total", kind: "derived", name: "total", val: `$${total}` },
+    { id: "total", kind: "let", name: "total", val: `$${total}` },
     { id: "ui", kind: "ui node", name: "badge", val: tier },
   ];
 
@@ -145,7 +136,7 @@ function ReactiveFlowLab() {
         <StatusBar left={msg} right={tag} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="pricing.qid" badge="reactive" lines={FLOW_LINES} activeLine={activeLine} />
+        <SyncedCode code="flow" badge="reactive" activeLine={activeLine} />
       </div>
     </div>
   );
@@ -153,15 +144,6 @@ function ReactiveFlowLab() {
 
 /* ── Binary Search ───────────────────────────────────────────────────── */
 const BS_ARR = [4, 11, 17, 23, 31, 45, 58, 72, 89];
-const BS_LINES = [
-  "int low = 0, high = n - 1;",
-  "while (low <= high) {",
-  "    int mid = (low + high) / 2;",
-  "    if (arr[mid] == target) return mid;",
-  "    else if (arr[mid] < target) low = mid + 1;",
-  "    else high = mid - 1;",
-  "}",
-];
 
 function BinarySearchLab() {
   const [target, setTarget] = React.useState(58);
@@ -250,20 +232,13 @@ function BinarySearchLab() {
         <StatusBar left={s.msg} right={`step ${cursor}/${steps.length - 1}`} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="binary_search.c" badge="O(log n)" lines={BS_LINES} activeLine={s.line} />
+        <SyncedCode code="binary" badge="O(log n)" activeLine={s.line} />
       </div>
     </div>
   );
 }
 
 /* ── Stack & Queue ───────────────────────────────────────────────────── */
-const SQ_LINES = [
-  "action push(val) { stack[top++] = val; }",
-  "action pop()     { return stack[--top]; }",
-  "action enq(val)  { queue[tail++] = val; }",
-  "action deq()     { return queue[head++]; }",
-  "// Animates via enter: slide-up; exit: pop;",
-];
 
 function StackQueueLab() {
   const [stack, setStack] = React.useState(["A", "B"]);
@@ -314,21 +289,13 @@ function StackQueueLab() {
         <StatusBar left={msg} right={`stack=${stack.length} · queue=${queue.length}`} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="stack_queue.qid" badge="LIFO / FIFO" lines={SQ_LINES} activeLine={activeLine} />
+        <SyncedCode code="stack" badge="LIFO / FIFO" activeLine={activeLine} />
       </div>
     </div>
   );
 }
 
 /* ── BFS Graph ───────────────────────────────────────────────────────── */
-const BFS_LINES = [
-  "queue.push(start); seen[start] = true;",
-  "while (!queue.empty()) {",
-  "    int u = queue.pop_front(); visit(u);",
-  "    for (int v : adj[u])",
-  "        if (!seen[v]) { seen[v]=1; queue.push(v); }",
-  "}",
-];
 const BFS_ADJ: Record<string, string[]> = { A: ["B", "C"], B: ["D", "E"], C: ["F"], D: [], E: ["G"], F: ["G"], G: [] };
 const BFS_POS: Record<string, [number, number]> = { A: [230, 32], B: [130, 96], C: [330, 96], D: [70, 166], E: [195, 166], F: [330, 166], G: [262, 198] };
 const BFS_EDGES: [string, string][] = [["A", "B"], ["A", "C"], ["B", "D"], ["B", "E"], ["C", "F"], ["E", "G"], ["F", "G"]];
@@ -393,14 +360,25 @@ function BfsGraphLab() {
         <StatusBar left={s.msg} right={`queue: [${s.q.join(", ")}]`} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="bfs.c" badge="O(V + E)" lines={BFS_LINES} activeLine={s.line} />
+        <SyncedCode code="bfs" badge="O(V + E)" activeLine={s.line} />
       </div>
     </div>
   );
 }
 
-/* ── Registry with Category Filters (27 interactive previews!) ───────── */
-const LABS = [
+/* The labs drawn in React come first, then the .qid programs from programs/dsa. */
+interface Lab {
+  id: string;
+  label: string;
+  cat: string;
+  badge: string;
+  render?: () => React.ReactNode;
+  /** a .qid program that shows itself */
+  program?: string;
+  summary?: string;
+}
+
+const LABS: Lab[] = [
   { id: "astar", label: "A* Pathfinding", cat: "Mazes & Grid", badge: "f = g+h", render: () => <AStarMazeLab /> },
   { id: "maze", label: "Maze Solver", cat: "Mazes & Grid", badge: "DFS+Undo", render: () => <MazeBacktrackLab /> },
   { id: "flood", label: "Flood Fill", cat: "Mazes & Grid", badge: "Paint BFS", render: () => <FloodFillLab /> },
@@ -428,13 +406,19 @@ const LABS = [
   { id: "dp", label: "Fibonacci DP", cat: "DP", badge: "O(n)", render: () => <FibonacciDpLab /> },
   { id: "window", label: "Sliding Window", cat: "Patterns", badge: "O(n)", render: () => <SlidingWindowLab /> },
   { id: "twoptr", label: "Two Pointers", cat: "Patterns", badge: "O(n)", render: () => <TwoPointersLab /> },
-] as const;
+  ...PROGRAMS.filter((p) => p.group === "Algorithms").map((p) => ({ id: p.id.slice(4), label: p.title, cat: p.cat!, badge: p.badge!, summary: p.summary, program: p.id })),
+];
 
 const CATS = ["All", "Mazes & Grid", "Math & Calc", "Sorting", "Searching", "Structures", "Trees", "Graphs", "DP", "Backtracking", "Patterns"] as const;
 
-export function LogicLabView() {
+export function LogicLabView({ lab }: { lab?: string }) {
   const [cat, setCat] = React.useState<(typeof CATS)[number]>("All");
-  const [activeId, setActiveId] = React.useState<string>("astar");
+  const [activeId, setActiveId] = React.useState<string>(LABS.some((l) => l.id === lab) ? lab! : "heap-sort");
+
+  const panel = React.useRef<HTMLDivElement>(null);
+  const show = (smooth: boolean) => panel.current?.scrollIntoView({ block: "start", behavior: smooth ? "smooth" : "auto" });
+  // A link to one lab opens at that lab, not at the list above it.
+  React.useEffect(() => { if (lab) show(false); }, [lab]);
 
   const visible = cat === "All" ? LABS : LABS.filter((l) => l.cat === cat);
   const current = visible.find((l) => l.id === activeId) || visible[0];
@@ -473,7 +457,7 @@ export function LogicLabView() {
             <button
               key={lab.id}
               type="button"
-              onClick={() => setActiveId(lab.id)}
+              onClick={() => { setActiveId(lab.id); window.history.replaceState(null, "", `/logic-lab?lab=${lab.id}`); show(!window.matchMedia("(prefers-reduced-motion: reduce)").matches); }}
               className={cn(
                 "flex flex-col items-start gap-1 rounded-lg border px-3 py-2.5 text-left transition-colors",
                 active
@@ -488,18 +472,24 @@ export function LogicLabView() {
         })}
       </div>
 
-      <div className="rounded-xl border border-border bg-card/50 p-5">
+      <div ref={panel} className="scroll-mt-20 rounded-xl border border-border bg-card/50 p-5">
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
           <div className="flex items-center gap-2.5">
             <h2 className="text-lg font-semibold tracking-tight">{current.label}</h2>
             <Badge variant="muted">{current.cat}</Badge>
             <Badge variant="subtle">{current.badge}</Badge>
           </div>
-          <span className="font-mono text-[10px] text-muted-foreground">
-            Interactive · synced code highlights
+          <span className="text-xs text-muted-foreground">
+            {current.program ? "A .qid program, running" : "Step through it, and the code follows"}
           </span>
         </div>
-        {current.render()}
+        {current.render?.()}
+        {current.program && (
+          <div className="space-y-4">
+            <p className="text-sm text-muted-foreground">{current.summary}</p>
+            <QidExample key={current.id} source={sourceOf(current.program)} name={nameOf(current.program)} files={filesOf(current.program)} demo={current.program} />
+          </div>
+        )}
       </div>
     </div>
   );

@@ -2,19 +2,23 @@
 
 import * as React from "react";
 import { Badge } from "@/components/ui/badge";
+import { highlightLine } from "@/components/code-block";
+import { LAB_CODE, labLines } from "@/content/lab-code";
 import { cn } from "@/lib/utils";
 
+export type LabId = keyof typeof LAB_CODE;
+
 export function SyncedCode({
-  filename,
+  code,
   badge,
-  lines,
   activeLine,
 }: {
-  filename: string;
+  code: LabId;
   badge: string;
-  lines: string[];
   activeLine: number;
 }) {
+  const filename = LAB_CODE[code].file;
+  const lines = labLines(code);
   return (
     <div className="overflow-hidden rounded-lg border border-border bg-[#f6f5f2] dark:bg-[#09090b]">
       <div className="flex items-center justify-between border-b border-border/80 bg-[#efede8] px-3.5 py-2 dark:bg-[#0d0d10]">
@@ -45,7 +49,7 @@ export function SyncedCode({
               >
                 {lineNo}
               </span>
-              <span className="whitespace-pre">{line}</span>
+              <span className="whitespace-pre">{highlightLine(line, "qid")}</span>
             </div>
           );
         })}

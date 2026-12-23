@@ -1,0 +1,39 @@
+app Timer {
+    state length = 60
+    state left = 60
+    state running = false
+
+    every 1s {
+        if running {
+            left -= 1
+            if left <= 0 { running = false; left = 0; notify("Timer", "Time is up") }
+        }
+    }
+
+    fn set(seconds) { length = seconds; left = seconds; running = false }
+
+    <window title="Timer" width={360} height={400} background={surface} color={on-surface}>
+        <col place="center" gap={22} align="center">
+            <box width={200} height={200}>
+                <ring width={200} height={200} value={left} max={length} thickness={10} color={primary} track={surface-high} animate="value 900ms linear" />
+                <col place="center" align="center">
+                    <text size={40} weight="semibold" font="mono">{duration(left)}</text>
+                    <text size={13} color={on-surface-variant}>{running ? "running" : left == 0 ? "done" : "paused"}</text>
+                </col>
+            </box>
+            <row gap={8}>
+                <each s in [60, 300, 1500] key={s}>
+                    <button class={s == length ? "chip chosen" : "chip"} on-click={ set(s) }><text>{s / 60} min</text></button>
+                </each>
+            </row>
+            <button class="go" on-click={ if left == 0 { left = length }; running = not running }>
+                <icon name={running ? "pause" : "play-arrow"} filled size={20} />
+                <text>{running ? "Pause" : "Start"}</text>
+            </button>
+        </col>
+    </window>
+}
+
+style chip { padding: 7 14; radius: full; background: surface-high; :hover { background: surface-highest } }
+style chosen { background: on-surface; color: surface; :hover { background: on-surface } }
+style go { padding: 11 24; gap: 6; align: center; radius: full; background: surface-high; :hover { background: surface-highest } }

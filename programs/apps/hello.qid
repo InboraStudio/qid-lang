@@ -1,0 +1,19 @@
+app Hello {
+    state count = 0
+
+    <window title="Hello" width={420} height={260} background={surface} color={on-surface}>
+        <col place="center" align="center" gap={14}>
+            <text size={24} weight="semibold">Pressed {count} times</text>
+            <button class="key" on-click={ count += 1 }>
+                <icon name="add" size={18} />
+                <text>Press</text>
+            </button>
+        </col>
+    </window>
+}
+
+style key {
+    background: surface-high; radius: full; padding: 10 20; gap: 6; align: center;
+    :hover { background: surface-highest }
+    :pressed { scale: 0.96 }
+}

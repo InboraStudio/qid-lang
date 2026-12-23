@@ -1,0 +1,39 @@
+use "lab.qid"
+
+app Subsets {
+    state steps = choose(["A", "B", "C", "D"])
+    state at = 0
+    let now = steps[at]
+
+    <window title="Subsets" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="Every choice from four things (backtracking)" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <col gap={26} align="center">
+                <row gap={8}>
+                    <each x, i in now.list key={x}><Cell value={x} tone={now.chosen.contains(x) ? "move" : i < now.i ? "gone" : ""} under={i < now.i ? (now.chosen.contains(x) ? "in" : "out") : ""} wide={52} /></each>
+                </row>
+                <grid columns={8} gap={6}>
+                    <each n in range(16) key={n}>
+                        <box width={62} height={30} radius={8} background={n < now.found.length ? secondary-container : surface-high} animate="background 200ms">
+                            <text place="center" font="mono" size={12}>{n < now.found.length ? (now.found[n] == "" ? "none" : now.found[n]) : ""}</text>
+                        </box>
+                    </each>
+                </grid>
+            </col>
+        </Lab>
+    </window>
+}
+
+fn choose(list) { return decide(list, 0, [], { found: [], steps: [{ list: list, i: 0, chosen: [], found: [], note: "For each thing there are two ways: with it, or without it" }] }).steps }
+
+// out is passed along and handed back: a function cannot change what it was given for its caller.
+fn decide(list, i, chosen, out) {
+    if i == list.length {
+        out.found.push(chosen.join(""))
+        out.steps.push({ list: list, i: i, chosen: chosen, found: out.found, note: chosen.length > 0 ? "Everything decided: {chosen.join(" ")}" : "Everything decided: nothing at all" })
+        return out
+    }
+    out.steps.push({ list: list, i: i + 1, chosen: chosen + [list[i]], found: out.found, note: "With {list[i]}" })
+    out = decide(list, i + 1, chosen + [list[i]], out)
+    out.steps.push({ list: list, i: i + 1, chosen: chosen, found: out.found, note: "Back, and now without {list[i]}" })
+    return decide(list, i + 1, chosen, out)
+}

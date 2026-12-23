@@ -1,0 +1,42 @@
+app PrefixSums {
+    state list = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3]
+    state from = 2
+    state to = 6
+    let sums = running(list)
+
+    <window title="Prefix sums" width={680} height={440} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={16}>
+            <text size={18} weight="semibold">Prefix sums: the sum of any part, at once</text>
+            <box width="fill" grow={1} background={surface-low} radius={16}><col place="center" gap={18}>
+                <row gap={6}>
+                    <text width={44} size={12} color={on-surface-variant}>list</text>
+                    <each v, i in list key={i}>
+                        <button class="cell" background={i >= from and i <= to ? primary-container : surface-high} on-click={ if abs(i - from) <= abs(i - to) { from = min(i, to) } else { to = i } }>
+                            <text place="center" font="mono" weight="semibold">{v}</text>
+                        </button>
+                    </each>
+                </row>
+                <row gap={6}>
+                    <text width={44} size={12} color={on-surface-variant}>sums</text>
+                    <each s, i in sums key={i}>
+                        <box class="cell" background={i == to + 1 ? primary-container : i == from ? tertiary-container : surface-high}><text place="center" font="mono">{s}</text></box>
+                    </each>
+                </row>
+                <text size={17}>sums[{to + 1}] - sums[{from}] = {sums[to + 1]} - {sums[from]} = {sums[to + 1] - sums[from]}</text>
+            </col></box>
+            <text color={on-surface-variant}>Click a number to move the nearer end of the part. However long the part is, it takes one subtraction.</text>
+            <row gap={14} width="fill" align="center">
+                <text width={44}>from</text><slider value={from} min={0} max={9} step={1} grow={1} on-change={ from = min(event.value, to) } />
+                <text width={24}>to</text><slider value={to} min={0} max={9} step={1} grow={1} on-change={ to = max(event.value, from) } />
+            </row>
+        </col>
+    </window>
+}
+
+// sums[i] is everything before number i.
+fn running(list) {
+    let sums = [0]
+    for v in list { sums.push(sums.last + v) }
+    return sums
+}
+style cell { width: 44; height: 44; radius: 10; animate: background 200ms }

@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Play, Pause, StepForward, Shuffle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { SyncedCode, StatusBar } from "@/components/logic-lab-shared";
+import { SyncedCode, StatusBar, type LabId } from "@/components/logic-lab-shared";
 import { cn } from "@/lib/utils";
 
 export interface SortStep {
@@ -28,15 +28,13 @@ function shuffleArray(base: number[]): number[] {
 }
 
 function SortRunner({
-  filename,
+  code,
   complexity,
-  lines,
   builder,
   legend,
 }: {
-  filename: string;
+  code: LabId;
   complexity: string;
-  lines: string[];
   builder: (arr: number[]) => SortStep[];
   legend: string;
 }) {
@@ -126,7 +124,7 @@ function SortRunner({
         <StatusBar left={`${s.msg} · ${legend}`} right={`step ${cursor}/${steps.length - 1}`} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename={filename} badge={complexity} lines={lines} activeLine={s.line} />
+        <SyncedCode code={code} badge={complexity} activeLine={s.line} />
       </div>
     </div>
   );
@@ -134,15 +132,6 @@ function SortRunner({
 
 /* 1. Bubble Sort */
 export function BubbleSortLab() {
-  const lines = [
-    "for (i = 0; i < n - 1; i++) {",
-    "    for (j = 0; j < n - 1 - i; j++) {",
-    "        if (arr[j] > arr[j + 1])",
-    "            swap(arr[j], arr[j + 1]);",
-    "    }",
-    "}",
-    "sync_bars(arr); // sorted!",
-  ];
   const build = (src: number[]): SortStep[] => {
     const a = src.slice();
     const n = a.length;
@@ -161,20 +150,11 @@ export function BubbleSortLab() {
     out.push({ arr: a.slice(), cmp: [], swap: [], sorted: a.map((_, i) => i), line: 7, msg: "Bubble Sort complete" });
     return out;
   };
-  return <SortRunner filename="bubble_sort.qid" complexity="O(n²)" lines={lines} builder={build} legend="blue=compare, amber=swap, green=sorted" />;
+  return <SortRunner code="bubble" complexity="O(n²)" builder={build} legend="blue=compare, amber=swap, green=sorted" />;
 }
 
 /* 2. Selection Sort */
 export function SelectionSortLab() {
-  const lines = [
-    "for (i = 0; i < n - 1; i++) {",
-    "    int min = i;",
-    "    for (j = i + 1; j < n; j++)",
-    "        if (arr[j] < arr[min]) min = j;",
-    "    if (min != i)",
-    "        swap(arr[i], arr[min]);",
-    "}",
-  ];
   const build = (src: number[]): SortStep[] => {
     const a = src.slice();
     const n = a.length;
@@ -199,21 +179,11 @@ export function SelectionSortLab() {
     out.push({ arr: a.slice(), cmp: [], swap: [], sorted: a.map((_, i) => i), line: 7, msg: "Selection Sort complete" });
     return out;
   };
-  return <SortRunner filename="selection_sort.qid" complexity="O(n²)" lines={lines} builder={build} legend="purple=min, blue=scan, amber=swap" />;
+  return <SortRunner code="selection" complexity="O(n²)" builder={build} legend="purple=min, blue=scan, amber=swap" />;
 }
 
 /* 3. Insertion Sort */
 export function InsertionSortLab() {
-  const lines = [
-    "for (i = 1; i < n; i++) {",
-    "    int key = arr[i], j = i - 1;",
-    "    while (j >= 0 && arr[j] > key) {",
-    "        arr[j + 1] = arr[j];",
-    "        j--;",
-    "    }",
-    "    arr[j + 1] = key;",
-    "}",
-  ];
   const build = (src: number[]): SortStep[] => {
     const a = src.slice();
     const n = a.length;
@@ -235,20 +205,11 @@ export function InsertionSortLab() {
     out.push({ arr: a.slice(), cmp: [], swap: [], sorted: a.map((_, i) => i), line: 8, msg: "Insertion Sort complete" });
     return out;
   };
-  return <SortRunner filename="insertion_sort.qid" complexity="O(n²)" lines={lines} builder={build} legend="purple=key, amber=shift/insert, green=prefix" />;
+  return <SortRunner code="insertion" complexity="O(n²)" builder={build} legend="purple=key, amber=shift/insert, green=prefix" />;
 }
 
 /* 4. Merge Sort */
 export function MergeSortLab() {
-  const lines = [
-    "void merge_sort(arr, l, r) {",
-    "    if (l >= r) return;",
-    "    int m = (l + r) / 2;",
-    "    merge_sort(arr, l, m);",
-    "    merge_sort(arr, m + 1, r);",
-    "    merge(arr, l, m, r); // write sorted",
-    "}",
-  ];
   const build = (src: number[]): SortStep[] => {
     const a = src.slice();
     const out: SortStep[] = [{ arr: a.slice(), cmp: [], swap: [], sorted: [], line: 1, msg: "Ready to divide & conquer" }];
@@ -278,21 +239,11 @@ export function MergeSortLab() {
     out.push({ arr: a.slice(), cmp: [], swap: [], sorted: a.map((_, i) => i), line: 7, msg: "Merge Sort complete" });
     return out;
   };
-  return <SortRunner filename="merge_sort.qid" complexity="O(n log n)" lines={lines} builder={build} legend="purple=mid, blue=compare, amber=merge write" />;
+  return <SortRunner code="merge" complexity="O(n log n)" builder={build} legend="purple=mid, blue=compare, amber=merge write" />;
 }
 
 /* 5. Quick Sort */
 export function QuickSortLab() {
-  const lines = [
-    "int partition(arr, lo, hi) {",
-    "    int pivot = arr[hi], i = lo;",
-    "    for (j = lo; j < hi; j++) {",
-    "        if (arr[j] < pivot)",
-    "            swap(arr[i++], arr[j]);",
-    "    }",
-    "    swap(arr[i], arr[hi]); return i;",
-    "}",
-  ];
   const build = (src: number[]): SortStep[] => {
     const a = src.slice();
     const fixed = new Set<number>();
@@ -313,13 +264,13 @@ export function QuickSortLab() {
       }
       [a[i], a[hi]] = [a[hi], a[i]];
       fixed.add(i);
-      out.push({ arr: a.slice(), cmp: [], swap: [i, hi], sorted: Array.from(fixed), line: 7, msg: `Pivot ${pivot} locked at [${i}]` });
+      out.push({ arr: a.slice(), cmp: [], swap: [i, hi], sorted: Array.from(fixed), line: 8, msg: `Pivot ${pivot} locked at [${i}]` });
       qs(lo, i - 1);
       qs(i + 1, hi);
     };
     qs(0, a.length - 1);
-    out.push({ arr: a.slice(), cmp: [], swap: [], sorted: a.map((_, i) => i), line: 8, msg: "Quick Sort complete" });
+    out.push({ arr: a.slice(), cmp: [], swap: [], sorted: a.map((_, i) => i), line: 9, msg: "Quick Sort complete" });
     return out;
   };
-  return <SortRunner filename="quick_sort.qid" complexity="O(n log n)" lines={lines} builder={build} legend="purple=pivot, amber=swap, green=locked" />;
+  return <SortRunner code="quick" complexity="O(n log n)" builder={build} legend="purple=pivot, amber=swap, green=locked" />;
 }

@@ -9,13 +9,6 @@ import { cn } from "@/lib/utils";
 
 /* ── Linear Search ───────────────────────────────────────────────────── */
 const LIN_ARR = [19, 42, 7, 31, 58, 12, 89, 23];
-const LIN_LINES = [
-  "for (int i = 0; i < n; i++) {",
-  "    if (arr[i] == target)",
-  "        return i; // found!",
-  "}",
-  "return -1; // not found",
-];
 
 export function LinearSearchLab() {
   const [target, setTarget] = React.useState(58);
@@ -33,7 +26,7 @@ export function LinearSearchLab() {
       }
       out.push({ idx: i, found: false, done: false, line: 2, msg: `Check arr[${i}]=${LIN_ARR[i]} ≠ ${target}` });
     }
-    out.push({ idx: -1, found: false, done: true, line: 5, msg: `${target} not found after ${LIN_ARR.length} checks` });
+    out.push({ idx: -1, found: false, done: true, line: 6, msg: `${target} not found after ${LIN_ARR.length} checks` });
     return out;
   }, [target]);
 
@@ -94,24 +87,13 @@ export function LinearSearchLab() {
         <StatusBar left={s.msg} right={`step ${cursor}/${steps.length - 1}`} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="linear_search.qid" badge="O(n)" lines={LIN_LINES} activeLine={s.line} />
+        <SyncedCode code="linear" badge="O(n)" activeLine={s.line} />
       </div>
     </div>
   );
 }
 
 /* ── Linked List ─────────────────────────────────────────────────────── */
-const LL_LINES = [
-  "struct Node { int val; Node *next; };",
-  "action push_head(v) {",
-  "    Node *n = new_node(v);",
-  "    n->next = head; head = n;",
-  "}",
-  "action push_tail(v) {",
-  "    tail->next = new_node(v);",
-  "}",
-  "action pop_head() { head = head->next; }",
-];
 
 export function LinkedListLab() {
   const [nodes, setNodes] = React.useState([12, 24, 38]);
@@ -136,7 +118,7 @@ export function LinkedListLab() {
               <ArrowRight className="h-3.5 w-3.5 text-muted-foreground" />
             </React.Fragment>
           ))}
-          <span className="rounded border border-dashed border-border px-2 py-1 font-mono text-[10px] text-muted-foreground">NULL</span>
+          <span className="rounded border border-dashed border-border px-2 py-1 font-mono text-[10px] text-muted-foreground">nil</span>
         </div>
 
         <div className="mt-3 flex flex-wrap gap-2">
@@ -182,23 +164,13 @@ export function LinkedListLab() {
         <StatusBar left={msg} right={`len = ${nodes.length}`} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="linked_list.c" badge="pointers" lines={LL_LINES} activeLine={activeLine} />
+        <SyncedCode code="linked" badge="pointers" activeLine={activeLine} />
       </div>
     </div>
   );
 }
 
 /* ── DFS Graph Traversal ─────────────────────────────────────────────── */
-const DFS_LINES = [
-  "stack.push(start);",
-  "while (!stack.empty()) {",
-  "    int u = stack.pop();",
-  "    if (seen[u]) continue;",
-  "    seen[u] = true; visit(u);",
-  "    for (int v : adj[u])",
-  "        if (!seen[v]) stack.push(v);",
-  "}",
-];
 
 const ADJ: Record<string, string[]> = {
   A: ["B", "C"], B: ["D", "E"], C: ["F"], D: [], E: ["G"], F: ["G"], G: [],
@@ -306,7 +278,7 @@ export function DfsGraphLab() {
         <StatusBar left={s.msg} right={`stack: [${s.st.join(", ")}]`} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="dfs.c / .qid logic" badge="O(V + E)" lines={DFS_LINES} activeLine={s.line} />
+        <SyncedCode code="dfs" badge="O(V + E)" activeLine={s.line} />
       </div>
     </div>
   );
@@ -314,15 +286,6 @@ export function DfsGraphLab() {
 
 /* ── Two Pointers (Sorted Two-Sum) ───────────────────────────────────── */
 const TP_ARR = [2, 5, 8, 11, 14, 19, 24, 30];
-const TP_LINES = [
-  "int l = 0, r = n - 1;",
-  "while (l < r) {",
-  "    int sum = arr[l] + arr[r];",
-  "    if (sum == target) return {l, r};",
-  "    else if (sum < target) l++;",
-  "    else r--;",
-  "}",
-];
 
 export function TwoPointersLab() {
   const [target, setTarget] = React.useState(25);
@@ -413,7 +376,7 @@ export function TwoPointersLab() {
         <StatusBar left={s.msg} right={`step ${cursor}/${steps.length - 1}`} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="two_pointers.qid" badge="O(n)" lines={TP_LINES} activeLine={s.line} />
+        <SyncedCode code="pointers" badge="O(n)" activeLine={s.line} />
       </div>
     </div>
   );

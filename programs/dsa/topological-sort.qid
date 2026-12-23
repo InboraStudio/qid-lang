@@ -1,0 +1,59 @@
+use "lab.qid"
+
+app TopologicalSort {
+    state steps = order()
+    state at = 0
+    let now = steps[at]
+
+    <window title="Topological sort" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="Topological sort: what has to come first" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <col gap={12} align="center">
+                <box width={580} height={190}>
+                    <each l in links() key={"{l[0]}{l[1]}"}>
+                        <Link a={places()[l[0]]} b={places()[l[1]]} tone={now.done.contains(l[0]) ? "done" : ""} />
+                    </each>
+                    <each name in places().keys() key={name}>
+                        <Dot at={places()[name]} value={name} under={now.waits[name]}
+                             tone={name == now.here ? "move" : now.done.contains(name) ? "done" : now.ready.contains(name) ? "look" : ""} />
+                    </each>
+                </box>
+                <text size={12} color={on-surface-variant}>Below each: how many it still waits for</text>
+                <row gap={6} height={58}>
+                    <each name in now.done key={name}><Cell value={name} tone="done" /></each>
+                </row>
+            </col>
+        </Lab>
+    </window>
+}
+
+// Left has to be finished before right.
+fn links() { return [["A", "C"], ["B", "C"], ["B", "D"], ["C", "E"], ["D", "E"], ["D", "F"], ["E", "G"], ["F", "G"]] }
+
+fn places() {
+    return { A: { x: 40, y: 40 }, B: { x: 40, y: 140 }, C: { x: 200, y: 40 }, D: { x: 200, y: 140 }, E: { x: 370, y: 40 }, F: { x: 370, y: 140 }, G: { x: 530, y: 90 } }
+}
+
+// Kahn's way: count what everyone waits for, and take whoever waits for nothing.
+fn order() {
+    let waits = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, G: 0 }
+    for l in links() { waits[l[1]] += 1 }
+    let ready = waits.keys().filter(n => waits[n] == 0)
+    let done = []
+    let steps = [{ waits: waits, ready: ready, done: done, here: "", note: "{ready.join(" and ")} wait for nothing, so they can start" }]
+
+    while ready.length > 0 {
+        let n = ready.first
+        ready.remove(0)
+        done.push(n)
+        let freed = []
+        for l in links() {
+            if l[0] == n {
+                waits[l[1]] -= 1
+                if waits[l[1]] == 0 { ready.push(l[1]); freed.push(l[1]) }
+            }
+        }
+        steps.push({ waits: waits, ready: ready, done: done, here: n, note: freed.length > 0 ? "{n} is finished. {freed.join(", ")} can start now" : "{n} is finished" })
+    }
+    steps.push({ waits: waits, ready: [], done: done, here: "", note: done.length == 7 ? "An order that works: {done.join(", ")}" : "They wait for each other in a circle" })
+    return steps
+}

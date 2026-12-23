@@ -1,0 +1,83 @@
+// lab.qid: the frame every lab uses. A lab works out all of its steps first,
+// and this shows one of them: play, one step on, one step back, start again.
+
+component Lab(title, note, at, last, go) {
+    state playing = false
+
+    every 600ms {
+        if playing {
+            if at < last { go(at + 1) } else { playing = false }
+        }
+    }
+
+    <col width="fill" height="fill" padding={20} gap={14}>
+        <row width="fill" align="center">
+            <text size={18} weight="semibold">{title}</text>
+            <spacer />
+            <text font="mono" size={12} color={on-surface-variant}>{at} / {last}</text>
+        </row>
+        <box width="fill" grow={1} background={surface-low} radius={16} clip>
+            <box place="center"><slot /></box>
+        </box>
+        <text height={20} color={on-surface-variant} lines={1}>{note}</text>
+        <row gap={8} width="fill" align="center">
+            <button class="key" on-click={ if at >= last { go(0) }; playing = not playing }>
+                <icon name={playing ? "pause" : "play-arrow"} size={18} filled />
+                <text>{playing ? "Pause" : "Play"}</text>
+            </button>
+            <button class="key" on-click={ playing = false; go(max(0, at - 1)) }><icon name="chevron-left" size={18} /></button>
+            <button class="key" on-click={ playing = false; go(min(last, at + 1)) }><icon name="chevron-right" size={18} /></button>
+            <button class="key" on-click={ playing = false; go(0) }><icon name="replay" size={18} /></button>
+        </row>
+    </col>
+}
+
+// One square with something in it. `tone` says what is happening to it.
+component Cell(value, tone, under, wide) {
+    <col gap={4} align="center">
+        <box width={wide ?? 40} height={40} radius={10} background={fill(tone)} border={edge(tone)} animate="background 200ms, border 200ms">
+            <text place="center" font="mono" weight="semibold" color={ink(tone)}>{value}</text>
+        </box>
+        <text size={11} height={14} font="mono" color={on-surface-variant}>{under ?? ""}</text>
+    </col>
+}
+
+fn fill(tone) {
+    if tone == "look" { return tertiary-container }
+    if tone == "move" { return primary-container }
+    if tone == "done" { return secondary-container }
+    if tone == "bad" { return error-container }
+    if tone == "gone" { return surface-low }
+    return surface-high
+}
+
+fn edge(tone) {
+    if tone == "look" { return tertiary }
+    if tone == "move" { return primary }
+    if tone == "bad" { return error }
+    return outline-variant
+}
+
+fn ink(tone) { return tone == "gone" ? outline : on-surface }
+
+// A line between two points, drawn as dots.
+component Link(a, b, tone) {
+    <box>
+        <each i in range(1, 11) key={i}>
+            <box x={mix(a.x, b.x, i / 12) - 2} y={mix(a.y, b.y, i / 12) - 2} width={4} height={4} radius="full"
+                 background={tone == "done" ? primary : tone == "bad" ? error : tone == "look" ? tertiary : outline-variant} animate="background 200ms" />
+        </each>
+    </box>
+}
+
+component Dot(at, value, tone, under) {
+    <box x={at.x - 20} y={at.y - 20} width={40} height={40} radius="full" background={fill(tone)} border={edge(tone)} animate="background 200ms, border 200ms">
+        <text place="center" font="mono" weight="semibold">{value}</text>
+        <text place="bottom" y={17} size={11} font="mono" color={on-surface-variant}>{under ?? ""}</text>
+    </box>
+}
+
+style key {
+    background: surface-high; radius: full; padding: 8 14; gap: 6; align: center;
+    :hover { background: surface-highest }
+}

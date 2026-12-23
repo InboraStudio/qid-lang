@@ -26,16 +26,6 @@ const BST_CHILDREN: Record<number, [number | null, number | null]> = {
 };
 
 /* ── 1. BST Search ───────────────────────────────────────────────────── */
-const BST_LINES = [
-  "Node *cur = root;",
-  "while (cur != NULL) {",
-  "    if (target == cur->val) return cur;",
-  "    else if (target < cur->val)",
-  "        cur = cur->left;   // go smaller",
-  "    else",
-  "        cur = cur->right;  // go larger",
-  "}",
-];
 
 export function BstLab() {
   const [target, setTarget] = React.useState(62);
@@ -62,7 +52,7 @@ export function BstLab() {
         cur = right;
       }
     }
-    out.push({ cur: null, path: path.slice(), found: false, line: 8, msg: `Hit NULL — ${target} not in tree` });
+    out.push({ cur: null, path: path.slice(), found: false, line: 8, msg: `Nothing there: ${target} not in tree` });
     return out;
   }, [target]);
 
@@ -137,7 +127,7 @@ export function BstLab() {
         <StatusBar left={s.msg} right={`path: [${s.path.join(" → ")}]`} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="bst_search.c" badge="O(log n)" lines={BST_LINES} activeLine={s.line} />
+        <SyncedCode code="bst" badge="O(log n)" activeLine={s.line} />
       </div>
     </div>
   );
@@ -146,12 +136,6 @@ export function BstLab() {
 /* ── 2. Tree Traversals (Inorder / Preorder / Postorder) ─────────────── */
 export function TreeTraversalLab() {
   const [mode, setMode] = React.useState<"inorder" | "preorder" | "postorder">("inorder");
-
-  const lines = mode === "inorder"
-    ? ["void inorder(Node *n) {", "    if (!n) return;", "    inorder(n->left);", "    visit(n->val);  // sorted!", "    inorder(n->right);", "}"]
-    : mode === "preorder"
-    ? ["void preorder(Node *n) {", "    if (!n) return;", "    visit(n->val);  // root first", "    preorder(n->left);", "    preorder(n->right);", "}"]
-    : ["void postorder(Node *n) {", "    if (!n) return;", "    postorder(n->left);", "    postorder(n->right);", "    visit(n->val);  // root last", "}"];
 
   const steps = React.useMemo(() => {
     const out: { cur: number | null; visited: number[]; line: number; msg: string }[] = [
@@ -253,24 +237,13 @@ export function TreeTraversalLab() {
         <StatusBar left={s.msg} right={`out: [${s.visited.join(", ")}]`} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename={`${mode}.c`} badge="DFS" lines={lines} activeLine={s.line} />
+        <SyncedCode code={mode} badge="DFS" activeLine={s.line} />
       </div>
     </div>
   );
 }
 
 /* ── 3. Min-Heap (Push & Bubble-Up) ──────────────────────────────────── */
-const HEAP_LINES = [
-  "void heap_push(int val) {",
-  "    int i = size++;",
-  "    heap[i] = val;",
-  "    while (i > 0) {",
-  "        int p = (i - 1) / 2;",
-  "        if (heap[p] <= heap[i]) break;",
-  "        swap(heap[p], heap[i]); i = p;",
-  "    }",
-  "}",
-];
 
 const HEAP_POS: [number, number][] = [
   [230, 30],
@@ -376,23 +349,13 @@ export function MinHeapLab() {
         <StatusBar left={msg} right={`min = ${heap[0] ?? "empty"}`} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="min_heap.c" badge="O(log n)" lines={HEAP_LINES} activeLine={activeLine} />
+        <SyncedCode code="heap" badge="O(log n)" activeLine={activeLine} />
       </div>
     </div>
   );
 }
 
 /* ── 4. Hash Map (Chaining) ──────────────────────────────────────────── */
-const HASH_LINES = [
-  "int hash(const char *key) {",
-  "    int sum = 0; for (c : key) sum += c;",
-  "    return sum % 5; // bucket index",
-  "}",
-  "void put(key, val) {",
-  "    int b = hash(key);",
-  "    buckets[b].push({key, val}); // chain",
-  "}",
-];
 
 function computeHash(key: string): number {
   let sum = 0;
@@ -472,7 +435,7 @@ export function HashMapLab() {
         <StatusBar left={msg} right={activeBucket !== null ? `bucket = ${activeBucket}` : "5 buckets"} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="hashmap.c" badge="O(1) avg" lines={HASH_LINES} activeLine={activeLine} />
+        <SyncedCode code="hash" badge="O(1) avg" activeLine={activeLine} />
       </div>
     </div>
   );

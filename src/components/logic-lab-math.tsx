@@ -8,17 +8,6 @@ import { SyncedCode, StatusBar } from "@/components/logic-lab-shared";
 import { cn } from "@/lib/utils";
 
 /* ── 1. RPN / Postfix Calculator (Stack Evaluator) ───────────────────── */
-const RPN_LINES = [
-  "for (tok : postfix_tokens) {",
-  "    if (is_number(tok))",
-  "        stack.push(tok);",
-  "    else {",
-  "        b = stack.pop(); a = stack.pop();",
-  "        stack.push(apply(tok, a, b));",
-  "    }",
-  "}",
-  "return stack.top(); // final answer!",
-];
 
 const RPN_PRESETS = [
   { label: "(3 + 4) * 2 = 14", tokens: ["3", "4", "+", "2", "*"] },
@@ -124,22 +113,13 @@ export function RpnCalcLab() {
         <StatusBar left={s.msg} right={`step ${cursor}/${steps.length - 1}`} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="rpn_calc.c" badge="Stack Eval" lines={RPN_LINES} activeLine={s.line} />
+        <SyncedCode code="rpn" badge="Stack Eval" activeLine={s.line} />
       </div>
     </div>
   );
 }
 
 /* ── 2. Fast Power / Binary Exponentiation ───────────────────────────── */
-const POW_LINES = [
-  "long long res = 1;",
-  "while (exp > 0) {",
-  "    if (exp & 1) res *= base;",
-  "    base *= base;  // square",
-  "    exp >>= 1;     // next bit",
-  "}",
-  "return res;",
-];
 
 const POW_CASES = [
   { base: 3, exp: 13 },
@@ -224,22 +204,13 @@ export function FastPowerLab() {
         <StatusBar left={s.msg} right={`step ${cursor}/${steps.length - 1}`} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="fast_pow.c" badge="O(log b)" lines={POW_LINES} activeLine={s.line} />
+        <SyncedCode code="power" badge="O(log b)" activeLine={s.line} />
       </div>
     </div>
   );
 }
 
 /* ── 3. Sieve of Eratosthenes (Primes 2..40) ─────────────────────────── */
-const SIEVE_LINES = [
-  "bool prime[41]; fill(prime, true);",
-  "for (int p = 2; p * p <= 40; p++) {",
-  "    if (!prime[p]) continue;",
-  "    for (int m = p * p; m <= 40; m += p)",
-  "        prime[m] = false; // cross out",
-  "}",
-  "// remaining true cells are primes!",
-];
 
 export function PrimeSieveLab() {
   const MAX = 40;
@@ -266,7 +237,7 @@ export function PrimeSieveLab() {
     }
     const allPrimes: number[] = [];
     for (let i = 2; i <= MAX; i++) if (!crossed.has(i)) allPrimes.push(i);
-    out.push({ curP: 0, crossed: Array.from(crossed), primes: allPrimes, line: 7, msg: `Found ${allPrimes.length} primes in 2..40!` });
+    out.push({ curP: 0, crossed: Array.from(crossed), primes: allPrimes, line: 8, msg: `Found ${allPrimes.length} primes in 2..40!` });
     return out;
   }, []);
 
@@ -317,7 +288,7 @@ export function PrimeSieveLab() {
         <StatusBar left={s.msg} right={`step ${cursor}/${steps.length - 1}`} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="sieve.c" badge="O(n log log n)" lines={SIEVE_LINES} activeLine={s.line} />
+        <SyncedCode code="sieve" badge="O(n log log n)" activeLine={s.line} />
       </div>
     </div>
   );

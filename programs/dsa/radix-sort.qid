@@ -1,0 +1,53 @@
+use "lab.qid"
+
+app RadixSort {
+    state steps = radix-sort([329, 457, 657, 839, 436, 720, 355])
+    state at = 0
+    let now = steps[at]
+
+    <window title="Radix sort" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="Radix sort" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <col gap={18} align="center">
+                <row gap={6}>
+                    <each v, i in now.list key={i}><Cell value={v ?? ""} tone={v == nil ? "gone" : i == now.i ? "move" : ""} wide={52} /></each>
+                </row>
+                <row gap={6} align="end" height={150}>
+                    <each b, d in now.buckets key={d}>
+                        <col gap={4} align="center" justify="end">
+                            <each v in b key={v}>
+                                <box width={48} height={24} radius={7} background={secondary-container} enter="slide-down 200ms">
+                                    <text place="center" font="mono" size={12}>{v}</text>
+                                </box>
+                            </each>
+                            <box width={48} height={2} background={d == now.digit ? primary : outline-variant} />
+                            <text font="mono" size={12} color={on-surface-variant}>{d}</text>
+                        </col>
+                    </each>
+                </row>
+            </col>
+        </Lab>
+    </window>
+}
+
+fn radix-sort(list) {
+    let empty = range(10).map(d => [])
+    let steps = [{ list: list, buckets: empty, i: -1, digit: -1, note: "Ten buckets, one for each digit. Nothing is ever compared" }]
+    let names = ["ones", "tens", "hundreds"]
+
+    for place, p in [1, 10, 100] {
+        let buckets = empty
+        let left = list
+        for v, i in list {
+            let digit = floor(v / place) % 10
+            buckets[digit].push(v)
+            left[i] = nil
+            steps.push({ list: left, buckets: buckets, i: i, digit: digit, note: "The {names[p]} of {v} is {digit}" })
+        }
+        // Take them out again, bucket by bucket. Those with the same digit keep their order.
+        list = []
+        for b in buckets { list = list + b }
+        steps.push({ list: list, buckets: empty, i: -1, digit: -1, note: "Collected: in order by their {names[p]}" })
+    }
+    steps.push({ list: list, buckets: empty, i: -1, digit: -1, note: "Sorted after three rounds, one for each digit. O(d · n)" })
+    return steps
+}

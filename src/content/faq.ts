@@ -2,64 +2,15 @@ export interface FAQItem {
   id: string;
   question: string;
   answer: string;
-  category: "Language" | "Performance" | "Workflow" | "Ecosystem";
 }
 
 export const FAQ_ITEMS: FAQItem[] = [
-  {
-    id: "what-is-qid",
-    category: "Language",
-    question: "What is QID (.qid)?",
-    answer:
-      "QID (Quin Interface Design) is a human-readable declarative programming and UI design language created by Inbora Studio for Quin OS and the QuinLand tiling session. It lets you describe layout, design tokens, reactive state, motion curves, 3D scenes, and OS shell surfaces in a single .qid file that compiles ahead-of-time into native C99.",
-  },
-  {
-    id: "uses-js-or-vm",
-    category: "Performance",
-    question: "Does QID run JavaScript, a virtual DOM, or a browser engine?",
-    answer:
-      "No. QID has zero JavaScript VM, zero runtime CSS parser, and zero virtual DOM diffing. The qidc compiler parses styles, flattens nested classes, resolves friendly keywords, and emits a flat C99 node graph (up to 256 nodes in qid_app_t) linked directly against libqid.a for native Ring-3 execution.",
-  },
-  {
-    id: "three-syntax-styles",
-    category: "Language",
-    question: "Which syntax styles does QID support?",
-    answer:
-      "QID supports three interoperable syntax styles that all compile to the same native C99 output: CSS-block style (ideal for QuinLand shell surfaces like bars and notification daemons), JSX/React style (compact inline props and interpolation), and the recommended Hybrid style (JSX markup paired with nested .class design blocks and tokens).",
-  },
-  {
-    id: "how-to-compile",
-    category: "Workflow",
-    question: "How do I check, inspect, and build a .qid file?",
-    answer:
-      "Use the qidc command-line compiler: run `qidc check app.qid` to validate syntax and types, `qidc emit app.qid -o app.gen.c` to inspect the generated C99 source, and `qidc build app.qid -o app.elf` to compile a standalone native executable. Inside Quin OS, opening a .qid file launches Quin Studio with live preview.",
-  },
-  {
-    id: "declarative-3d",
-    category: "Language",
-    question: "Can QID build interactive 3D scenes without shaders or matrices?",
-    answer:
-      "Yes. QID ships a built-in declarative `<scene3d>` node backed by a software Z-buffered rasterizer (`qid_3d.c`) with near-plane clipping. Eight primitives are built in — cube, sphere, pyramid, cone, cylinder, torus, diamond, and plane — with pos, rot, spin, metal, orbit camera drag, scroll-wheel zoom, grid, and wireframe toggles.",
-  },
-  {
-    id: "single-file-apps",
-    category: "Ecosystem",
-    question: "Can a single .qid file handle file I/O, timers, and OS actions?",
-    answer:
-      "Yes. QID includes a built-in OS standard library (`save_file`, `load_file`, `file_exists`, `dir_count`, `copy`, `paste`, `notify`, `launch`, `open_windows`, `uptime`, `switch_ws`, `switch_session`) plus `onStart`, `every` timers, `watch` effects, and `list` + `<each>`. For custom low-level systems code, use `extern fn` to call C functions directly.",
-  },
-  {
-    id: "quinland-shell",
-    category: "Ecosystem",
-    question: "How does QID integrate with QuinLand?",
-    answer:
-      "QuinLand starts cleanly with no default menu bar, dock, or titlebars. Developers author bars, launchers, and notification daemons using `layer` blocks (`role`, `anchor`, `exclusive zone`, `nocapture`, `claim notify`) backed by SYS_SHELL_CTL (591), SYS_SHELL_LAYER (592), and SYS_SHELL_EVENT (593), and can package themes or bars into signed `.qpk` bundles.",
-  },
-  {
-    id: "responsive-layout",
-    category: "Language",
-    question: "Does QID support design tokens and responsive layouts?",
-    answer:
-      "Yes. QID v5 adds `tokens { --bg: ... }` with `var(--token)` lookup, live runtime `theme.*` tokens (`theme.surface`, `theme.text`, `theme.accent`, etc.), `hover { }` and `active { }` state blocks, integer Flex and Grid layout with `colSpan`, and `@media (max-width: ...)` rules wired to the runtime `on_media` hook.",
-  },
+  { id: "what", question: "What is .qid?", answer: "A language for what is on the screen of Quin OS. A file describes windows or panels, what they show and what happens when someone uses them. The bar, the panels and the file manager of Quinland are written in it, and so can your own programs be." },
+  { id: "quinland", question: "What is Quinland?", answer: "The second desktop of Quin OS. It places windows next to each other, and everything around them is a theme written in .qid. Quin Desktop, the first one, stays as it is." },
+  { id: "compile", question: "Do I have to compile anything?", answer: "No. Type qid run file.qid and it starts. qid check file.qid looks for mistakes without starting it. If you want a program that needs no .qid file next to it, qidc emit turns the file into C." },
+  { id: "app-shell", question: "What is the difference between an app and a shell?", answer: "An app has ordinary windows and runs on both desktops. A shell has panels, such as a bar or a launcher, and runs in Quinland. The language inside them is the same, but only an app can read and change files." },
+  { id: "browser", question: "Is what I see on this site the real thing?", answer: "Yes. The engine from Quin OS is compiled to WebAssembly and runs in your browser. Only the desktop around it is a pretend one, with made-up music, weather, windows and files." },
+  { id: "old", question: "What about files in the first version of the language?", answer: "They still work. A file without app or shell is in the first version, and qidc compiles it as before. The page \"Moving from the first version\" shows what each part became." },
+  { id: "safe", question: "Is it safe to install someone's theme?", answer: "Themes from the store are checked and signed. A theme from GitHub is a program by someone you may not know, and nobody has checked it. theme install says so and asks first. The panels of a theme cannot read your files, but programs that come with it can." },
+  { id: "share", question: "How do I share what I made?", answer: "A program made in the playground can be shared with a link. A theme goes in a public GitHub repository, and others type theme install owner/repo." },
 ];

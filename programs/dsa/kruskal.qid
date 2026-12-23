@@ -1,0 +1,62 @@
+use "lab.qid"
+
+app Kruskal {
+    state steps = span()
+    state at = 0
+    let now = steps[at]
+
+    <window title="Kruskal" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="The cheapest way to join everything (Kruskal)" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <row gap={30} align="center">
+                <box width={380} height={240}>
+                    <each r in roads() key={"{r[0]}{r[1]}"}>
+                        <Link a={towns()[r[0]]} b={towns()[r[1]]} tone={now.taken.contains(r) ? "done" : now.here == r ? "look" : now.refused.contains(r) ? "bad" : ""} />
+                        <box x={(towns()[r[0]].x + towns()[r[1]].x) / 2 - 11} y={(towns()[r[0]].y + towns()[r[1]].y) / 2 - 10} width={22} height={20} radius={6} background={surface-low}>
+                            <text place="center" size={12} font="mono">{r[2]}</text>
+                        </box>
+                    </each>
+                    <each t in towns().keys() key={t}><Dot at={towns()[t]} value={t} tone="" /></each>
+                </box>
+                <col gap={4} width={110}>
+                    <each r in roads().sort(r => r[2]) key={"{r[0]}{r[1]}"}>
+                        <row gap={8} opacity={now.refused.contains(r) ? 0.4 : 1}>
+                            <text font="mono" weight={now.taken.contains(r) ? "bold" : "normal"}>{r[0]} {r[1]}</text><spacer /><text font="mono">{r[2]}</text>
+                        </row>
+                    </each>
+                    <divider />
+                    <row><text>total</text><spacer /><text font="mono" weight="bold">{now.taken.map(r => r[2]).sum()}</text></row>
+                </col>
+            </row>
+        </Lab>
+    </window>
+}
+
+fn towns() { return { A: { x: 50, y: 60 }, B: { x: 190, y: 30 }, C: { x: 330, y: 70 }, D: { x: 90, y: 200 }, E: { x: 230, y: 150 }, F: { x: 340, y: 210 } } }
+fn roads() { return [["A", "B", 4], ["B", "C", 5], ["A", "D", 7], ["B", "E", 3], ["C", "E", 6], ["D", "E", 8], ["E", "F", 2], ["C", "F", 9]] }
+
+fn top(parent, t) {
+    while parent[t] != t { t = parent[t] }
+    return t
+}
+
+fn span() {
+    let parent = {}
+    for t in towns().keys() { parent[t] = t }
+    let taken = []
+    let refused = []
+    let steps = [{ taken: [], refused: [], here: nil, note: "Look at the roads from cheap to dear" }]
+
+    for r in roads().sort(r => r[2]) {
+        let a = top(parent, r[0])
+        let b = top(parent, r[1])
+        if a == b {
+            refused.push(r)
+            steps.push({ taken: taken, refused: refused, here: r, note: "{r[0]} and {r[1]} are joined already: this road would only make a circle" })
+        } else {
+            parent[a] = b
+            taken.push(r)
+            steps.push({ taken: taken, refused: refused, here: r, note: "{r[0]} to {r[1]} for {r[2]} joins two parts: build it" })
+        }
+    }
+    return steps
+}

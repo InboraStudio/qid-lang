@@ -15,9 +15,9 @@ import {
   CheckCircle2,
 } from "lucide-react";
 import { SIDEBAR_NAV, TOP_NAV, SITE } from "@/content/site";
-import { LEARNING_STAGES } from "@/content/stages";
+import { LESSONS } from "@/content/docs";
 import { Button } from "@/components/ui/button";
-import { Badge, levelBadgeVariant } from "@/components/ui/badge";
+import { Badge } from "@/components/ui/badge";
 import { Kbd } from "@/components/ui/controls";
 import { Progress } from "@/components/ui/inputs";
 import { Dialog, SheetContent } from "@/components/ui/overlays";
@@ -32,15 +32,16 @@ function SidebarContent({
 }) {
   const pathname = usePathname();
   const { completed } = useStageProgress();
-  const pct = Math.round((completed.length / LEARNING_STAGES.length) * 100);
+  const done = LESSONS.filter((l) => completed.includes(l.slug)).length;
+  const pct = Math.round((done / LESSONS.length) * 100);
 
   return (
     <div className="flex h-full flex-col gap-5">
       <div className="rounded-lg border border-border bg-card/60 p-3">
         <div className="flex items-center justify-between text-[11px]">
-          <span className="font-medium text-foreground">Curriculum</span>
+          <span className="font-medium text-foreground">Lessons</span>
           <span className="font-mono text-muted-foreground">
-            {completed.length}/{LEARNING_STAGES.length}
+            {done} of {LESSONS.length}
           </span>
         </div>
         <Progress value={pct} className="mt-2 h-1" />
@@ -49,17 +50,17 @@ function SidebarContent({
       <nav className="flex-1 space-y-5 overflow-y-auto pr-1" aria-label="Sidebar">
         {SIDEBAR_NAV.map((group) => (
           <div key={group.title}>
-            <div className="mb-1.5 px-2 font-mono text-[10px] font-medium uppercase tracking-wider text-muted-foreground">
+            <div className="mb-1.5 px-2 text-[11.5px] font-medium text-muted-foreground">
               {group.title}
             </div>
             <ul className="space-y-0.5">
               {group.items.map((item) => {
                 const active =
-                  item.href === "/" || item.href === "/learn" || item.href === "/reference"
+                  ["/", "/learn", "/reference", "/quinland"].includes(item.href)
                     ? pathname === item.href
                     : pathname === item.href || pathname.startsWith(`${item.href}/`);
                 const slug = item.href.replace("/learn/", "");
-                const done =
+                const ticked =
                   item.href.startsWith("/learn/") && completed.includes(slug);
 
                 return (
@@ -75,21 +76,13 @@ function SidebarContent({
                       )}
                     >
                       <span className="flex items-center gap-2 truncate">
-                        {done && (
+                        {ticked && (
                           <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-[#2f6841] dark:text-[#8fb89a]" />
                         )}
                         <span className="truncate">{item.label}</span>
                       </span>
                       {item.badge && (
-                        <Badge
-                          variant={
-                            ["Easy", "Medium", "Medium+", "Hard", "Hard+", "Expert"].includes(
-                              item.badge
-                            )
-                              ? levelBadgeVariant(item.badge)
-                              : "muted"
-                          }
-                          className="shrink-0 text-[9px]"
+                        <Badge variant="muted" className="shrink-0 text-[9px]"
                         >
                           {item.badge}
                         </Badge>
@@ -106,7 +99,7 @@ function SidebarContent({
       <div className="border-t border-border pt-3 text-[11px] text-muted-foreground">
         <div className="font-medium text-foreground/90">{SITE.author}</div>
         <div className="mt-0.5 font-mono text-[10px]">
-          qidc {SITE.version} · Native C99
+          for Quin OS
         </div>
       </div>
     </div>
@@ -157,9 +150,6 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
                 .q
               </span>
               <span className="text-sm font-semibold tracking-tight">QID</span>
-              <span className="hidden font-mono text-[10px] text-muted-foreground sm:inline">
-                {SITE.version}
-              </span>
             </Link>
 
             <nav className="hidden items-center gap-1 md:flex" aria-label="Primary">
@@ -191,7 +181,7 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
             >
               <span className="flex items-center gap-1.5">
                 <Search className="h-3.5 w-3.5" />
-                <span className="hidden sm:inline">Search docs...</span>
+                <span className="hidden sm:inline">Search</span>
               </span>
               <Kbd className="hidden sm:inline-flex">⌘K</Kbd>
             </button>
@@ -237,10 +227,10 @@ export function SiteShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto flex max-w-5xl flex-col items-start justify-between gap-4 px-6 py-8 text-xs text-muted-foreground sm:flex-row sm:items-center">
           <div className="space-y-1">
             <div className="font-medium text-foreground">
-              QID (.qid) — Quin Interface Design Language
+              .qid and Quinland
             </div>
             <div>
-              Built by {SITE.author} ({SITE.creator}) · Native AOT C99 for Quin OS & QuinLand
+              By {SITE.author} ({SITE.creator}), for Quin OS
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-4 font-mono text-[11px]">

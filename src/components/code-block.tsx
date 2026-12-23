@@ -7,7 +7,7 @@ import { cn } from "@/lib/utils";
 
 interface CodeBlockProps {
   code: string;
-  lang?: "qid" | "c" | "bash" | "text";
+  lang?: "qid" | "bash" | "text";
   filename?: string;
   maxHeight?: string;
   className?: string;
@@ -15,20 +15,11 @@ interface CodeBlockProps {
 }
 
 const QID_KEYWORDS = new Set([
-  "window", "layer", "component", "tokens", "import", "extern", "fn",
-  "action", "onStart", "every", "watch", "onKey", "onTick", "return",
-  "if", "else", "for", "in", "int", "string", "text", "bool", "float",
-  "double", "color", "void", "list", "derived", "computed", "true", "false",
-  "hover", "active", "when", "media", "and", "or", "not",
+  "app", "shell", "component", "style", "use", "fn", "state", "let", "watch", "every", "after", "on",
+  "return", "if", "else", "for", "in", "while", "break", "continue", "and", "or", "not", "true", "false", "nil",
 ]);
 
-const C_KEYWORDS = new Set([
-  "static", "const", "void", "int", "int32_t", "uint8_t", "uint32_t",
-  "char", "float", "double", "return", "if", "else", "for", "while",
-  "extern", "sizeof", "typedef", "struct",
-]);
-
-function highlightLine(line: string, lang: string): React.ReactNode[] {
+export function highlightLine(line: string, lang: string): React.ReactNode[] {
   if (lang === "text") return [line];
   if (lang === "bash") {
     const trimmed = line.trimStart();
@@ -47,7 +38,7 @@ function highlightLine(line: string, lang: string): React.ReactNode[] {
 
   const tokens: React.ReactNode[] = [];
   const re =
-    /(\/\/.*$|\/\*.*?\*\/|"(?:\\.|[^"])*"|\B#[0-9a-fA-F]{3,8}\b|@[a-zA-Z-]+|--[a-zA-Z0-9-]+|<\/?[a-zA-Z][a-zA-Z0-9]*|\b\d+(?:\.\d+)?(?:px|ms|s|deg|%)?\b|\b[a-zA-Z_][a-zA-Z0-9_-]*\b)/g;
+    /(\/\/.*$|\/\*.*?\*\/|"(?:\\.|[^"])*"|\B#[0-9a-fA-F]{3,8}\b|@[a-zA-Z-]+|--[a-zA-Z0-9-]+|<\/?[a-zA-Z][a-zA-Z0-9-]*|\b\d+(?:\.\d+)?(?:px|ms|s|deg|%)?\b|\b[a-zA-Z_][a-zA-Z0-9_-]*\b)/g;
 
   let lastIndex = 0;
   let match: RegExpExecArray | null;
@@ -67,9 +58,8 @@ function highlightLine(line: string, lang: string): React.ReactNode[] {
     else if (val.startsWith("--")) cls = "tok-var";
     else if (val.startsWith("<")) cls = "tok-tag";
     else if (/^\d/.test(val)) cls = "tok-num";
-    else if (lang === "c" && C_KEYWORDS.has(val)) cls = "tok-kw";
-    else if (lang === "qid" && QID_KEYWORDS.has(val)) cls = "tok-kw";
-    else if (line.slice(match.index + val.length).startsWith(":")) cls = "tok-prop";
+    else if (QID_KEYWORDS.has(val)) cls = "tok-kw";
+    else if (/^(:|=[{"])/.test(line.slice(match.index + val.length))) cls = "tok-prop";
 
     if (cls) {
       tokens.push(
@@ -121,13 +111,8 @@ export function CodeBlock({
       <div className="flex items-center justify-between border-b border-border/80 bg-[#efede8] px-3.5 py-2 dark:bg-[#0d0d10]">
         <div className="flex items-center gap-2">
           <span className="font-mono text-[11px] text-zinc-600 dark:text-zinc-400">
-            {filename || lang}
+            {filename || (lang === "bash" ? "Terminal" : lang === "qid" ? ".qid" : "")}
           </span>
-          {filename && (
-            <span className="rounded bg-black/[0.05] px-1.5 py-0.5 font-mono text-[9px] uppercase tracking-wider text-zinc-500 dark:bg-white/[0.04]">
-              {lang}
-            </span>
-          )}
         </div>
         <button
           type="button"

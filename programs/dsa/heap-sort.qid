@@ -1,0 +1,76 @@
+use "lab.qid"
+
+app HeapSort {
+    state steps = heap-sort([42, 17, 63, 8, 51, 29, 74, 35])
+    state at = 0
+    let now = steps[at]
+
+    <window title="Heap sort" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="Heap sort" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <col gap={28} align="center">
+                <box width={560} height={170}>
+                    <each v, i in now.list key={i}>
+                        <if when={i > 0}><Link a={spot(i)} b={spot(floor((i - 1) / 2))} tone={i >= now.size ? "" : "look"} /></if>
+                    </each>
+                    <each v, i in now.list key={i}>
+                        <Dot at={spot(i)} value={v} tone={tone(i, now)} />
+                    </each>
+                </box>
+                <row gap={6}>
+                    <each v, i in now.list key={i}><Cell value={v} tone={tone(i, now)} under={i} /></each>
+                </row>
+            </col>
+        </Lab>
+    </window>
+}
+
+// Where number i of the list sits in the tree.
+fn spot(i) {
+    let row = i >= 7 ? 3 : i >= 3 ? 2 : i >= 1 ? 1 : 0
+    let many = [1, 2, 4, 8][row]
+    let first = many - 1
+    return { x: 560 * (i - first + 0.5) / many, y: 22 + row * 42 }
+}
+
+fn tone(i, now) {
+    if i >= now.size { return "done" }
+    if i == now.a or i == now.b { return "move" }
+    return ""
+}
+
+fn heap-sort(list) {
+    let steps = [{ list: list, size: list.length, a: -1, b: -1, note: "The list, read as a tree: the children of i are 2i + 1 and 2i + 2" }]
+    let size = list.length
+    let i = floor(size / 2) - 1
+    let building = true
+
+    while size > 1 {
+        // Let the value at i sink until both of its children are smaller.
+        let p = i
+        while true {
+            let big = p
+            let l = 2 * p + 1
+            if l < size and list[l] > list[big] { big = l }
+            if l + 1 < size and list[l + 1] > list[big] { big = l + 1 }
+            if big == p { break }
+            let t = list[p]
+            list[p] = list[big]
+            list[big] = t
+            steps.push({ list: list, size: size, a: p, b: big, note: "{t} sinks below {list[p]}" })
+            p = big
+        }
+        if building and i > 0 { i -= 1 }
+        else {
+            // The largest is on top: put it at the end, and the last one on top.
+            building = false
+            i = 0
+            size -= 1
+            let t = list[0]
+            list[0] = list[size]
+            list[size] = t
+            steps.push({ list: list, size: size, a: 0, b: size, note: "{t} is the largest of what is left; it goes to the end" })
+        }
+    }
+    steps.push({ list: list, size: 0, a: -1, b: -1, note: "Sorted, without a second list. O(n log n)" })
+    return steps
+}

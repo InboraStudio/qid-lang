@@ -1,0 +1,41 @@
+app Tasks {
+    // load() gives back what save() kept the last time.
+    state list = load("tasks", [{ id: 1, what: "Read the first lesson", done: true }, { id: 2, what: "Make a panel", done: false }])
+    state typed = ""
+    let left = list.filter(t => not t.done).length
+
+    watch list { save("tasks", list) }
+
+    fn add() {
+        if typed.trim() == "" { return }
+        list.push({ id: now(), what: typed.trim(), done: false })
+        typed = ""
+    }
+
+    <window title="Tasks" width={440} height={460} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={14}>
+            <row width="fill" align="center">
+                <text size={20} weight="semibold">Tasks</text>
+                <spacer />
+                <text size={13} color={on-surface-variant}>{left} left</text>
+            </row>
+            <input bind={typed} class="field" width="fill" placeholder="What has to be done?" autofocus on-submit={ add() } />
+            <scroll width="fill" grow={1}>
+                <col width="fill" gap={6}>
+                    <each t, i in list key={t.id}>
+                        <row class="task" animate="layout 250ms emphasized, opacity 200ms" enter="slide-down 200ms" exit="fade 150ms" opacity={t.done ? 0.55 : 1}>
+                            <button on-click={ list[i].done = not t.done }>
+                                <icon name={t.done ? "check-circle" : "radio-button-unchecked"} filled={t.done} size={20} />
+                            </button>
+                            <text grow={1}>{t.what}</text>
+                            <button on-click={ list.remove(i) }><icon name="close" size={18} color={on-surface-variant} /></button>
+                        </row>
+                    </each>
+                </col>
+            </scroll>
+        </col>
+    </window>
+}
+
+style field { background: surface-low; radius: 12; padding: 12 14 }
+style task { width: fill; padding: 10 12; gap: 10; align: center; radius: 12; background: surface-low; :hover { background: surface-mid } }

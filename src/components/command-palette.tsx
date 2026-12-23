@@ -4,9 +4,8 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import { Search, ArrowRight, BookOpen, Code2, Cpu, Layers, Hash } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/overlays";
-import { LEARNING_STAGES } from "@/content/stages";
-import { QID_EXAMPLES } from "@/content/examples";
-import { NODE_KINDS, BUILTINS } from "@/content/reference";
+import { DOC_INDEX } from "@/content/docs-index.gen";
+import { PROGRAMS } from "@/content/programs";
 
 interface SearchItem {
   label: string;
@@ -16,43 +15,23 @@ interface SearchItem {
   icon: React.ComponentType<{ className?: string }>;
 }
 
+const GROUP: Record<string, string> = { learn: "Lessons", quinland: "Quinland", reference: "Reference" };
+
 const ITEMS: SearchItem[] = [
-  { label: "Overview", hint: "QID home & quick start", href: "/", group: "Pages", icon: BookOpen },
-  { label: "Curriculum Map", hint: "Easy to Expert learning path", href: "/learn", group: "Pages", icon: BookOpen },
-  { label: "Interactive Playground", hint: "Live previews & C99 output", href: "/playground", group: "Pages", icon: Code2 },
-  { label: "Logic & DSA Lab", hint: "5 animated previews with synced code", href: "/logic-lab", group: "Pages", icon: Cpu },
-  { label: "Release Notes (Alpha 2.4)", hint: "QID v5 Chill UI Kit & fixes", href: "/releases", group: "Pages", icon: BookOpen },
-  { label: "Workflow Pipeline", hint: "qidc compiler & runtime stages", href: "/workflow", group: "Pages", icon: Cpu },
-  { label: "Language Reference", hint: "Properties, colors, icons & CLI", href: "/reference", group: "Pages", icon: Layers },
-  ...LEARNING_STAGES.map((s) => ({
-    label: `${s.number}. ${s.title}`,
-    hint: `${s.level} · ${s.duration}`,
-    href: `/learn/${s.slug}`,
-    group: "Curriculum",
-    icon: BookOpen,
-  })),
-  ...QID_EXAMPLES.map((ex) => ({
-    label: ex.title,
-    hint: ex.filename,
-    href: `/playground?demo=${ex.id}`,
-    group: "Examples",
-    icon: Code2,
-  })),
-  ...NODE_KINDS.map((n) => ({
-    label: `${n.kind} (${n.tags.split(",")[0]})`,
-    hint: n.description,
-    href: `/reference/nodes?q=${encodeURIComponent(n.kind)}`,
-    group: "Nodes",
-    icon: Hash,
-  })),
-  ...BUILTINS.map((b) => ({
-    label: b.signature,
-    hint: b.description,
-    href: `/reference/builtins?q=${encodeURIComponent(b.signature.split("(")[0])}`,
-    group: "Built-ins",
-    icon: Hash,
-  })),
+  { label: "Playground", hint: "Write .qid and see it run", href: "/playground", group: "Pages", icon: Code2 },
+  { label: "Algorithm lab", hint: "Data structures and algorithms, step by step", href: "/logic-lab", group: "Pages", icon: Cpu },
+  { label: "What is new", hint: "In the language, Quinland and this site", href: "/releases", group: "Pages", icon: BookOpen },
+  ...DOC_INDEX.map((d) => ({ label: d.title, hint: d.summary, href: d.href, group: GROUP[d.section], icon: BookOpen })),
+  ...PROGRAMS.map((p) => ({ label: p.title, hint: p.summary, href: p.group === "Algorithms" ? `/logic-lab?lab=${p.id.slice(4)}` : `/playground?demo=${p.id}`, group: p.group === "Algorithms" ? "Algorithms" : "Programs", icon: Code2 })),
+  ...DOC_INDEX.flatMap((d) => d.names.map(([name, what, at]) => ({ label: name, hint: what.replaceAll("`", ""), href: `${d.href}#${at}`, group: "Names", icon: Hash }))),
+  ...DOC_INDEX.flatMap((d) => d.headings.map(([at, name]) => ({ label: name, hint: d.title, href: `${d.href}#${at}`, group: "Sections", icon: Layers }))),
 ];
+
+/** what begins with the words comes first, then what has them in its name, then in its description */
+const rank = (it: SearchItem, q: string) => {
+  const l = it.label.toLowerCase();
+  return l === q ? 0 : l.startsWith(q) ? 1 : l.includes(q) ? 2 : it.hint.toLowerCase().includes(q) ? 3 : 9;
+};
 
 export function CommandPalette({
   open,
@@ -77,13 +56,8 @@ export function CommandPalette({
 
   const filtered = React.useMemo(() => {
     const q = query.trim().toLowerCase();
-    if (!q) return ITEMS.slice(0, 14);
-    return ITEMS.filter(
-      (it) =>
-        it.label.toLowerCase().includes(q) ||
-        it.hint.toLowerCase().includes(q) ||
-        it.group.toLowerCase().includes(q)
-    ).slice(0, 18);
+    if (!q) return ITEMS.slice(0, 13);
+    return ITEMS.map((it) => ({ it, r: rank(it, q) })).filter((x) => x.r < 9).sort((a, b) => a.r - b.r).slice(0, 24).map((x) => x.it);
   }, [query]);
 
   const grouped = React.useMemo(() => {
@@ -105,26 +79,26 @@ export function CommandPalette({
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search stages, nodes, built-ins, examples..."
+            placeholder="Search pages, properties, functions, programs"
             className="flex-1 bg-transparent text-sm text-foreground placeholder:text-muted-foreground focus:outline-none"
           />
         </div>
         <div className="max-h-80 overflow-y-auto p-2">
           {grouped.length === 0 ? (
             <p className="py-8 text-center text-xs text-muted-foreground">
-              No matches for "{query}"
+              Nothing found for &quot;{query}&quot;
             </p>
           ) : (
             grouped.map(([group, list]) => (
               <div key={group} className="mb-2 last:mb-0">
-                <div className="px-2 py-1 font-mono text-[10px] uppercase tracking-wider text-muted-foreground">
+                <div className="px-2 py-1 text-[11.5px] text-muted-foreground">
                   {group}
                 </div>
                 {list.map((it) => {
                   const Icon = it.icon;
                   return (
                     <button
-                      key={`${group}-${it.label}`}
+                      key={`${it.href}-${it.label}`}
                       type="button"
                       onClick={() => {
                         router.push(it.href);
@@ -135,7 +109,7 @@ export function CommandPalette({
                     >
                       <span className="flex items-center gap-2.5 min-w-0">
                         <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-                        <span className="truncate font-medium text-foreground">{it.label}</span>
+                        <span className="max-w-[60%] shrink-0 truncate font-medium text-foreground">{it.label}</span>
                         <span className="hidden truncate text-muted-foreground sm:inline">
                           {it.hint}
                         </span>

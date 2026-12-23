@@ -1,0 +1,55 @@
+use "lab.qid"
+
+app Hanoi {
+    state disks = 4
+    let steps = solve(disks)
+    state at = 0
+    let now = steps[min(at, steps.length - 1)]
+
+    <window title="Towers of Hanoi" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="Towers of Hanoi" note={now.note} at={min(at, steps.length - 1)} last={steps.length - 1} go={n => { at = n }}>
+            <box width={600} height={230}>
+                <each p in range(3) key={p}>
+                    <box x={p * 200 + 97} y={50} width={6} height={150} radius={3} background={outline-variant} />
+                    <box x={p * 200 + 10} y={200} width={180} height={6} radius={3} background={outline-variant} />
+                    <text x={p * 200 + 94} y={210} size={13} color={on-surface-variant}>{"ABC"[p]}</text>
+                </each>
+                <each d in range(1, disks) key={d}>
+                    <box x={spot(now.pegs, d).x - 20 - d * 13} y={spot(now.pegs, d).y} width={40 + d * 26} height={24} radius={12}
+                         background={d == now.disk ? primary : secondary-container} animate="x 350ms emphasized, y 350ms emphasized, background 200ms">
+                        <text place="center" size={12} font="mono" color={d == now.disk ? on-primary : on-surface}>{d}</text>
+                    </box>
+                </each>
+                <row place="top-right" gap={6}>
+                    <each n in [3, 4, 5] key={n}><button class={n == disks ? "size chosen" : "size"} on-click={ disks = n; at = 0 }><text size={12}>{n} disks</text></button></each>
+                </row>
+            </box>
+        </Lab>
+    </window>
+}
+
+fn spot(pegs, disk) {
+    for peg, p in pegs {
+        let h = peg.index-of(disk)
+        if h >= 0 { return { x: p * 200 + 100, y: 174 - h * 26 } }
+    }
+}
+
+// To move n disks: the n - 1 above go out of the way, the largest moves, and they come back on top.
+fn moves(n, from, to, by) {
+    if n == 0 { return [] }
+    return moves(n - 1, from, by, to) + [[n, from, to]] + moves(n - 1, by, to, from)
+}
+
+fn solve(n) {
+    let pegs = [range(1, n).reverse(), [], []]
+    let steps = [{ pegs: pegs, disk: 0, note: "All to C, one at a time, never a larger one on a smaller one" }]
+    for m in moves(n, 0, 2, 1) {
+        pegs[m[1]].pop()
+        pegs[m[2]].push(m[0])
+        steps.push({ pegs: pegs, disk: m[0], note: "Disk {m[0]} from {"ABC"[m[1]]} to {"ABC"[m[2]]}" })
+    }
+    return steps
+}
+style size { padding: 5 10; radius: full; background: surface-high; :hover { background: surface-highest } }
+style chosen { background: on-surface; color: surface; :hover { background: on-surface } }

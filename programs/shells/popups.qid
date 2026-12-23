@@ -1,0 +1,46 @@
+shell Popups {
+    state cards = []
+    state volume-shown = false
+    state count = 0
+
+    // A shell that has "on notification" shows them itself, and Quin's own cards stay away.
+    on notification { cards = ([event] + cards).slice(0, 3) }
+
+    // The key has done its work already. This only shows it.
+    on shortcut("volume-up") { show-volume() }
+    on shortcut("volume-down") { show-volume() }
+    fn show-volume() {
+        volume-shown = true
+        count += 1
+        let mine = count
+        after 1500ms { if mine == count { volume-shown = false } }
+    }
+
+    <surface edge="top" height={40} reserve={40} background={surface} color={on-surface}>
+        <row place="center" height="fill" gap={8}>
+            <button class="key" on-click={ count += 1; cards = ([{ id: "demo{count}", app: "Mail", title: "Message {count}", text: "Hello from a pop-up" }] + cards).slice(0, 3) }><text size={13}>Send a notification</text></button>
+            <button class="key" on-click={ audio.set-volume(min(100, audio.volume + 5)); show-volume() }><text size={13}>Volume up</text></button>
+        </row>
+    </surface>
+
+    <surface edge="right" width={320} margin="52 12 12 12" open={cards.length > 0}>
+        <col gap={8} width="fill">
+            <each c in cards key={c.id}>
+                <row class="card" enter="slide-left 300ms emphasized" exit="fade 150ms" animate="layout 300ms emphasized">
+                    <col grow={1} gap={2}><text size={12} color={on-surface-variant}>{c.app}</text><text weight="semibold" lines={1}>{c.title}</text><text size={13} lines={2}>{c.text}</text></col>
+                    <button on-click={ cards = cards.filter(x => x.id != c.id) }><icon name="close" size={18} /></button>
+                </row>
+            </each>
+        </col>
+    </surface>
+
+    <surface open={volume-shown} edge="bottom" width={260} height={48} margin={30} class="volume" enter="slide 250ms emphasized" exit="fade 200ms">
+        <row place="center" gap={12} align="center">
+            <icon name="volume-up" size={20} /><progress value={audio.volume} max={100} width={170} height={6} color={on-surface} animate="value 200ms" />
+        </row>
+    </surface>
+}
+
+style key { padding: 5 12; radius: full; background: surface-high; :hover { background: surface-highest } }
+style card { width: fill; padding: 14; gap: 10; radius: 18; background: surface; color: on-surface }
+style volume { background: surface; color: on-surface; radius: full }

@@ -8,14 +8,6 @@ import { SyncedCode, StatusBar } from "@/components/logic-lab-shared";
 import { cn } from "@/lib/utils";
 
 /* ── 1. Dynamic Programming — Fibonacci Table ────────────────────────── */
-const DP_LINES = [
-  "int dp[n + 1];",
-  "dp[0] = 0; dp[1] = 1;",
-  "for (int i = 2; i <= n; i++) {",
-  "    dp[i] = dp[i - 1] + dp[i - 2];",
-  "}",
-  "return dp[n]; // zero redundant calls",
-];
 
 export function FibonacciDpLab() {
   const N = 8;
@@ -86,7 +78,7 @@ export function FibonacciDpLab() {
         <StatusBar left={s.msg} right={`step ${cursor}/${steps.length - 1}`} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="fib_dp.c" badge="DP · O(n)" lines={DP_LINES} activeLine={s.line} />
+        <SyncedCode code="dp" badge="DP · O(n)" activeLine={s.line} />
       </div>
     </div>
   );
@@ -95,16 +87,6 @@ export function FibonacciDpLab() {
 /* ── 2. Sliding Window (Max Sum k=3) ─────────────────────────────────── */
 const SW_ARR = [4, 2, 1, 7, 8, 1, 2, 8, 1];
 const SW_K = 3;
-const SW_LINES = [
-  "int sum = 0, best = 0;",
-  "for (int r = 0; r < n; r++) {",
-  "    sum += arr[r];             // expand",
-  "    if (r >= k - 1) {",
-  "        best = max(best, sum);",
-  "        sum -= arr[r - k + 1]; // slide",
-  "    }",
-  "}",
-];
 
 export function SlidingWindowLab() {
   const steps = React.useMemo(() => {
@@ -168,24 +150,13 @@ export function SlidingWindowLab() {
         <StatusBar left={s.msg} right={`k = ${SW_K} · O(n)`} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="sliding_window.qid" badge="O(n)" lines={SW_LINES} activeLine={s.line} />
+        <SyncedCode code="window" badge="O(n)" activeLine={s.line} />
       </div>
     </div>
   );
 }
 
 /* ── 3. Dijkstra Shortest Path ───────────────────────────────────────── */
-const DIJ_LINES = [
-  "dist[src] = 0; pq.push({0, src});",
-  "while (!pq.empty()) {",
-  "    u = pq.pop_min();",
-  "    for ({v, w} : adj[u])",
-  "        if (dist[u] + w < dist[v]) {",
-  "            dist[v] = dist[u] + w;",
-  "            pq.push({dist[v], v});",
-  "        }",
-  "}",
-];
 
 const DIJ_POS: Record<string, [number, number]> = {
   A: [70, 108], B: [185, 42], C: [185, 174], D: [320, 42], E: [320, 174], F: [410, 108],
@@ -260,7 +231,7 @@ export function DijkstraLab() {
         <StatusBar left={s.msg} right={`step ${cursor}/${DIJ_STEPS.length - 1}`} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="dijkstra.c" badge="O(E log V)" lines={DIJ_LINES} activeLine={s.line} />
+        <SyncedCode code="dijkstra" badge="O(E log V)" activeLine={s.line} />
       </div>
     </div>
   );
@@ -272,17 +243,6 @@ const MAZE = [
   [1, 0, 1, 0, 1],
   [0, 0, 0, 0, 0],
   [0, 1, 1, 1, 0],
-];
-const MAZE_LINES = [
-  "bool solve(r, c) {",
-  "    if (at_goal(r, c)) return true;",
-  "    if (blocked(r, c)) return false;",
-  "    mark_path(r, c);",
-  "    if (solve(r, c+1) || solve(r+1, c)",
-  "     || solve(r, c-1) || solve(r-1, c))",
-  "        return true;",
-  "    backtrack(r, c); return false;",
-  "}",
 ];
 
 export function MazeBacktrackLab() {
@@ -300,13 +260,13 @@ export function MazeBacktrackLab() {
       path.push(k);
       out.push({ path: path.slice(), back: Array.from(back), cur: k, found: false, line: 4, msg: `Try cell (${r}, ${c})` });
       if (r === 3 && c === 4) {
-        out.push({ path: path.slice(), back: Array.from(back), cur: k, found: true, line: 2, msg: `Goal reached! Path length = ${path.length}` });
+        out.push({ path: path.slice(), back: Array.from(back), cur: k, found: true, line: 3, msg: `Goal reached! Path length = ${path.length}` });
         return true;
       }
       if (dfs(r, c + 1) || dfs(r + 1, c) || dfs(r, c - 1) || dfs(r - 1, c)) return true;
       path.pop();
       back.add(k);
-      out.push({ path: path.slice(), back: Array.from(back), cur: k, found: false, line: 8, msg: `Dead end at (${r}, ${c}) — backtrack!` });
+      out.push({ path: path.slice(), back: Array.from(back), cur: k, found: false, line: 9, msg: `Dead end at (${r}, ${c}) — backtrack!` });
       return false;
     };
     dfs(0, 0);
@@ -369,7 +329,7 @@ export function MazeBacktrackLab() {
         <StatusBar left={s.msg} right={`step ${cursor}/${steps.length - 1}`} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="maze_backtrack.c" badge="DFS + Undo" lines={MAZE_LINES} activeLine={s.line} />
+        <SyncedCode code="maze" badge="DFS + Undo" activeLine={s.line} />
       </div>
     </div>
   );

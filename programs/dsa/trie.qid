@@ -1,0 +1,78 @@
+app Trie {
+    state words = ["car", "card", "care", "cat", "dog", "door", "dot"]
+    state typed = "ca"
+    let tree = build(words)
+    let here = walk(tree, typed.lower())
+    let found = here == nil ? [] : collect(here, typed.lower())
+
+    <window title="Trie" width={680} height={440} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={14}>
+            <text size={18} weight="semibold">Trie: words that share their beginning</text>
+            <row gap={10} width="fill">
+                <input bind={typed} placeholder="Type the start of a word" autofocus grow={1} class="field"
+                       on-submit={ if typed != "" and not words.contains(typed.lower()) { words.push(typed.lower()) } } />
+                <button class="key" on-click={ if typed != "" and not words.contains(typed.lower()) { words.push(typed.lower()) } }><text>Add the word</text></button>
+            </row>
+            <row gap={14} width="fill" grow={1}>
+                <scroll width={300} height="fill" background={surface-low} radius={16} padding={14}>
+                    <Branch at={tree} letter="" path="" typed={typed.lower()} deep={0} />
+                </scroll>
+                <col grow={1} gap={6}>
+                    <text size={13} color={on-surface-variant}>{found.length} words begin with "{typed}"</text>
+                    <each w in found key={w}>
+                        <row class="word" enter="fade 150ms" animate="layout 200ms">
+                            <text weight="bold">{w.slice(0, typed.length)}</text><text>{w.slice(typed.length)}</text>
+                        </row>
+                    </each>
+                </col>
+            </row>
+        </col>
+    </window>
+}
+
+// A place in the tree is a record: its letters, and whether a word ends here.
+component Branch(at, letter, path, typed, deep) {
+    <col gap={3}>
+        <if when={letter != ""}>
+            <row gap={8} align="center" padding={[0, 0, 0, deep * 18]}>
+                <box width={26} height={26} radius={8} background={path != "" and typed.starts-with(path) ? primary-container : surface-high} animate="background 200ms">
+                    <text place="center" font="mono" weight="semibold">{letter}</text>
+                </box>
+                <if when={at.word}><text size={12} color={on-surface-variant}>{path}</text></if>
+            </row>
+        </if>
+        <each k in at.next.keys() key={k}>
+            <Branch at={at.next[k]} letter={k} path={path + k} typed={typed} deep={letter == "" ? 0 : deep + 1} />
+        </each>
+    </col>
+}
+
+fn build(words) {
+    let root = { word: false, next: {} }
+    for w in words { root = insert(root, w) }
+    return root
+}
+
+// Values are never changed behind your back: insert gives back a new tree.
+fn insert(at, word) {
+    if word == "" { at.word = true; return at }
+    let c = word[0]
+    at.next[c] = insert(at.next[c] ?? { word: false, next: {} }, word.slice(1))
+    return at
+}
+
+fn walk(at, text) {
+    if text == "" { return at }
+    let next = at.next[text[0]]
+    return next == nil ? nil : walk(next, text.slice(1))
+}
+
+fn collect(at, path) {
+    let out = at.word ? [path] : []
+    for k in at.next.keys() { out = out + collect(at.next[k], path + k) }
+    return out
+}
+
+style field { background: surface-low; radius: 12; padding: 10 14 }
+style key { background: surface-high; radius: 12; padding: 10 14; :hover { background: surface-highest } }
+style word { background: surface-low; radius: 10; padding: 8 12; width: fill }

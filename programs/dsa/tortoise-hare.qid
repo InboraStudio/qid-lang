@@ -1,0 +1,45 @@
+use "lab.qid"
+
+app TortoiseHare {
+    state steps = race([1, 2, 3, 4, 5, 6, 7, 8, 3])
+    state at = 0
+    let now = steps[at]
+
+    <window title="Tortoise and hare" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="Is there a circle in the list? (Floyd)" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <box width={600} height={250}>
+                <each n in range(9) key={n}><Link a={spot(n)} b={spot(now.next[n])} tone={n == 8 ? "look" : ""} /></each>
+                <each n in range(9) key={n}><Dot at={spot(n)} value={n} tone={n == now.slow and n == now.fast ? "done" : ""} /></each>
+                <box x={spot(now.slow).x - 21} y={spot(now.slow).y - 46} class="tag" background={primary-container} animate="x 350ms ease-in-out, y 350ms ease-in-out"><text place="center" size={11}>slow</text></box>
+                <box x={spot(now.fast).x - 21} y={spot(now.fast).y + 24} class="tag" background={tertiary-container} animate="x 350ms ease-in-out, y 350ms ease-in-out"><text place="center" size={11}>fast</text></box>
+            </box>
+        </Lab>
+    </window>
+}
+
+fn spot(n) {
+    if n < 3 { return { x: 50 + n * 90, y: 125 } }
+    return { x: 420 - cos((n - 3) * 60) * 110, y: 125 - sin((n - 3) * 60) * 85 }
+}
+
+fn race(next) {
+    let slow = 0
+    let fast = 0
+    let steps = [{ next: next, slow: 0, fast: 0, note: "Both start at 0. Slow goes one step at a time, fast goes two" }]
+    while true {
+        slow = next[slow]
+        fast = next[next[fast]]
+        steps.push({ next: next, slow: slow, fast: fast, note: slow == fast ? "They meet at {slow}, so there is a circle" : "Slow is at {slow}, fast at {fast}" })
+        if slow == fast { break }
+    }
+    // From here and from the start it is equally far to where the circle begins.
+    slow = 0
+    steps.push({ next: next, slow: slow, fast: fast, note: "Slow goes back to the start. Now both go one step at a time" })
+    while slow != fast {
+        slow = next[slow]
+        fast = next[fast]
+        steps.push({ next: next, slow: slow, fast: fast, note: slow == fast ? "They meet at {slow}: that is where the circle begins" : "Slow is at {slow}, fast at {fast}" })
+    }
+    return steps
+}
+style tag { width: 42; height: 22; radius: full }

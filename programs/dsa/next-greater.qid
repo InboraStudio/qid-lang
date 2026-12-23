@@ -1,0 +1,49 @@
+use "lab.qid"
+
+app NextGreater {
+    state steps = warmer([21, 19, 18, 22, 20, 17, 23, 24])
+    state at = 0
+    let now = steps[at]
+
+    <window title="Next greater" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="How long until a warmer day? (monotonic stack)" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <row gap={34} align="end">
+                <row gap={8} align="end">
+                    <each t, i in now.list key={i}>
+                        <col align="center" gap={6}>
+                            <text font="mono" size={13}>{t}°</text>
+                            <box width={42} height={(t - 14) * 13} radius={8} animate="background 200ms"
+                                 background={i == now.i ? primary : now.stack.contains(i) ? tertiary-container : surface-highest} />
+                            <text font="mono" weight="bold" size={15}>{now.wait[i] ?? "?"}</text>
+                        </col>
+                    </each>
+                </row>
+                <col width={100} gap={4}>
+                    <each i in now.stack.reverse() key={i}>
+                        <box width="fill" height={26} radius={7} background={tertiary-container} enter="slide-down 150ms"><text place="center" font="mono" size={12}>day {i}, {now.list[i]}°</text></box>
+                    </each>
+                    <text size={12} color={on-surface-variant}>still waiting</text>
+                </col>
+            </row>
+        </Lab>
+    </window>
+}
+
+fn warmer(list) {
+    let wait = list.map(t => nil)
+    let stack = []
+    let steps = [{ list: list, wait: wait, stack: stack, i: -1, note: "The stack holds the days that still wait for a warmer one" }]
+    for t, i in list {
+        // Everyone on top who is colder than today has found their day.
+        while stack.length > 0 and list[stack[-1]] < t {
+            let d = stack.pop()
+            wait[d] = i - d
+            steps.push({ list: list, wait: wait, stack: stack, i: i, note: "{t}° is warmer than day {d}: it waited {i - d}" })
+        }
+        stack.push(i)
+        steps.push({ list: list, wait: wait, stack: stack, i: i, note: "Day {i} waits too" })
+    }
+    for d in stack { wait[d] = 0 }
+    steps.push({ list: list, wait: wait, stack: [], i: -1, note: "Every day went on the stack once and off once: O(n), not O(n²)" })
+    return steps
+}

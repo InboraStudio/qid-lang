@@ -1,81 +1,46 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import { LEARNING_STAGES } from "@/content/stages";
+import { LESSONS, docsIn } from "@/content/docs";
 import { Badge, levelBadgeVariant } from "@/components/ui/badge";
-import { SITE_URL } from "@/content/site";
-import { JsonLd } from "@/components/json-ld";
 
 export const metadata: Metadata = {
-  title: "Learn QID — Easy to Expert Curriculum",
-  description:
-    "Step-by-step interactive guide covering every feature of QID (.qid) from first window and design tokens to spring motion, declarative 3D, and QuinLand OS shell layers.",
+  title: "Learn .qid",
+  description: "Seven lessons, from a first window to your own panels in Quinland. Every example runs in the page.",
   alternates: { canonical: "/learn" },
 };
 
-export default function LearnIndexPage() {
-  const jsonLd = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      { "@type": "ListItem", position: 1, name: "Home", item: `${SITE_URL}/` },
-      { "@type": "ListItem", position: 2, name: "Learn", item: `${SITE_URL}/learn` },
-    ],
-  };
-
+export default function LearnPage() {
   return (
-    <div className="mx-auto max-w-4xl px-6 py-12 lg:px-10">
-      <JsonLd data={jsonLd} />
+    <div className="mx-auto max-w-4xl px-5 py-12 sm:px-6 lg:px-10">
       <header className="space-y-3">
-        <div className="font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
-          Curriculum Map
-        </div>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-          Learn QID from start to end
-        </h1>
-        <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground">
-          Six progressive stages designed to take you from writing your first 20-line window to shipping full single-file native apps and QuinLand layer-shell surfaces.
+        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Learn .qid</h1>
+        <p className="max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
+          Seven lessons, from a first window to your own panels in Quinland. Every example runs in the page, and you can change it in the playground.
         </p>
       </header>
-
-      <div className="mt-10 space-y-3">
-        {LEARNING_STAGES.map((stage) => (
-          <Link
-            key={stage.slug}
-            href={`/learn/${stage.slug}`}
-            className="group flex flex-col gap-3 rounded-lg border border-border bg-card/60 p-5 transition-colors hover:border-foreground/20 hover:bg-card sm:flex-row sm:items-center sm:justify-between"
-          >
-            <div className="space-y-2 max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="font-mono text-[11px] text-muted-foreground">
-                  Stage 0{stage.number}
-                </span>
-                <Badge variant={levelBadgeVariant(stage.level)}>{stage.level}</Badge>
-                <span className="font-mono text-[10px] text-muted-foreground">
-                  {stage.duration}
-                </span>
-              </div>
-              <h2 className="text-base font-semibold tracking-tight text-foreground group-hover:underline underline-offset-4">
-                {stage.title}
-              </h2>
-              <p className="text-xs leading-relaxed text-muted-foreground">
-                {stage.tldr}
-              </p>
-              <div className="flex flex-wrap gap-1.5 pt-1">
-                {stage.concepts.map((c) => (
-                  <span
-                    key={c}
-                    className="rounded border border-border/80 bg-background/60 px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground"
-                  >
-                    {c}
-                  </span>
-                ))}
-              </div>
-            </div>
-            <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-1" />
+      <div className="mt-8 divide-y divide-border overflow-hidden rounded-lg border border-border bg-card/60">
+        {LESSONS.map((d) => (
+          <Link key={d.slug} href={d.href} className="group flex items-center gap-4 p-4 transition-colors hover:bg-accent/50 sm:p-5">
+            <span className="w-5 shrink-0 text-center text-sm text-muted-foreground">{d.order}</span>
+            <span className="min-w-0 flex-1 space-y-1">
+              <span className="flex flex-wrap items-center gap-2">
+                <span className="text-[15px] font-semibold tracking-tight">{d.title}</span>
+                <Badge variant={levelBadgeVariant(d.level)}>{d.level}</Badge>
+              </span>
+              <span className="block text-[13px] leading-relaxed text-muted-foreground">{d.summary}</span>
+            </span>
+            <span className="hidden shrink-0 text-xs text-muted-foreground sm:block">{d.minutes} min</span>
+            <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground" />
           </Link>
         ))}
       </div>
+      <h2 className="mt-10 text-lg font-semibold tracking-tight">Also here</h2>
+      <ul className="mt-3 space-y-2 text-[14px] text-muted-foreground">
+        {docsIn("learn").filter((d) => !d.level).map((d) => (
+          <li key={d.slug}><Link href={d.href} className="text-foreground underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground">{d.title}</Link>. {d.summary}</li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -1,0 +1,27 @@
+app Calculator {
+    state typed = ""
+    let answer = calc(typed)            // nil while it is not a sum
+
+    fn press(k) {
+        if k == "C" { typed = "" }
+        else if k == "=" { if answer != nil { typed = "{answer}" } }
+        else { typed = typed + k }
+    }
+
+    <window title="Calculator" width={320} height={440} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={16} gap={12}>
+            <col width="fill" height={92} align="end" justify="end" gap={4}>
+                <text size={16} color={on-surface-variant} lines={1}>{typed}</text>
+                <text size={34} weight="semibold" lines={1}>{answer ?? "0"}</text>
+            </col>
+            <grid columns={4} gap={8} width="fill" grow={1}>
+                <each k in ["C", "(", ")", "/", "7", "8", "9", "*", "4", "5", "6", "-", "1", "2", "3", "+", "0", ".", "^", "="] key={k}>
+                    <button class={k == "=" ? "key equals" : "key"} on-click={ press(k) }><text place="center" size={18}>{k}</text></button>
+                </each>
+            </grid>
+        </col>
+    </window>
+}
+
+style key { width: fill; height: 52; radius: 14; background: surface-high; :hover { background: surface-highest } :pressed { scale: 0.94 } }
+style equals { background: on-surface; color: surface; :hover { background: on-surface } }

@@ -1,0 +1,46 @@
+use "lab.qid"
+
+app Kadane {
+    state steps = best-run([-2, 4, -1, 3, -6, 5, 2, -1, 4, -3])
+    state at = 0
+    let now = steps[at]
+
+    <window title="Largest run" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="The run with the largest sum (Kadane)" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <col gap={24} align="center">
+                <row gap={8} height={170} align="center">
+                    <each v, i in now.list key={i}>
+                        <box width={44} height={170}>
+                            <box width={44} height={abs(v) * 12} radius={8} y={v > 0 ? 85 - v * 12 : 87}
+                                 background={i >= now.from and i <= now.to ? primary : i == now.i ? tertiary : surface-highest} animate="background 200ms" />
+                            <text place={v > 0 ? "bottom" : "top"} margin="50 0" font="mono" size={13}>{v}</text>
+                        </box>
+                    </each>
+                </row>
+                <row gap={30}>
+                    <text weight="bold">this run: {now.sum}</text>
+                    <text>best so far: {now.best}</text>
+                </row>
+            </col>
+        </Lab>
+    </window>
+}
+
+fn best-run(list) {
+    let sum = 0
+    let start = 0
+    let best = list[0]
+    let from = 0
+    let to = 0
+    let steps = [{ list: list, i: -1, from: -1, to: -1, sum: 0, best: best, note: "Every run of neighbours has a sum. Which is the largest?" }]
+
+    for v, i in list {
+        // A run that is below zero only makes what follows smaller: begin again.
+        let fresh = sum <= 0
+        if fresh { sum = v; start = i } else { sum += v }
+        if sum > best { best = sum; from = start; to = i }
+        steps.push({ list: list, i: i, from: start, to: i, sum: sum, best: best, note: fresh ? "What came before does not help: begin again at {v}" : "Go on with {v}: the sum is {sum}" })
+    }
+    steps.push({ list: list, i: -1, from: from, to: to, sum: best, best: best, note: "{list.slice(from, to + 1).join(" + ")} = {best}, found in one pass. O(n)" })
+    return steps
+}

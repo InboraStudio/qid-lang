@@ -1,0 +1,24 @@
+app Machine {
+    state cpu = range(60).map(i => 0)
+    every 1s { cpu = cpu.slice(1) + [system.cpu] }
+
+    <window title="Machine" width={520} height={360} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={14}>
+            <row width="fill" align="end">
+                <col><text size={13} color={on-surface-variant}>Processor</text><text size={30} weight="semibold">{round(system.cpu)}%</text></col>
+                <spacer />
+                <text size={13} color={on-surface-variant}>{system.cores} cores, up {duration(system.uptime)}</text>
+            </row>
+            <graph values={cpu} max={100} width="fill" grow={1} color={primary} />
+            <Bar name="Memory" part={system.memory-used} all={system.memory-total} />
+            <Bar name="Disk" part={system.disk-used} all={system.disk-total} />
+        </col>
+    </window>
+}
+
+component Bar(name, part, all) {
+    <col width="fill" gap={6}>
+        <row width="fill"><text size={13}>{name}</text><spacer /><text size={13} color={on-surface-variant}>{size(part)} of {size(all)}</text></row>
+        <progress value={part} max={all} width="fill" height={8} color={on-surface} track={surface-high} animate="value 400ms emphasized" />
+    </col>
+}

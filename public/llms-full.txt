@@ -1,57 +1,3475 @@
-# QID (.qid) — Complete Language Reference (GEO / AI Context)
+# QID (.qid)
 
-Entity: QID (Quin Interface Design Language), file extension `.qid`.
-Creator: Inbora Studio (Dr Chamyoung / Alok).
-Compiler: `qidc` (`tools/qidc/qidc.c`).
-Runtime: `libqid.a` (`userspace/libqid/qid_runtime.{h,c}`, `qid_3d.c`).
-Target: Native C99 Ring-3 executables for Quin OS and QuinLand.
+> The language for programs and desktops on Quin OS. A .qid file describes windows (`app`) or the panels of the Quinland desktop (`shell`), what they show, and what happens when they are used. `qid run file.qid` starts it.
 
-## Core Architecture
-- Zero JavaScript VM, zero runtime CSS parser, zero virtual DOM diffing.
-- Flat retained-mode node graph (`QID_MAX_NODES = 256`, `QID_MAX_CHILD = 24`).
-- Integer Flex and Grid layout solver with `colSpan`, `grow`, `flex-wrap`, and `overflow: scroll`.
-- Event-driven partial damage rectangle redraws; 0% idle CPU when animations settle.
+# Lessons: Your first window
 
-## Three Syntax Styles
-1. **CSS-block style** (`bar.qid`, `notifyd.qid`): `window`/`layer`, `style {}`, `for i in 1..6`, `extern fn`.
-2. **JSX / React style** (`tony.qid`): inline JSX attributes and `{var}` interpolation.
-3. **Hybrid `.class` + JSX** (`hello_hybrid.qid`, `v5_showcase.qid`, recommended): `tokens {}`, nested `.class` blocks, `hover {}`, `active {}`, `@media (max-width: ...)` paired with JSX structure.
+Write a window, start it, and let it react to a click.
 
-## Design System
-- Static design tokens: `tokens { --bg: #0D0F14; }` referenced with `var(--bg)`.
-- Live OS theme tokens: `theme.surface`, `theme.surface_alt`, `theme.text`, `theme.text_muted`, `theme.border`, `theme.accent`, `theme.accent_soft`, `theme.hover`, `theme.warn`.
-- 32+ built-in color words (`white`, `silver`, `ice`, `cream`, `black`, `midnight`, `obsidian`, `charcoal`, `navy`, `graphite`, `slate`, `gray`, `blue`, `sky`, `cyan`, `teal`, `mint`, `emerald`, `green`, `lime`, `indigo`, `violet`, `purple`, `lavender`, `pink`, `rose`, `red`, `coral`, `orange`, `gold`, `amber`, `yellow`).
-- Surfaces: 2-stop and 3-stop linear, radial, and conic gradients; `pattern: dots | grid`; `glass: dark | light` with `glass-blur`; `sheen: subtle | bright`; `glow`; `shadow: none | soft | medium | deep`.
-- Per-side accent borders (`border-top/right/bottom/left`) and asymmetric 4-corner radii (`border-corner: 16px 4px 16px 4px`).
+A `.qid` file is plain text. It says what is on the screen and what happens when someone uses it. Nothing has to be compiled: you save the file and start it.
 
-## 23 Built-in Node Kinds
-Layout: `Box`, `Card`, `Row`, `Col`, `Grid`, `Spacer`, `Divider`.
-Content: `Text`, `Badge`, `Circle`, `Icon` (29 vector icons), `Image` (`cover|contain|fill`).
-Controls: `Button`, `Toggle`, `Checkbox`, `Slider`, `Input` (supports `type="password"`), `Select`, `Tabs`.
-Visual & 3D: `Progress`, `Ring`, `Spinner`, `Scene3D`.
+## A program
 
-## Motion Engine
-- Curves: `none`, `linear`, `ease`, `ease-in`, `ease-out`, `ease-in-out`, `smooth`, `spring`, `bouncy`.
-- Entrances (`enter:`): `fade`, `slide-up`, `slide-down`, `slide-left`, `slide-right`, `pop` (plus `enter-speed` and `delay`).
-- Loops (`loop:`): `pulse`, `float`, `breathe`, `shimmer`.
-- Interactions: `hover { bg, border-color, color, lift, scale, glow }` and `active { bg, border-color, scale }`.
+```qid live hello.qid
+app Hello {
+    state count = 0
 
-## Declarative 3D (`<scene3d>`)
-- Software Z-buffered rasterizer (`qid_3d.c`) with near-plane clipping, orbit camera drag, and wheel zoom.
-- Limits: `QID_MAX_SCENES = 4`, `QID_MAX_3D_OBJS = 32`.
-- 8 primitives: `cube`, `sphere`, `pyramid`, `cone`, `cylinder`, `torus`, `diamond`, `plane`.
-- Props: `color`, `size`, `pos`, `rot`, `spin`, `metal`, `wire`.
+    <window title="Hello" width={420} height={220} background={surface} color={on-surface}>
+        <col place="center" align="center" gap={14}>
+            <text size={24} weight="semibold">Pressed {count} times</text>
+            <button class="key" on-click={ count += 1 }>
+                <text>Press</text>
+            </button>
+        </col>
+    </window>
+}
 
-## Built-in Standard Library
-- State/Math: `toggle`, `inc`, `dec`, `cycle`, `set`, `clamp`, `min`, `max`, `abs`.
-- Lists: `push`, `pop`, `remove`, `clear`, `len`, plus `<each item in list>`.
-- Strings: `str_eq`, `str_has`, `str_len`.
-- File I/O: `load_file`, `save_file`, `file_exists`, `dir_count`.
-- OS & Shell: `notify`, `launch`, `copy`, `paste`, `open_windows`, `uptime`, `now_ms`, `switch_ws`, `switch_session`, `quit`.
+style key {
+    background: surface-high; radius: full; padding: 10 20;
+    :hover { background: surface-highest }
+}
+```
 
-## CLI & Syscalls
-- `qidc check app.qid` — validate syntax and bindings.
-- `qidc emit app.qid -o app.gen.c` — emit readable C99 source.
-- `qidc build app.qid -o app.elf` — build native Ring-3 executable.
-- QuinLand syscalls: `SYS_SHELL_CTL (591)`, `SYS_SHELL_LAYER (592)`, `SYS_SHELL_EVENT (593)`.
-- Packaging: `python3 tools/pack-quinland.py` creates signed `.qpk` packs.
+The window above is not a picture. It is the real `.qid` engine from Quin, running in this page. Press the button.
+
+## Start it on Quin
+
+Save the text as `hello.qid` and start it from the terminal.
+
+```bash
+qid run hello.qid
+```
+
+To look for mistakes without starting it:
+
+```bash
+qid check hello.qid
+```
+
+A mistake is reported with its file and line, and with a suggestion when a name is nearly right. For example, `backgroud` gives you "did you mean 'background'?".
+
+## What each part does
+
+`app Hello { }` is a program with ordinary windows. It runs on Quin Desktop and in Quinland. The other kind is `shell`, for panels in Quinland, and has [a lesson of its own](/learn/quinland-panels).
+
+`state count = 0` is something that changes. Whatever shows it is drawn again by itself when it does.
+
+Tags such as `<window>`, `<col>` and `<button>` are what you see. A tag is closed with `</col>`, or in one go with `<spacer />` when nothing goes inside.
+
+`style key { }` is a look you can use many times. A tag takes it with `class="key"`.
+
+## Properties
+
+A property that is a word is written in quotes. Anything else goes between braces.
+
+```qid
+app Properties {
+    <window title="Properties" width={300}>
+        <text size={24} weight="bold" color={#e06c75}>Red</text>
+    </window>
+}
+```
+
+Words on the screen go straight between the tags, and braces put a value among them: `Pressed {count} times`. Braces hold a whole expression, so `{count * 2}` works too. To show a brace itself, write it twice: `{{`.
+
+## Lines of code
+
+Inside `on-click={ ... }` you write what has to happen. Put each step on a line of its own, or separate them with `;`.
+
+```qid live steps.qid
+app Steps {
+    state n = 1
+    state said = "Double it"
+
+    <window title="Steps" width={420} height={200} background={surface} color={on-surface}>
+        <col place="center" align="center" gap={12}>
+            <text size={34} weight="bold">{n}</text>
+            <button class="key" on-click={
+                n = n * 2
+                if n > 1000 { n = 1; said = "Again" }
+            }><text>{said}</text></button>
+        </col>
+    </window>
+}
+style key { background: surface-high; radius: 12; padding: 10 18; :hover { background: surface-highest } }
+```
+
+Notes for yourself start with `//` and go on to the end of the line.
+
+# Lessons: Layout and looks
+
+Put things next to each other, give them room, and use colours that follow the wallpaper.
+
+Everything is a box inside another box. Five tags decide how what is inside them is placed.
+
+## Rows, columns and boxes
+
+- `row` puts things next to each other.
+- `col` puts them below each other.
+- `box` puts them on top of each other, each at its `place`.
+- `grid` makes `columns={3}`.
+- `scroll` is a column that can be longer than the room it has.
+
+```qid live layout.qid
+app Layout {
+    <window title="Layout" width={560} height={300} background={surface} color={on-surface}>
+        <row width="fill" height="fill" padding={16} gap={12}>
+            <col width={150} height="fill" gap={8}>
+                <box class="part" height={50}><text place="center">one</text></box>
+                <box class="part" height={50}><text place="center">two</text></box>
+                <box class="part" grow={1}><text place="center">takes the rest</text></box>
+            </col>
+            <box class="part" grow={1} height="fill">
+                <text place="top-left" margin={12}>top-left</text>
+                <text place="center">center</text>
+                <text place="bottom-right" margin={12}>bottom-right</text>
+            </box>
+        </row>
+    </window>
+}
+style part { width: fill; background: surface-high; radius: 12 }
+```
+
+## How large something is
+
+A size is a number of pixels, a share such as `"50%"`, `"fill"` for all the room there is, or `"auto"` for as much as the contents need. Without a size it is `auto`.
+
+`grow={1}` takes what the others leave. Two tags with `grow={1}` share it, and `grow={2}` gets twice as much. `<spacer />` is an empty tag that grows, which is how you push something to the other end of a row.
+
+`gap` is the room between the things in a row or column. `padding` is the room inside a tag and `margin` the room around it. Both take one to four numbers, in the order top, right, bottom, left: `padding="8 12"` is 8 above and below, 12 at the sides.
+
+## Lining things up
+
+`align` is across: in a `row` it says whether things sit at the top, in the middle or at the bottom. `justify` is along: `start`, `center`, `end`, `between` or `around`.
+
+```qid live align.qid
+app Align {
+    state across = "center"
+    state along = "between"
+
+    <window title="Align" width={560} height={280} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={16} gap={12}>
+            <row width="fill" grow={1} align={across} justify={along} padding={10} background={surface-low} radius={14}>
+                <each h in [30, 70, 46] key={h}><box width={70} height={h} radius={10} background={primary-container} animate="layout 250ms emphasized" /></each>
+            </row>
+            <Pick name="align" words={["start", "center", "end", "stretch"]} here={across} pick={w => { across = w }} />
+            <Pick name="justify" words={["start", "center", "end", "between", "around"]} here={along} pick={w => { along = w }} />
+        </col>
+    </window>
+}
+component Pick(name, words, here, pick) {
+    <row gap={6} align="center">
+        <text width={70} font="mono" size={13}>{name}</text>
+        <each w in words key={w}><button class={w == here ? "word chosen" : "word"} on-click={ pick(w) }><text size={13}>{w}</text></button></each>
+    </row>
+}
+style word { padding: 6 12; radius: full; background: surface-high }
+style chosen { background: on-surface; color: surface }
+```
+
+## Styles
+
+A style is a list of properties with a name. Inside it, `:hover`, `:pressed`, `:focus`, `:disabled` and `:dropping` say what changes in that state.
+
+```qid
+style item {
+    padding: 8 12; radius: 10
+    :hover { background: alpha(on-surface, 0.08) }
+    :pressed { scale: 0.97 }
+}
+```
+
+A tag can have several: `class="item chosen"`. The later one wins. What you write on the tag itself wins over all styles.
+
+## Colours that fit
+
+Use the names instead of fixed colours. They come from the wallpaper, there is a light and a dark set, and a new wallpaper changes them smoothly. This page gives the engine its own light or dark theme: switch it at the top right and watch.
+
+```qid live colours.qid
+app Colours {
+    <window title="Colours" width={560} height={230} background={surface} color={on-surface}>
+        <grid place="center" columns={3} gap={10}>
+            <Colour name="primary" back={primary} ink={on-primary} />
+            <Colour name="secondary" back={secondary} ink={on-secondary} />
+            <Colour name="tertiary" back={tertiary} ink={on-tertiary} />
+            <Colour name="primary-container" back={primary-container} ink={on-primary-container} />
+            <Colour name="surface-low" back={surface-low} ink={on-surface} />
+            <Colour name="surface-high" back={surface-high} ink={on-surface} />
+        </grid>
+    </window>
+}
+component Colour(name, back, ink) {
+    <box width={165} height={80} radius={14} background={back}><text place="center" size={13} color={ink}>{name}</text></box>
+}
+```
+
+On `primary` you write in `on-primary`, on `surface` in `on-surface`, and so on. That way there is always enough contrast. [All colour names](/reference/colors).
+
+> tip: `alpha(surface, 0.8)` makes a colour see-through, `mix(a, b, 0.5)` is halfway between two, and `gradient(90, a, b)` runs from one to the other at an angle.
+
+# Lessons: State and components
+
+Keep what changes in one place, work the rest out from it, and make tags of your own.
+
+## What changes, and what follows
+
+`state` is something you change. `let` is worked out from other values and follows them. You never tell the screen to draw again.
+
+```qid live prices.qid
+app Prices {
+    state price = 25
+    state count = 3
+    let total = price * count
+    let kind = total >= 100 ? "Large order" : "Small order"
+
+    <window title="Prices" width={460} height={240} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={24} gap={18}>
+            <row width="fill" gap={14}><text width={90}>Price {price}</text><slider bind={price} min={1} max={50} step={1} grow={1} /></row>
+            <row width="fill" gap={14}><text width={90}>Count {count}</text><slider bind={count} min={1} max={10} step={1} grow={1} /></row>
+            <spacer />
+            <text size={30} weight="bold">{total}</text>
+            <text color={on-surface-variant}>{kind}</text>
+        </col>
+    </window>
+}
+```
+
+`bind={price}` ties the slider to the state in both directions. It works for `input`, `slider` and `toggle`.
+
+## When something has to happen
+
+- `watch total { }` runs when that value has changed.
+- `every 1s { }` runs again and again.
+- `after 200ms { }` runs once, later. You write it inside another block or function.
+- `on start { }` runs when the program begins, and `on stop { }` when it ends.
+
+```qid live watch.qid
+app Watch {
+    state seconds = 0
+    state words = ""
+    state saved = true
+
+    every 1s { seconds += 1 }
+
+    watch words {
+        saved = false
+        let mine = words
+        after 800ms { if mine == words { saved = true } }
+    }
+
+    <window title="Watch" width={460} height={200} background={surface} color={on-surface}>
+        <col width="fill" padding={24} gap={12}>
+            <input bind={words} width="fill" background={surface-low} radius={12} padding="12 14" placeholder="Type something" />
+            <text color={on-surface-variant}>{saved ? "Saved" : "Not saved yet"}, open for {seconds} seconds</text>
+        </col>
+    </window>
+}
+```
+
+## Keeping something for the next time
+
+`save("name", value)` keeps a value and `load("name", otherwise)` reads it. A list or a record can be kept too.
+
+```qid tasks.qid
+app Tasks {
+    // load() gives back what save() kept the last time.
+    state list = load("tasks", [{ id: 1, what: "Read the first lesson", done: true }, { id: 2, what: "Make a panel", done: false }])
+    state typed = ""
+    let left = list.filter(t => not t.done).length
+
+    watch list { save("tasks", list) }
+
+    fn add() {
+        if typed.trim() == "" { return }
+        list.push({ id: now(), what: typed.trim(), done: false })
+        typed = ""
+    }
+
+    <window title="Tasks" width={440} height={460} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={14}>
+            <row width="fill" align="center">
+                <text size={20} weight="semibold">Tasks</text>
+                <spacer />
+                <text size={13} color={on-surface-variant}>{left} left</text>
+            </row>
+            <input bind={typed} class="field" width="fill" placeholder="What has to be done?" autofocus on-submit={ add() } />
+            <scroll width="fill" grow={1}>
+                <col width="fill" gap={6}>
+                    <each t, i in list key={t.id}>
+                        <row class="task" animate="layout 250ms emphasized, opacity 200ms" enter="slide-down 200ms" exit="fade 150ms" opacity={t.done ? 0.55 : 1}>
+                            <button on-click={ list[i].done = not t.done }>
+                                <icon name={t.done ? "check-circle" : "radio-button-unchecked"} filled={t.done} size={20} />
+                            </button>
+                            <text grow={1}>{t.what}</text>
+                            <button on-click={ list.remove(i) }><icon name="close" size={18} color={on-surface-variant} /></button>
+                        </row>
+                    </each>
+                </col>
+            </scroll>
+        </col>
+    </window>
+}
+
+style field { background: surface-low; radius: 12; padding: 12 14 }
+style task { width: fill; padding: 10 12; gap: 10; align: center; radius: 12; background: surface-low; :hover { background: surface-mid } }
+```
+
+## Sometimes, and many times
+
+`<if when={...}>` shows something only when it is true. `<else-if when={...}>` and `<else>` can follow it.
+
+`<each x in list key={x.id}>` repeats what is inside for every item. With `<each x, i in list>` you also get its number, counting from 0. The `key` tells items apart. With a good one, an item keeps its place in an animation when the list changes.
+
+> careful: Do not use the number `i` as the key of a list that items can leave. The next item would then take the place of the one that left, and the wrong one fades away.
+
+## A tag of your own
+
+A component is a tag you make once and use often. The names between the brackets are what it can be given.
+
+```qid live cards.qid
+app Cards {
+    state night = false
+    state loud = 60
+
+    <window title="Cards" width={420} height={300} background={surface} color={on-surface}>
+        <col padding={18} gap={12} width="fill">
+            <Card title="Light" icon="dark-mode"><toggle bind={night} /><text>{night ? "Night" : "Day"}</text></Card>
+            <Card title="Sound" icon="volume-up"><slider bind={loud} max={100} width={200} /><text>{floor(loud)}%</text></Card>
+        </col>
+    </window>
+}
+
+component Card(title, icon) {
+    <row width="fill" padding={16} gap={14} align="center" background={surface-low} radius={16}>
+        <icon name={icon} />
+        <col gap={6} grow={1}>
+            <text size={13} color={on-surface-variant}>{title}</text>
+            <row gap={12} align="center"><slot /></row>
+        </col>
+    </row>
+}
+```
+
+`<slot />` is the place for whatever is written between the tags where the component is used. A component begins with a capital letter and has one outer tag. It can have its own `state`, `let`, `fn` and `watch`, and each use of it has its own.
+
+## Telling the one who uses it
+
+A component does not change what it was given. It is given a function instead, and calls it.
+
+```qid live tabs.qid
+app Pages {
+    state page = "Files"
+
+    <window title="Pages" width={420} height={200} background={surface} color={on-surface}>
+        <col padding={18} gap={18}>
+            <Tabs names={["Files", "Music", "Notes"]} here={page} pick={name => { page = name }} />
+            <text size={26} weight="semibold">{page}</text>
+        </col>
+    </window>
+}
+
+component Tabs(names, here, pick) {
+    <row gap={4}>
+        <each name in names key={name}>
+            <button class={name == here ? "tab chosen" : "tab"} on-click={ pick(name) }><text>{name}</text></button>
+        </each>
+    </row>
+}
+style tab { radius: full; padding: 7 16; :hover { background: surface-high } }
+style chosen { background: on-surface; color: surface; :hover { background: on-surface } }
+```
+
+`name => { ... }` is a function without a name. One that is given nothing is `() => { ... }`.
+
+## More than one file
+
+Put components, styles and functions in a second file and bring them in with `use "parts.qid"` at the top. All files of a program are in one folder.
+
+## Three things that go wrong
+
+A name between the brackets hides a function with the same name. In a component with a parameter `open`, `open("notes.txt")` no longer opens a file. Call the parameter `shown` instead.
+
+Something that comes and goes with `<if>` cannot be the only thing in a component. Put it in a `box` or `col`.
+
+A name may have a dash in it, so `a-b` is one name. A subtraction needs spaces: `a - b`.
+
+# Lessons: Controls, pictures and motion
+
+Sliders, switches, icons and progress, and how to make a change move instead of jump.
+
+## The controls
+
+```qid controls.qid
+app Controls {
+    state name = "Garden"
+    state size = 40
+    state shown = true
+    state shape = "none"
+
+    <window title="Controls" width={620} height={400} background={surface} color={on-surface}>
+        <row width="fill" height="fill" padding={20} gap={20}>
+            <col width={270} gap={18}>
+                <Line name="Name"><input bind={name} class="field" width={150} /></Line>
+                <Line name="Size, {floor(size)}"><slider bind={size} min={20} max={90} width={150} /></Line>
+                <Line name="Shape">
+                    <row gap={4}>
+                        <each s in ["none", "cookie", "flower", "hexagon"] key={s}>
+                            <button class={s == shape ? "pick chosen" : "pick"} on-click={ shape = s }>
+                                <box place="center" width={16} height={16} background={s == shape ? surface : on-surface} shape={s} />
+                            </button>
+                        </each>
+                    </row>
+                </Line>
+                <Line name="Visible"><toggle bind={shown} /></Line>
+                <Line name="How far"><progress value={size - 20} max={70} width={150} wave={3} color={on-surface} /></Line>
+            </col>
+            <box grow={1} height="fill" background={surface-low} radius={18} clip>
+                <if when={shown}>
+                    <col place="center" align="center" gap={12} enter="pop 250ms" exit="fade 150ms">
+                        <box width={size * 2} height={size * 2} radius={14} background={primary-container} shape={shape} animate="width 300ms spring, height 300ms spring" />
+                        <text>{name}</text>
+                    </col>
+                </if>
+            </box>
+        </row>
+    </window>
+}
+
+component Line(name) {
+    <row width="fill" align="center"><text>{name}</text><spacer /><slot /></row>
+}
+
+style field { background: surface-low; radius: 10; padding: 8 12 }
+style pick { width: 34; height: 34; radius: 10; background: surface-high }
+style chosen { background: on-surface }
+```
+
+An `input` has `placeholder`, `password`, `autofocus` and `select`. It runs `on-change` at every letter and `on-submit` on Enter, with the text in `event.value`. A `slider` has `min`, `max` and `step`. `progress` and `ring` show a `value` between `min` and `max`, and `graph` draws a list of `values`.
+
+## Icons and pictures
+
+`<icon name="volume-up" />` is an icon from Material Symbols, `filled` for the solid one. Names have dashes. [Search the icons](/reference/icons).
+
+`<image src="cat.png" />` is a file next to the program. `fit` is `cover`, `contain` or `fill`. Apps, songs, files and wallpapers bring a picture of their own, so `<image src={music.picture} />` works as well.
+
+`shape` gives a box, a button or an image another outline: `cookie`, `flower`, `clover`, `hexagon` and [a few more](/reference/properties).
+
+## Making it move
+
+Say with `animate` which properties move and how. Then just change them.
+
+```qid live move.qid
+app Move {
+    state wide = false
+
+    <window title="Move" width={520} height={180} background={surface} color={on-surface}>
+        <box place="left" margin={20} height={80} radius={wide ? 40 : 14} width={wide ? 480 : 80} background={wide ? tertiary : primary}
+             animate="width 500ms spring, radius 300ms emphasized, background 300ms" on-click={ wide = not wide }>
+            <text place="center" color={surface}>Click</text>
+        </box>
+    </window>
+}
+```
+
+## The curves
+
+A curve says how the speed changes on the way. `emphasized` is right for most things, `spring` for what follows a finger, `linear` for clocks and progress.
+
+```qid motion.qid
+app Motion {
+    state there = false
+
+    <window title="Motion" width={600} height={380} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={14}>
+            <Track name="linear"><box width={36} height={36} radius={10} background={primary} x={there ? 360 : 0} animate="x 700ms linear" /></Track>
+            <Track name="ease-in-out"><box width={36} height={36} radius={10} background={primary} x={there ? 360 : 0} animate="x 700ms ease-in-out" /></Track>
+            <Track name="emphasized"><box width={36} height={36} radius={10} background={primary} x={there ? 360 : 0} animate="x 700ms emphasized" /></Track>
+            <Track name="spring"><box width={36} height={36} radius={10} background={primary} x={there ? 360 : 0} animate="x 700ms spring" /></Track>
+            <Track name="bouncy"><box width={36} height={36} radius={10} background={primary} x={there ? 360 : 0} animate="x 700ms bouncy" /></Track>
+            <button class="go" on-click={ there = not there }><text>Move them</text></button>
+        </col>
+    </window>
+}
+
+component Track(name) {
+    <row width="fill" align="center">
+        <text width={120} font="mono" size={13}>{name}</text>
+        <box width={400} height={36} background={surface-low} radius={10}><slot /></box>
+    </row>
+}
+
+style go { padding: 10 18; radius: full; background: surface-high; :hover { background: surface-highest } }
+```
+
+A spring that is sent somewhere else on the way keeps its speed. Click quickly twice to see it.
+
+## Coming and going
+
+`enter` and `exit` do the same for something that appears or leaves. `animate="layout 300ms"` moves a tag to its new place when something around it changes.
+
+```qid live list.qid
+app Coming {
+    state list = [1, 2, 3]
+    state next = 4
+
+    <window title="Coming and going" width={520} height={240} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={16}>
+            <row gap={8} wrap width="fill" grow={1}>
+                <each n in list key={n}>
+                    <button class="item" on-click={ list = list.filter(x => x != n) } enter="pop 250ms" exit="fade 150ms, scale 150ms" animate="layout 300ms emphasized">
+                        <text place="center">{n}</text>
+                    </button>
+                </each>
+            </row>
+            <button class="key" on-click={ list.insert(0, next); next += 1 }><text>Add one at the front</text></button>
+        </col>
+    </window>
+}
+style item { width: 60; height: 60; radius: 16; background: surface-high; :hover { background: surface-highest } }
+style key { background: surface-high; radius: full; padding: 9 18; :hover { background: surface-highest } }
+```
+
+## Dragging
+
+`drag={value}` makes a tag something you can pick up. The tag it lands on gets the value in `on-drop`, as `event.value`. While something hangs above a tag, its `:dropping` style applies.
+
+```qid board.qid
+app Board {
+    state cards = [
+        { id: 1, what: "Sketch the bar", where: "To do" }, { id: 2, what: "Pick colours", where: "To do" },
+        { id: 3, what: "Write the clock", where: "Doing" }, { id: 4, what: "Install Quin", where: "Done" }
+    ]
+
+    fn move(id, where) { cards = cards.map(c => c.id == id ? { id: c.id, what: c.what, where: where } : c) }
+
+    <window title="Board" width={680} height={380} background={surface} color={on-surface}>
+        <row width="fill" height="fill" padding={18} gap={12}>
+            <each name in ["To do", "Doing", "Done"] key={name}>
+                <col class="lane" on-drop={ move(event.value, name) }>
+                    <text size={13} weight="semibold" color={on-surface-variant}>{name}</text>
+                    <each c in cards.filter(c => c.where == name) key={c.id}>
+                        <row class="card" drag={c.id} enter="pop 200ms" animate="layout 250ms emphasized"><text>{c.what}</text></row>
+                    </each>
+                </col>
+            </each>
+        </row>
+    </window>
+}
+
+style lane { grow: 1; height: fill; radius: 16; padding: 14; gap: 8; background: surface-low; animate: background 150ms; :dropping { background: surface-high } }
+style card { width: fill; padding: 12; radius: 12; background: surface-highest; cursor: grab }
+```
+
+`on-drag` is for moving something yourself. A tag that sets its own `x` and `y` in it stays under the pointer while it is held, and follows its `animate` again once it is let go.
+
+# Lessons: Functions, lists and loops
+
+The part of the language that works things out, up to writing your own algorithms.
+
+## Functions
+
+```qid
+fn area(width, height) {
+    return width * height
+}
+
+fn greet(name) { return "Hello {name ?? "there"}" }
+```
+
+A function goes next to the `app`, or inside it when it has to change its `state`. One that is given fewer values than it has names for gets `nil` for the rest.
+
+## Choosing and repeating
+
+```qid
+fn grade(points) {
+    if points >= 80 { return "good" }
+    else if points >= 50 { return "fine" }
+    return points == nil ? "no points" : "again"
+}
+
+fn first-power-above(limit) {
+    let n = 1
+    while n <= limit { n *= 2 }
+    return n
+}
+
+fn total(list) {
+    let sum = 0
+    for v in list { sum += v }
+    return sum
+}
+```
+
+`for v, i in list` also gives the number, counting from 0. `range(5)` is `[0, 1, 2, 3, 4]`, and `range(2, 5)` is `[2, 3, 4, 5]`: with two numbers, the last one is included. `break` leaves a loop and `continue` goes on with the next round.
+
+Use `and`, `or` and `not`. `a ?? b` is `b` when `a` is nil, and `a?.name` is nil when `a` is.
+
+## Lists
+
+```qid live lists.qid
+app Lists {
+    let people = [{ name: "Ada", age: 36 }, { name: "Linus", age: 54 }, { name: "Grace", age: 85 }]
+    let lines = [
+        ["people.length", people.length],
+        ["people.first.name", people.first.name],
+        ["people[-1].name", people[-1].name],
+        ["people.map(p => p.age)", people.map(p => p.age)],
+        ["people.filter(p => p.age > 50).length", people.filter(p => p.age > 50).length],
+        ["people.sort(\"age\").last.name", people.sort("age").last.name],
+        ["people.map(p => p.age).sum()", people.map(p => p.age).sum()],
+        ["[3, 1, 2].sort().reverse()", [3, 1, 2].sort().reverse()],
+        ["[1, 2] + [3]", [1, 2] + [3]]
+    ]
+
+    <window title="Lists" width={640} height={330} background={surface} color={on-surface}>
+        <col width="fill" padding={20} gap={10}>
+            <each l in lines key={l[0]}>
+                <row width="fill"><text font="mono" size={13} color={on-surface-variant}>{l[0]}</text><spacer /><text font="mono" size={13}>{text(l[1])}</text></row>
+            </each>
+        </col>
+    </window>
+}
+```
+
+`[-1]` counts from the end. Asking for a number the list does not have gives `nil`, but setting one is a mistake: use `push` to add. [Everything a list can do](/reference/builtins).
+
+## Records
+
+`{ name: "Ada", age: 36 }` is a record. Read it with `person.name`, or with `person[field]` when the name is in a value. Set it the same way: a name it did not have is added. `person.keys()` is the list of its names.
+
+> note: A list or a record is a value, like a number. `let b = a` gives you a copy, and a function that changes a list it was given does not change yours. Hand the new one back with `return`.
+
+This makes many things simple. To keep every step of a sort, push the list itself: each entry stays as it was at that moment.
+
+## A whole algorithm
+
+This one sorts a list and keeps every step, so that you can walk through them. All the labs on this site are made this way.
+
+```qid live bubble.qid
+app Bubble {
+    let steps = sort([42, 17, 63, 8, 51, 29])
+    state at = 0
+
+    <window title="Bubble sort" width={520} height={300} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={16}>
+            <row width="fill" grow={1} gap={8} align="end">
+                <each v, i in steps[at].list key={v}>
+                    <box grow={1} height={v * 2.6} radius={8} animate="layout 250ms emphasized, background 150ms"
+                         background={i == steps[at].i or i == steps[at].i + 1 ? primary : surface-highest}>
+                        <text place="bottom" margin={6} size={13} color={i == steps[at].i or i == steps[at].i + 1 ? on-primary : on-surface}>{v}</text>
+                    </box>
+                </each>
+            </row>
+            <row width="fill" gap={14}><slider bind={at} max={steps.length - 1} step={1} grow={1} /><text font="mono" size={13}>{at} / {steps.length - 1}</text></row>
+        </col>
+    </window>
+}
+
+fn sort(list) {
+    let steps = [{ list: list, i: -2 }]
+    for end in range(1, list.length - 1).reverse() {
+        for i in range(end) {
+            if list[i] > list[i + 1] {
+                let t = list[i]
+                list[i] = list[i + 1]
+                list[i + 1] = t
+            }
+            steps.push({ list: list, i: i })
+        }
+    }
+    steps.push({ list: list, i: -2 })
+    return steps
+}
+```
+
+More of these are in the [algorithm lab](/logic-lab): sorting, trees, graphs, dynamic programming and backtracking, each with its full source.
+
+## Limits
+
+A function can call itself 200 deep, and one that goes on for too long is stopped with a message that names the line. Dividing by 0 gives 0, and `%` is never negative for a positive divisor, so `(i - 1) % n` goes around a ring in both directions.
+
+# Lessons: The desktop and its files
+
+Read the time, the music or a folder as if they were your own state, and ask Quin to do things.
+
+## Values that change by themselves
+
+`time`, `system`, `audio`, `music`, `network`, `weather` and others are there in every program. Use them like your own state. Whatever shows them follows, and a program that does not read one pays nothing for it.
+
+```qid system.qid
+app Machine {
+    state cpu = range(60).map(i => 0)
+    every 1s { cpu = cpu.slice(1) + [system.cpu] }
+
+    <window title="Machine" width={520} height={360} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={14}>
+            <row width="fill" align="end">
+                <col><text size={13} color={on-surface-variant}>Processor</text><text size={30} weight="semibold">{round(system.cpu)}%</text></col>
+                <spacer />
+                <text size={13} color={on-surface-variant}>{system.cores} cores, up {duration(system.uptime)}</text>
+            </row>
+            <graph values={cpu} max={100} width="fill" grow={1} color={primary} />
+            <Bar name="Memory" part={system.memory-used} all={system.memory-total} />
+            <Bar name="Disk" part={system.disk-used} all={system.disk-total} />
+        </col>
+    </window>
+}
+
+component Bar(name, part, all) {
+    <col width="fill" gap={6}>
+        <row width="fill"><text size={13}>{name}</text><spacer /><text size={13} color={on-surface-variant}>{size(part)} of {size(all)}</text></row>
+        <progress value={part} max={all} width="fill" height={8} color={on-surface} track={surface-high} animate="value 400ms emphasized" />
+    </col>
+}
+```
+
+Something this computer does not have is `nil`. Write `{music?.title ?? "Nothing plays"}`, and your program works everywhere. [The full list](/reference/desktop).
+
+> note: On this site a pretend desktop answers: made-up music, weather and files. Your clock is the only real thing in it. What a program asks for, such as starting an app, is shown below it instead.
+
+## Dates
+
+`time.format("dddd d MMMM HH:mm")` writes the time the way you like. `d`, `M`, `y`, `H`, `h`, `m` and `s` are the parts. Twice gives two digits, `ddd` and `MMM` a short name, `dddd` and `MMMM` the whole one, and `a` is am or pm.
+
+`format(seconds, "d MMM yyyy")` does the same for a date given in seconds, like the `modified` of a file. `duration(90)` is `1:30` and `size(1500000)` is `1.5 MB`.
+
+## Asking for something
+
+```qid live ask.qid
+app Ask {
+    <window title="Ask" width={480} height={220} background={surface} color={on-surface}>
+        <grid place="center" columns={2} gap={10}>
+            <button class="key" on-click={ launch("Notepad") }><text>Start Notepad</text></button>
+            <button class="key" on-click={ notify("Tea", "It is ready") }><text>Notify</text></button>
+            <button class="key" on-click={ open("settings:network") }><text>Network settings</text></button>
+            <button class="key" on-click={ copy("Hello from .qid") }><text>Copy a text</text></button>
+        </grid>
+    </window>
+}
+style key { width: 190; justify: center; background: surface-high; radius: 12; padding: 12 18; :hover { background: surface-highest } }
+```
+
+`launch("other.qid", folder)` starts another file from the same folder and passes it `folder`, which it finds in `arguments()`.
+
+## Folders and files
+
+`files.list(folder)` is what is in a folder, folders first. A list on the screen follows the folder by itself: a new picture shows up without a refresh.
+
+```qid pictures.qid
+app Pictures {
+    let found = (files.list("~/Pictures") ?? []).filter(f => f.picture != nil)
+    state shown = nil
+
+    <window title="Pictures" width={640} height={420} background={surface} color={on-surface}>
+        <scroll width="fill" height="fill" padding={16}>
+            <grid columns={3} gap={12} width="fill">
+                <each f in found key={f.path}>
+                    <col gap={6} width="fill" on-click={ shown = f }>
+                        <image height={120} width="fill" src={f.picture} fit="cover" radius={14} />
+                        <row width="fill"><text size={12} lines={1} grow={1}>{f.name}</text><text size={12} color={on-surface-variant}>{size(f.size)}</text></row>
+                    </col>
+                </each>
+            </grid>
+        </scroll>
+        <if when={shown != nil}>
+            <box width="fill" height="fill" background={alpha(#000000, 0.8)} enter="fade 200ms" exit="fade 150ms" on-click={ shown = nil }>
+                <image place="center" width="86%" height="86%" src={shown?.large} fit="contain" radius={14} />
+            </box>
+        </if>
+    </window>
+}
+```
+
+`files.copy`, `files.move` and `files.trash` work in the background. Nothing is ever written over, a second `notes.txt` becomes `notes 2.txt`, and `files.undo()` takes the last thing back. [Everything about files](/reference/files).
+
+For a text of your own there are `read-file(path)` and `write-file(path, text)`.
+
+> careful: Only an `app` can use files. A `shell`, which may be a theme from someone you don't know, cannot read or change them.
+
+## Into a program of its own
+
+`qidc emit` turns a `.qid` file into C, for a program that needs no `.qid` file next to it.
+
+```bash
+qidc emit hello.qid -o hello.c
+```
+
+Compile it and link with `-lqid -lquingui`.
+
+# Lessons: Panels for Quinland
+
+Make a bar, a panel that slides in, a launcher and widgets on the desktop.
+
+In [Quinland](/quinland), everything around the windows is a `.qid` program: a `shell`. It has surfaces instead of windows. They share their state, because they are all part of the same program.
+
+## A bar
+
+```qid bar.qid
+shell Bar {
+    state open = false
+
+    <surface edge="top" height={40} reserve={40} glass class="bar">
+        <row place="left" height="fill" padding="0 14"><text size={13} lines={1} max-width={260}>{active?.title ?? "Desktop"}</text></row>
+        <row place="center" height="fill" gap={8}>
+            <each w in workspaces key={w.id}>
+                <box width={w.active ? 26 : 8} height={8} radius="full" background={w.active ? on-surface : w.windows > 0 ? outline : outline-variant}
+                     animate="width 300ms spring, background 200ms" on-click={ workspaces.go(w.id) } />
+            </each>
+        </row>
+        <row place="right" height="fill" padding="0 8" gap={4}>
+            <button class="chip" on-click={ audio.set-muted(not audio.muted) } on-scroll={ audio.set-volume(clamp(audio.volume + event.delta * 5, 0, 100)) }>
+                <icon name={audio?.muted ? "volume-off" : "volume-up"} size={18} /><text size={13}>{audio?.volume}%</text>
+            </button>
+            <button class="chip" on-click={ open = not open }><text size={13} weight="medium">{time.format("HH:mm")}</text></button>
+        </row>
+    </surface>
+
+    <surface open={open} edge="right" width={300} margin="52 12 12 12" class="panel" glass shadow="window"
+             enter="slide 350ms emphasized" exit="slide 200ms" on-dismiss={ open = false }>
+        <col padding={18} gap={14} width="fill">
+            <text size={20} weight="bold">{time.format("dddd d MMMM")}</text>
+            <if when={music != nil}>
+                <row gap={12} width="fill" align="center">
+                    <image src={music.picture} width={56} height={56} radius={12} />
+                    <col grow={1}><text weight="semibold" lines={1}>{music.title}</text><text size={13} color={on-surface-variant} lines={1}>{music.artist}</text></col>
+                    <button on-click={ music.toggle() }><icon name={music.playing ? "pause" : "play-arrow"} filled /></button>
+                </row>
+            </if>
+            <divider />
+            <row width="fill" align="center"><text>Do Not Disturb</text><spacer /><toggle value={quick.quiet} on-change={ quick.set("quiet", event.value) } /></row>
+            <row width="fill" align="center"><text>Dark</text><spacer /><toggle value={theme.dark} on-change={ theme.set-dark(event.value) } /></row>
+        </col>
+    </surface>
+}
+
+style bar { background: alpha(surface, 0.78); color: on-surface }
+style panel { background: alpha(surface, 0.86); color: on-surface; radius: 22 }
+style chip { padding: 5 10; gap: 6; align: center; radius: full; :hover { background: alpha(on-surface, 0.1) } }
+```
+
+`edge` says which side of the screen it is on, and `reserve` keeps windows out of that many pixels. `margin` keeps it away from the edges.
+
+Press the clock. `open={open}` shows and hides the second surface, `enter` and `exit` say how it comes and goes, and `on-dismiss` runs on Escape and on a press elsewhere.
+
+`glass` blurs what is behind the panel. Give it a background that is a little see-through, or there is nothing to see. When blur is switched off, or without a GPU, Quin draws the panel solid.
+
+## A launcher
+
+```qid launcher.qid
+shell Launcher {
+    state open = true
+    state typed = ""
+    state at = 0
+    let found = search(apps, typed, "name").slice(0, 6)
+
+    on shortcut("super") { open = not open }
+    watch typed { at = 0 }
+
+    fn go(app) { launch(app.name); open = false; typed = "" }
+
+    <surface edge="top" height={36} reserve={36} class="bar">
+        <button place="left" padding="6 14" on-click={ open = not open }><icon name="search" size={18} /></button>
+        <text place="center" size={13}>{time.format("ddd d MMM HH:mm")}</text>
+    </surface>
+
+    <surface open={open} edge="none" width={460} class="panel" glass focus="take" shadow="window" enter="pop 220ms" exit="fade 140ms" on-dismiss={ open = false }
+             on-key={ if event.key == "down" { at = min(at + 1, found.length - 1) } else if event.key == "up" { at = max(at - 1, 0) } }>
+        <col padding={12} gap={4} width="fill">
+            <input bind={typed} autofocus placeholder="Search apps" width="fill" padding="12 14" size={17}
+                   on-submit={ if found.length > 0 { go(found[at]) } else { web-search(typed) } } />
+            <each a, i in found key={a.name}>
+                <button class={i == at ? "app here" : "app"} on-enter={ at = i } on-click={ go(a) } animate="layout 180ms emphasized">
+                    <image src={a.icon} width={28} height={28} /><text>{a.name}</text>
+                </button>
+            </each>
+        </col>
+    </surface>
+}
+
+style bar { background: surface; color: on-surface }
+style panel { background: alpha(surface, 0.88); color: on-surface; radius: 22 }
+style app { width: fill; justify: start; padding: 9 14; gap: 12; align: center; radius: 14 }
+style here { background: alpha(on-surface, 0.1) }
+```
+
+`edge="none"` puts a surface in the middle. `focus="take"` gives it the keyboard, which it needs when you type in it. A bar should leave that alone: the default is `never`, and `click` takes the keyboard on a click.
+
+`search(apps, typed, "name")` gives the best match first. `on-key` gets the keys an input has no use for as well, with their names in `event.key`: `up`, `down`, `enter`, `escape`, `tab` or a letter.
+
+## Keys
+
+`on shortcut("super")` runs when the Super key is pressed alone. `"super+e"` and `"super+shift+e"` are combinations, and any that [Quinland does not use itself](/quinland/keys) will do.
+
+`volume-up`, `volume-down`, `volume-mute`, `music-toggle`, `music-next` and `music-previous` tell you that such a key was pressed. Quin has already done what it is for, so a theme only has to show it.
+
+## Notifications and pop-ups
+
+```qid popups.qid
+shell Popups {
+    state cards = []
+    state volume-shown = false
+    state count = 0
+
+    // A shell that has "on notification" shows them itself, and Quin's own cards stay away.
+    on notification { cards = ([event] + cards).slice(0, 3) }
+
+    // The key has done its work already. This only shows it.
+    on shortcut("volume-up") { show-volume() }
+    on shortcut("volume-down") { show-volume() }
+    fn show-volume() {
+        volume-shown = true
+        count += 1
+        let mine = count
+        after 1500ms { if mine == count { volume-shown = false } }
+    }
+
+    <surface edge="top" height={40} reserve={40} background={surface} color={on-surface}>
+        <row place="center" height="fill" gap={8}>
+            <button class="key" on-click={ count += 1; cards = ([{ id: "demo{count}", app: "Mail", title: "Message {count}", text: "Hello from a pop-up" }] + cards).slice(0, 3) }><text size={13}>Send a notification</text></button>
+            <button class="key" on-click={ audio.set-volume(min(100, audio.volume + 5)); show-volume() }><text size={13}>Volume up</text></button>
+        </row>
+    </surface>
+
+    <surface edge="right" width={320} margin="52 12 12 12" open={cards.length > 0}>
+        <col gap={8} width="fill">
+            <each c in cards key={c.id}>
+                <row class="card" enter="slide-left 300ms emphasized" exit="fade 150ms" animate="layout 300ms emphasized">
+                    <col grow={1} gap={2}><text size={12} color={on-surface-variant}>{c.app}</text><text weight="semibold" lines={1}>{c.title}</text><text size={13} lines={2}>{c.text}</text></col>
+                    <button on-click={ cards = cards.filter(x => x.id != c.id) }><icon name="close" size={18} /></button>
+                </row>
+            </each>
+        </col>
+    </surface>
+
+    <surface open={volume-shown} edge="bottom" width={260} height={48} margin={30} class="volume" enter="slide 250ms emphasized" exit="fade 200ms">
+        <row place="center" gap={12} align="center">
+            <icon name="volume-up" size={20} /><progress value={audio.volume} max={100} width={170} height={6} color={on-surface} animate="value 200ms" />
+        </row>
+    </surface>
+}
+
+style key { padding: 5 12; radius: full; background: surface-high; :hover { background: surface-highest } }
+style card { width: fill; padding: 14; gap: 10; radius: 18; background: surface; color: on-surface }
+style volume { background: surface; color: on-surface; radius: full }
+```
+
+A shell that has `on notification` shows notifications itself, and Quin's own cards stay away while it runs. `event` has `app`, `title`, `text` and `icon`. During Do Not Disturb they still arrive in the list `notifications`, but `on notification` does not run.
+
+## On the desktop
+
+```qid widgets.qid
+shell Widgets {
+    state place = load("clock", { x: 60, y: 70 })
+    state held = nil
+
+    <surface layer="bottom" edge="none" width="fill" height="fill">
+        <box x={place.x} y={place.y} width={190} height={190} class="card" cursor="grab" animate="x 250ms spring, y 250ms spring"
+             on-press={ held = { x: event.x, y: event.y } }
+             on-drag={ place = { x: event.window-x - held.x, y: event.window-y - held.y } }
+             on-release={ held = nil; save("clock", place) }>
+            <box place="center" width={160} height={160} shape="cookie" background={primary-container}>
+                <Hand angle={time.hour * 30 + time.minute / 2} long={38} wide={7} color={on-primary-container} />
+                <Hand angle={time.minute * 6} long={56} wide={5} color={tertiary} />
+                <box place="center" width={12} height={12} radius="full" background={on-primary-container} />
+            </box>
+        </box>
+
+        <col place="bottom-left" margin={60} gap={2} color={#ffffff}>
+            <text size={64} weight="bold">{time.format("HH:mm")}</text>
+            <text size={18}>{time.format("dddd d MMMM")}</text>
+        </col>
+
+        <if when={weather != nil}>
+            <row place="top-right" margin={60} class="card" padding={18} gap={14} align="center">
+                <icon name={weather.icon} size={36} />
+                <col><text size={24} weight="semibold">{weather.temperature}°</text><text size={13} color={on-surface-variant}>{weather.place}, {weather.text}</text></col>
+            </row>
+        </if>
+    </surface>
+}
+
+// rotate turns a tag around its own middle, so the hand also has to move out from the centre.
+component Hand(angle, long, wide, color) {
+    <box place="center" x={sin(angle) * long / 2} y={0 - cos(angle) * long / 2} width={wide} height={long} rotate={angle} radius="full" background={color} />
+}
+
+style card { background: alpha(surface, 0.86); color: on-surface; radius: 28 }
+```
+
+`layer="bottom"` is below the windows. A surface there can be as large as the screen, because the pointer only notices the parts that have something in them. The clock can be dragged, and stays where you leave it.
+
+## A window of its own
+
+A shell can have ordinary windows too, for its settings for example.
+
+```qid
+shell WithSettings {
+    state shown = false
+    on shortcut("super+comma") { shown = true }
+
+    <window open={shown} title="Settings" floating width={600} height={400} on-dismiss={ shown = false }>
+        <row moves width="fill" height={44} padding="0 16"><text>Drag me here</text></row>
+    </window>
+}
+```
+
+`floating` keeps it above the tiles. It has no title bar, so give a tag `moves` to let the window be dragged by it.
+
+## Try it on Quin
+
+Panels only show in Quinland. `theme dev FOLDER` puts yours in place of the theme you have, and loads it again whenever you save. [Make a theme](/quinland/make-a-theme) goes through it.
+
+# Lessons: How a .qid program runs
+
+What happens between saving a file and seeing it, and why only a part of the screen is drawn again.
+
+## From a file to the screen
+
+1. `qid` reads the file, and the ones it brings in with `use`.
+2. It checks all of it: unknown tags, properties, names and colours, and tags that are not closed. With a mistake, nothing starts.
+3. It works out the values, builds the tags and gives each its place.
+4. It draws them. For a `shell` it asks Quinland for panels, for an `app` it opens a window.
+
+After that it waits. A program in which nothing happens uses no processor time.
+
+## When something changes
+
+The engine remembers which part of the program has read which value. When `count` changes, it works out again only what used `count`, and draws again only the piece of the screen where that is. That is why you never have to say "draw", and why there is no difference between your own state and a value such as `time`.
+
+A desktop value that no one reads is never fetched.
+
+## Movement
+
+An `animate` runs in the engine at the speed of the screen. When a whole panel comes or goes, Quin's compositor moves the finished picture, so a large panel slides as smoothly as a small one.
+
+## Without the file
+
+`qidc emit file.qid -o out.c` puts the program and the engine's start into C. Compile that and link with `-lqid -lquingui`, and you have an ordinary program.
+
+## In this browser
+
+This site has the same engine, compiled to WebAssembly: the same reader, checker, layout and drawing. Only the desktop around it is a pretend one. So what you see here is what you get on Quin, apart from the music, the weather, the windows and the files, which are made up.
+
+Your programs stay in your browser. When you share one from the playground, its text is in the part of the address after `#`, which browsers do not send to the server.
+
+# Quinland: Quinland
+
+Quin's second desktop. Windows tile themselves, and everything around them is a theme that anyone can write in .qid.
+
+Quinland places your windows next to each other, so that you see all of them. The bar, the panels, the widgets and even the file manager are a theme, written in `.qid`. You can change every part of it, or make one of your own.
+
+Quin Desktop is the first desktop and stays as it is. Nothing you do in Quinland changes its wallpaper, dock, icons or widgets.
+
+## Getting in
+
+1. Lock the screen or sign out.
+2. On the lock screen, pick Quinland at the bottom right.
+3. Sign in.
+
+You can also use Settings > QuinLand, which has a button for each of the two desktops, or the terminal:
+
+```bash
+qctl shell session quinland
+```
+
+## Getting back
+
+Press Super+Shift+E, use the same page in Settings, or type:
+
+```bash
+qctl shell session quin
+```
+
+## The first five minutes
+
+Super is the Windows key.
+
+1. Press Super+Return. A terminal opens and fills the screen.
+2. Press it again. The second one takes half.
+3. Hold Super and press the arrow keys to go from one to the other. Add Shift to swap them.
+4. Press Super+2 to go to an empty workspace, and Super+1 to come back.
+5. Press Super alone. In Aurora, the theme that comes with Quin, this opens the overview, where you can type to search.
+
+Super+Q closes a window. [All the keys](/quinland/keys).
+
+## If nothing is around your windows
+
+Then no theme is in use. Put Aurora on:
+
+```bash
+theme use aurora
+```
+
+## How it fits together
+
+The compositor in the kernel places the windows, draws them, and runs the movements of windows, workspaces and panels. It knows nothing about bars or launchers.
+
+A theme is a program, `qid run shell.qid`, that asks for panels and says what is in them. The compositor tells it when a window opens, the volume changes or the wallpaper is another one, so the theme does not have to keep asking.
+
+If a theme stops, your windows stay. Quin starts it again, and if it stops twice in its first seconds, the one from before comes back.
+
+## Where to go from here
+
+- [Settings](/quinland/settings): gaps, borders, your own keys and window rules.
+- [Aurora](/quinland/aurora): what the theme that comes with Quin can do, and how to change it.
+- [Themes](/quinland/themes): install, switch and remove them.
+- [Make a theme](/quinland/make-a-theme): from an empty folder to a repository others can install.
+- [Panels for Quinland](/learn/quinland-panels): the lesson about bars, launchers and pop-ups, with panels that run in the page.
+
+# Quinland: Keys and mouse
+
+Everything the keyboard and the mouse do in Quinland.
+
+Super is the Windows key.
+
+## Windows
+
+```list
+Super+Return | open a terminal
+Super+Q | close the window you are in
+Super+arrow, or Super with H, J or K | go to the window on that side
+Super+Shift+arrow | swap the two windows
+Super+Space | let the window float, or put it back between the others
+Super+F | fill the screen with it
+Super+Shift+F | fill everything but the bar
+Super+T | change between the two ways of tiling
+```
+
+In the first way of tiling, a new window halves the one you are in. In the second, one large window has the others beside it.
+
+## Workspaces
+
+```list
+Super+1 to Super+8 | go to that workspace
+Super+Shift+1 to Super+Shift+8 | take the window there with you
+```
+
+## The rest
+
+```list
+Super+V | the clipboard
+Super+Shift+S | a screenshot
+Super+Shift+R | record the screen
+Super+L | lock
+Super+Shift+C | read the settings file again
+Super+Shift+E | go back to Quin Desktop
+```
+
+The volume and music keys of the keyboard work too.
+
+## Keys that belong to the theme
+
+A key with Super that is not in the lists above goes to the theme. In Aurora these are:
+
+```list
+Super, alone | the overview, with search
+Super+E | the file manager
+Super+W | the wallpaper picker
+Super+Escape | the power screen
+```
+
+## The mouse
+
+- Drag the space between two windows to resize them.
+- Hold Super and drag a window with the left button to put it somewhere else.
+- Hold Super and drag it with the right button to resize it.
+
+## Other keys
+
+You can give any key something to do in [the settings file](/quinland/settings), without a theme.
+
+# Quinland: Settings and terminal
+
+Gaps, borders, your own keys, rules for windows, and the commands that do the same from a script.
+
+Settings > QuinLand has the layout, gaps, borders, title bars and themes. They are kept in a file you can also edit.
+
+## The settings file
+
+```text ~/.config/quinland/shell.json
+{
+  "layout": "dwindle",
+  "gaps_in": 6,
+  "gaps_out": 10,
+  "border_width": 2,
+  "border_corner": 14,
+  "bind": "super+n=exec:/bin/r3_notepad.elf",
+  "bind": "super+b=event:sidebar",
+  "rule": "Calculator:float",
+  "autostart": "/bin/terminal.elf"
+}
+```
+
+Save it and press Super+Shift+C to load it.
+
+```list
+layout | `dwindle` halves the window you are in, `master` has one large window with the others beside it, `float` does not tile
+gaps_in | the space between windows, in pixels
+gaps_out | the space around all of them
+border_width | the thickness of the border
+border_corner | how round the corners are
+bind | gives a key something to do. It can be there many times
+rule | what to do with windows that have a certain title
+autostart | a program to start with Quinland
+```
+
+## Your own keys
+
+A `bind` is a key, an equals sign, and one of these:
+
+```list
+exec:PROGRAM | start a program
+kill | close the window
+float, fullscreen, maximise | the same as the keys for them
+layout | change the way of tiling
+focus:left | go to the window on that side. Also `right`, `up` and `down`
+swap:left | swap with the window on that side
+ws:N | go to a workspace. They count from 0 here
+move_ws:N | take the window to a workspace
+reload | read this file again
+lock, screenshot, record, clipboard | what their names say
+session:quin | go back to Quin Desktop
+event:NAME | tell the theme, which waits for it with `on shortcut("NAME")`
+```
+
+## Rules for windows
+
+A `rule` is a text from the title of a window, a colon, and `float`, `fullscreen` or `ws:N`. `"Calculator:float"` lets every calculator float.
+
+> note: A theme lays its own window settings over yours while it is in use, and yours come back when you leave it. What you change meanwhile is kept.
+
+## From the terminal
+
+```list
+qctl shell status | what is going on, for scripts
+qctl shell session quinland | go to Quinland. `quin` goes back
+qctl shell layout dwindle | or `master`, or `float`
+qctl shell gaps 6 10 | between windows, and around them
+qctl shell border 2 14 8FD694 2A3A2E | thickness, corners, the colour of the window in use and of the others
+qctl shell ws 2 | go to the third workspace
+qctl shell move 2 | take the window there
+qctl shell float | also `fullscreen` and `kill`
+qctl shell titlebar 0 | no title bars. `1` brings them back
+qctl shell layers | the panels on the screen
+qctl shell reload | read the settings file again
+```
+
+# Quinland: Aurora
+
+The theme that comes with Quin. What is in it, and how to make it yours.
+
+Aurora has a bar, an overview with search, a dock, a sidebar, widgets on the desktop, pop-ups, a wallpaper picker, a power screen, its own settings and its own file manager. All of it is in `.qid`, and its colours come from your wallpaper.
+
+```bash
+theme use aurora
+```
+
+## Using it
+
+- Press Super for the overview. It shows your workspaces and windows, and typing searches.
+- The dock comes when the pointer touches the bottom edge, and stays while a workspace is empty. Drag its icons to put them in another order, and right-click one to keep it there or take it out.
+- Scroll on the bar to change the volume.
+- Drag the widgets on the desktop to where you want them.
+- Super+E is the file manager, Super+W the wallpaper picker, Super+Escape the power screen.
+
+Its own settings window has the place and style of the bar, what is in it, the dock, the widgets and the pop-ups.
+
+## Changing it
+
+Make a copy, and look at it while you change it:
+
+```bash
+cp -r /etc/quinland/themes/aurora ~/mine
+```
+
+```bash
+theme dev ~/mine
+```
+
+Save a file and the screen follows. When there is a mistake you get its file and line, and what was running stays. Ctrl+C brings back the theme you had.
+
+When you like it, change the name in `theme.json` and install it:
+
+```bash
+theme install ~/mine
+```
+
+## What is where
+
+```list
+shell.qid | puts everything together: which panels there are, what the Super key does, and what is remembered
+bar.qid | the parts of the bar: `Spaces`, `Load`, `Player`, `Clock`, `Tools`, `Status`
+overview.qid | the overview and the search
+sidebar.qid | the panel on the right: `Tile`, `Notes`, `Mixer`
+widgets.qid | on the desktop: `DialClock`, `Weather`, `Week`, `Person`, `Machine`, `Song`
+popups.qid | what shows up by itself: `VolumePop`, `SongPop`, `Toasts`, and `Seek`, the place in a song
+dock.qid | the dock. `Program` is one icon with its windows and its menu
+wallpapers.qid | the wallpaper picker
+power.qid | the power screen
+settings.qid | the settings window: `Section`, `Line`, `Switch`, `Choice`, `Stepper`
+files.qid | the file manager, a program of its own
+file-parts.qid | what the file manager is made of: `Place`, `Card`, `Entry`, `About`, `Menu`
+parts.qid | the styles and functions they share
+```
+
+## Things to try
+
+**Squarer panels.** In `parts.qid`, change `radius: 22` in `style panel`. It is the look of every panel.
+
+**Something out of the bar.** Remove its tag in `shell.qid`. `<Clock ... />` is the clock.
+
+**A button in the bar.** Put it in `Tools` in `bar.qid`, next to the others:
+
+```qid part
+<button class="chip" on-click={ launch("Notepad") }><icon name="edit" size={18} /></button>
+```
+
+**A key.** Add a line to `shell.qid`. Any key with Super works that Quinland does not use itself:
+
+```qid part
+on shortcut("super+n") { launch("Notepad") }
+```
+
+**A switch in the settings.** Use the component that is there. `prefs` is what Aurora remembers, and `set` changes and saves it:
+
+```qid part
+<Switch icon="schedule" name="Show the seconds" on={prefs.clock-seconds} change={v => { set("clock-seconds", v) }} />
+```
+
+**A line in the file manager's menu.** Add it to the list in `offers` in `files.qid`: an icon, the words, and what it does.
+
+```qid part
+["print", "Print", () => { launch("/bin/r3_print.elf", f.path) }]
+```
+
+# Quinland: Using themes
+
+Install, switch, update and remove themes, and what to do when one does not work.
+
+A theme changes how Quinland looks and what is on the screen: the wallpaper, how windows are spaced and framed, and the bar and panels. Quin Desktop is never touched by a theme.
+
+## The commands
+
+```list
+theme install garden | get one from the store and use it
+theme install owner/repo | get one from GitHub and use it
+theme install ./mine | install a folder of your own
+theme list | what is installed, and which is in use
+theme use NAME | switch
+theme off | no theme
+theme update | get new versions of all of them
+theme remove NAME | take one away
+theme log | what a theme that stopped has said
+```
+
+Add `--only` to install without switching. Settings > QuinLand shows the installed themes with pictures. Click one to use it.
+
+## Where a theme comes from
+
+Themes from the store are signed packages, checked before they are installed.
+
+> careful: A theme from GitHub is a program written by whoever owns that repository. It runs as you and can do what you can do, and nobody has checked it. `theme install` says so and waits for a yes. `--yes` answers in advance.
+
+The language keeps a theme's panels away from your files: a `shell` has no way to read or change them. But a theme can bring programs of its own, and those can.
+
+## When a theme does not work
+
+A theme is checked completely before anything changes. If it has a mistake, the file and line are shown, and the theme you had stays.
+
+If a theme closes twice in its first seconds, the one from before comes back. After an update, that is the version from before the update. `theme log` has what it said.
+
+If you are left without a bar, Super+Return still opens a terminal. Type `theme use aurora` there.
+
+## Your own settings
+
+The window settings of a theme are laid over yours, and yours come back when you leave it. Something you change while a theme is in use, such as the gaps or the wallpaper, is kept.
+
+# Quinland: Make a theme
+
+Start from a small working theme, watch it change as you save, and share it.
+
+You need to know a little of the language first. [Your first window](/learn/easy-basics) and [Panels for Quinland](/learn/quinland-panels) are enough.
+
+## Start
+
+```bash
+theme new mine
+```
+
+```bash
+theme dev mine
+```
+
+`theme new` makes a folder with a small working theme. `theme dev` shows it, and loads it again each time you save a file. A mistake is printed with its line, and what was running stays until it is put right. Ctrl+C brings your own theme back.
+
+## What is in the folder
+
+```list
+theme.json | its name and settings
+shell.qid | the bar and panels. It may be left out
+parts.qid | more `.qid` files, if you like, brought in with `use "parts.qid"`
+wallpaper.png | and whatever else it uses
+```
+
+A theme can have programs of its own next to its panels. Aurora's file manager is `files.qid`, an `app`, started with `launch("files.qid")`.
+
+## theme.json
+
+Only `name` is needed.
+
+```text theme.json
+{
+  "name": "Garden",
+  "version": "1.0.0",
+  "author": "Someone",
+  "summary": "A bar and a panel.",
+  "preview": "preview.png",
+  "wallpaper": "wallpaper.png",
+  "windows": {
+    "layout": "split",
+    "gaps-in": 6,
+    "gaps-out": 10,
+    "border": 2,
+    "radius": 14,
+    "active-border": "#8FD694",
+    "inactive-border": "#2A3A2E"
+  }
+}
+```
+
+`windows` can also hold `background`, `shadow`, `blur`, `titlebars`, `opacity` and `inactive-opacity`. `layout` is `split` or `master`. Without a `preview`, the Themes page shows the wallpaper, or a drawing of the windows.
+
+## A first shell.qid
+
+```qid live shell.qid
+shell Garden {
+    on start { windows.set-borders(primary, outline-variant) }
+    on theme { windows.set-borders(primary, outline-variant) }
+
+    <surface edge="top" height={44} reserve={44} margin="8 10 0 10" class="bar" glass>
+        <row place="left" height="fill" padding="0 16"><text lines={1}>{active?.title ?? user.full-name}</text></row>
+        <row place="center" height="fill" gap={6}>
+            <each w in workspaces key={w.id}>
+                <button class={w.active ? "space here" : "space"} on-click={ workspaces.go(w.id) }><text size={13}>{w.id}</text></button>
+            </each>
+        </row>
+        <row place="right" height="fill" padding="0 16" gap={14}>
+            <if when={weather != nil}><text>{weather.temperature}°</text></if>
+            <text>{time.format("ddd HH:mm")}</text>
+        </row>
+    </surface>
+}
+
+style bar { background: alpha(surface, 0.8); color: on-surface; radius: 16 }
+style space { width: 28; height: 28; radius: 9; justify: center; align: center; :hover { background: alpha(on-surface, 0.1) } }
+style here { background: on-surface; color: surface; :hover { background: on-surface } }
+```
+
+`windows.set-borders` gives the borders of all windows the colours of the wallpaper for as long as the theme runs. `on theme` runs when the wallpaper, or light and dark, has changed.
+
+## Check it
+
+```bash
+theme check mine
+```
+
+This looks for mistakes without starting anything. Also try it in light and in dark, with another wallpaper, and on a smaller screen: `screen.width` and `screen.height` tell you how much room there is.
+
+## Share it
+
+Put the contents of the folder in a public GitHub repository. Others then type `theme install owner/repo`. A repository with several themes has one folder for each: `theme install owner/repo/folder`.
+
+# Reference: Reference
+
+Everything the language has, sorted by what it is.
+
+New here? The [lessons](/learn) explain the same things step by step.
+
+- [Syntax](/reference/syntax): what a file can hold, statements, operators and literals.
+- [Tags](/reference/nodes): rows, texts, inputs, surfaces and the others.
+- [Properties](/reference/properties): sizes, looks, text, panels.
+- [Events](/reference/events): clicks, keys, dragging, and what `event` holds.
+- [Colours](/reference/colors): the names that follow the wallpaper, and how to make others.
+- [Motion](/reference/motion): `animate`, `enter`, `exit` and the curves.
+- [Icons](/reference/icons): search all of them.
+- [Functions](/reference/builtins): numbers, texts, lists and the system.
+- [The desktop](/reference/desktop): time, windows, music, weather, and what you can ask for.
+- [Files](/reference/files): folders, copying, the Trash and searching.
+- [Commands](/reference/cli): `qid`, `qidc`, `theme` and `qctl shell`.
+
+# Reference: Syntax
+
+What a .qid file can hold, and how values, statements and operators are written.
+
+## In a file
+
+```list
+app Name { } | a program with ordinary windows. Runs on both desktops
+shell Name { } | a set of panels for Quinland
+component Name(a, b) { } | a tag of your own. Its name begins with a capital
+style name { } | a list of properties, used with `class="name"`
+fn name(a, b) { } | a function
+use "parts.qid" | brings in the components, styles and functions of another file in the same folder
+// words | a note for yourself, up to the end of the line
+```
+
+A program has one `app` or `shell`. The order does not matter.
+
+## In an app, a shell or a component
+
+```list
+state name = value | something that changes
+let name = expression | worked out from other values, and follows them
+fn name() { } | a function that can change the state here
+watch value { } | runs when it has changed
+every 1s { } | runs again and again
+on start { } | when the program begins
+on stop { } | when it ends
+on theme { } | when the colours have changed
+on notification { } | a notification came. In a shell
+on shortcut("super+e") { } | that key was pressed. In a shell
+<tag> ... </tag> | what is on the screen
+```
+
+## Values
+
+```list
+12, 0.5 | numbers
+"text" | text. `"{n} files"` puts a value in it, and `{{` is a brace
+true, false | yes and no
+nil | nothing
+#1e1e24, #1e1e24cc | colours, the second with how solid it is
+200ms, 1.5s | times. They are numbers, in thousandths of a second
+[1, 2, 3] | a list
+{ name: "Ada", age: 36 } | a record
+x => x * 2 | a function without a name. `(a, b) => { ... }` for more
+```
+
+Names may have dashes, so a subtraction needs spaces: `a - b`.
+
+Lists and records are values. Giving one to a function or another name makes a copy.
+
+## Statements
+
+```list
+let x = 1 | a name for a value, inside this block
+x = 2,  list[0] = 2,  a.b = 2 | give a new value
+x += 1 | also `-=`, `*=` and `/=`
+if a { } else if b { } else { } | choose
+for x in list { } | go through a list. `for x, i in list` also gives the number
+while a { } | as long as it is true
+break, continue | leave the loop, or go on with the next round
+return value | the answer of a function
+after 200ms { } | do this later, once
+```
+
+A line is a statement. `;` separates several on one line.
+
+## Operators
+
+```list
++ - * / % | sums. `+` also joins texts and lists. `%` is never negative for a positive divisor
+== != < > <= >= | compare. Lists and records are equal when what is in them is
+and, or, not | `&&`, `||` and `!` mean the same
+a ? b : c | `b` when `a` is true, otherwise `c`
+a ?? b | `b` when `a` is nil
+a?.b | nil when `a` is nil, instead of a mistake
+list[0], list[-1] | the first, and the last. nil when there is no such number
+```
+
+## In the middle of tags
+
+```list
+words {value} words | text on the screen
+<if when={a}> | shows what is inside when `a` is true. `<else-if when={b}>` and `<else>` can follow
+<each x in list key={x.id}> | once for every item. `<each x, i in list>` also gives the number
+<slot /> | where the contents of a component go
+```
+
+# Reference: Tags
+
+Everything that can stand between < and >.
+
+All tags take the size, look and motion [properties](/reference/properties). Listed here is what is special about each.
+
+## That hold others
+
+```list
+row | next to each other. `gap`, `align`, `justify`, `wrap`
+col | below each other. `gap`, `align`, `justify`
+box | on top of each other. Each goes to its `place`
+grid | `columns={3}`, with `gap`
+scroll | a column that can be longer than its room. `scroll-to` brings something into view
+```
+
+## That show something
+
+```list
+text | words. `size`, `weight`, `font`, `lines`, `text-align`, `line-height`, `tracking`
+icon | `name` from Material Symbols, `filled`, `size`
+image | `src` is a file next to the program or a picture the desktop gives you. `fit`
+progress | a bar. `value`, `min`, `max`, `track`, and `wave={3}` for a wave
+ring | the same in a circle. `thickness`, `from` and `sweep` in degrees
+graph | a line through a list of `values`. `min`, `max`
+divider | a thin line
+spacer | takes the room that is left
+corner | an inside corner: `<corner place="top-left" size={24} color={surface} />` makes the screen look rounded below a bar
+preview | a live window, small: `<preview window={w.id} />`. In Quinland
+```
+
+## That you use
+
+```list
+button | reacts to the pointer and to Enter. Its contents can be anything
+input | a line of text. `bind` or `value`, `placeholder`, `password`, `autofocus`, `select`
+slider | `bind` or `value`, `min`, `max`, `step`
+toggle | a switch. `bind` or `value`
+```
+
+```qid live tags.qid
+app Tags {
+    state words = "Type here"
+    state n = 40
+    state on = true
+
+    <window title="Tags" width={620} height={300} background={surface} color={on-surface}>
+        <row width="fill" height="fill" padding={24} gap={30} align="center">
+            <col gap={16} width={250}>
+                <input bind={words} width="fill" background={surface-low} radius={12} padding="10 14" />
+                <slider bind={n} max={100} width="fill" />
+                <progress value={n} max={100} width="fill" />
+                <progress value={n} max={100} width="fill" wave={3} />
+                <row gap={12} align="center"><toggle bind={on} /><text>{on ? "On" : "Off"}</text></row>
+            </col>
+            <box width={120} height={120}><ring width={120} height={120} value={n} max={100} thickness={9} /><text place="center" size={24} weight="bold">{floor(n)}</text></box>
+            <col gap={12} grow={1}>
+                <graph values={range(24).map(i => 50 + sin(i * 30 + n * 4) * n / 2)} max={100} width="fill" height={90} />
+                <row gap={12}><icon name="home" /><icon name="favorite" filled /><icon name="settings" /></row>
+            </col>
+        </row>
+    </window>
+}
+```
+
+## The outer ones
+
+```list
+window | an ordinary window. `title`, `width`, `height`, and in a shell also `open` and `floating`
+surface | a panel of a shell. `edge`, `reserve`, `margin`, `layer`, `open`, `focus`, `glass`
+popover | a panel that belongs to the tag it is written in. `open`, and `side` says where it goes
+```
+
+## That decide
+
+```list
+if, else-if, else | `when` says whether what is inside is there
+each | `<each x in list key={x.id}>`
+slot | the place for the contents of a component
+```
+
+# Reference: Properties
+
+Every property a tag or a style can have.
+
+Words go in quotes and anything else in braces: `align="center"`, `gap={8}`. A property that is only on or off can stand alone: `glass`, `filled`, `clip`.
+
+## Size and room
+
+```list
+width, height | pixels, `"50%"`, `"fill"` or `"auto"`
+min-width, max-width | the least and the most
+min-height, max-height | the same for the height
+grow | takes its share of the room that is left: `1`, or `2` for twice as much
+padding | the room inside. One to four numbers: top, right, bottom, left
+margin | the room around it, in the same order
+gap | the room between the things in a row, col or grid
+```
+
+## Place
+
+```list
+align | across the row or column: `start`, `center`, `end`, `stretch`
+justify | along it: `start`, `center`, `end`, `between`, `around`
+place | in a box: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`
+columns | how many columns a grid has
+wrap | a row that goes on below when it is full
+x, y | moves the tag this many pixels from its place, without moving the others
+```
+
+## Looks
+
+```list
+background | a colour or a `gradient(...)`
+color | of the text and icons inside
+opacity | `0` for invisible, `1` for solid
+radius | how round the corners are. One to four numbers from the top left, or `"full"`
+border | `border={outline}`, or with a thickness first: `border="2 outline"`
+shadow | `none`, `control`, `card`, `popup`, `window`
+shape | `cookie`, `cookie9`, `cookie7`, `cookie6`, `cookie4`, `flower`, `clover`, `pentagon`, `hexagon`, `squircle` or `none`
+clip | cuts off what sticks out
+scale | `1` is its own size
+rotate | degrees, around the middle of the tag
+visible | `{false}` hides it, and it takes no room
+cursor | `arrow`, `hand`, `text`, `grab`, `move`
+class | the names of the styles to use
+```
+
+```qid live shapes.qid
+app Shapes {
+    <window title="Shapes" width={620} height={250} background={surface} color={on-surface}>
+        <grid place="center" columns={5} gap={16}>
+            <each s, i in ["cookie", "cookie9", "cookie7", "cookie6", "cookie4", "flower", "clover", "pentagon", "hexagon", "squircle"] key={s}>
+                <col align="center" gap={6}><box width={64} height={64} shape={s} background={i % 2 == 0 ? primary-container : tertiary-container} /><text size={12}>{s}</text></col>
+            </each>
+        </grid>
+    </window>
+}
+```
+
+## Text and icons
+
+```list
+size | in pixels, for text and icons
+weight | `normal`, `medium`, `semibold`, `bold`, `extrabold`
+font | `ui`, or `mono` where every letter is as wide
+lines | the most lines. What does not fit ends in dots
+text-align | `start`, `center`, `end`
+line-height | the height of a line
+tracking | extra room between letters
+text | the words, instead of writing them between the tags
+name | which icon
+filled | the solid form of an icon
+```
+
+## Pictures and controls
+
+```list
+src | the file, or a picture the desktop gives you
+fit | `cover` fills and cuts off, `contain` shows all of it, `fill` stretches
+value | what a control shows
+bind | ties a control to a state, in both directions
+min, max, step | the range of a slider, and how far it jumps
+track | the colour of the part that is not filled
+thickness | of a ring
+from, sweep | where a ring starts and how far it goes, in degrees
+wave | the height of the wave in a progress bar
+values | the numbers of a graph
+placeholder, hint | what an empty input says
+password | shows dots
+autofocus | the input has the cursor when it appears
+select | `"all"` selects its text, `"name"` leaves out the ending of a file name
+disabled | cannot be used
+drag | makes a tag something you can pick up. The value goes to `on-drop`
+scroll-to | `{200}` puts that point at the top, `{[top, bottom]}` moves just far enough
+window | which window a preview shows
+```
+
+## Panels and windows
+
+```list
+edge | `top`, `bottom`, `left`, `right`, or `none` for the middle
+reserve | keeps windows out of this many pixels
+layer | `background`, `bottom` below the windows, `top`, `overlay` above everything
+open | shows and hides it
+focus | the keyboard: `never`, `click`, `take`
+glass | blurs what is behind
+blur | how much
+side | where a popover goes: `above`, `below`, `left`, `right`
+title | of a window
+floating | a window above the tiles
+moves | a tag that drags its window along
+```
+
+## Motion
+
+```list
+animate | which properties move when they change, and how
+enter, exit | how a tag comes and goes
+```
+
+These have [a page of their own](/reference/motion).
+
+## For the language
+
+```list
+when | the condition of `if` and `else-if`
+in | the list of `each`, as in `<each x in list>`
+key | tells the items of a list apart
+id | a name for the tag, for yourself
+```
+
+## Other spellings
+
+These mean the same: `bg` for `background`, `font-size` for `size`, `font-weight` for `weight`, `font-family` for `font`, `border-radius` and `round` for `radius`, `space` for `gap`, `text-color` for `color`, `checked` for `value`, `w` for `width` and `h` for `height`.
+
+# Reference: Events
+
+What can happen to a tag, and what event holds when it does.
+
+An event takes code between braces: `on-click={ count += 1 }`. Inside it, `event` has what belongs to it.
+
+## The pointer
+
+```list
+on-click | pressed and let go on the same tag
+on-double-click | twice in a row
+on-right-click | with the right button
+on-middle-click | with the middle one
+on-press, on-release | the button goes down, and comes up
+on-enter, on-leave | the pointer comes over it, and goes away
+on-scroll | the wheel. `event.delta` is above 0 for up
+on-drag | the pointer moves while the button is held
+on-drop | something with `drag` landed here. `event.value` is what it carried
+```
+
+## Keys and controls
+
+```list
+on-key | a key. `event.key` is a letter, or a name such as `up`, `down`, `enter`, `escape` or `tab`
+on-change | an input, slider or toggle was changed. `event.value` is the new value
+on-submit | Enter in an input. `event.value` is the text
+```
+
+## Panels and windows
+
+```list
+on-dismiss | Escape, a press elsewhere, or someone closed the window
+on-resize | the window has another size. `event.width` and `event.height`
+```
+
+## In event
+
+```list
+event.x, event.y | the pointer, inside the tag
+event.window-x, event.window-y | the pointer, inside the window. A menu at the pointer needs these
+event.shift, event.ctrl, event.alt | which keys are held
+event.typing | true for a key that also goes to an input
+event.value | what a control, or something that was dropped, holds
+event.delta | how far the wheel went
+event.key | which key
+```
+
+```qid live events.qid
+app Events {
+    state said = "Use the pointer or the keys"
+    state spot = { x: 60, y: 40 }
+
+    <window title="Events" width={600} height={300} background={surface} color={on-surface} on-key={ said = "key {event.key}" }>
+        <col width="fill" height="fill" padding={16} gap={12}>
+            <box width="fill" grow={1} radius={16} background={surface-low} clip
+                 on-scroll={ said = "scroll {event.delta}" } on-right-click={ said = "right-click at {floor(event.x)}, {floor(event.y)}" }>
+                <box x={spot.x} y={spot.y} width={90} height={60} radius={14} background={primary-container} cursor="grab" animate="x 200ms spring, y 200ms spring"
+                     on-drag={ spot = { x: event.window-x - 61, y: event.window-y - 46 }; said = "drag" } on-double-click={ said = "double-click" }>
+                    <text place="center" size={13}>Drag me</text>
+                </box>
+            </box>
+            <text font="mono" size={13}>{said}</text>
+        </col>
+    </window>
+}
+```
+
+# Reference: Colours
+
+The names that follow the wallpaper, in light and in dark, and how to make other colours.
+
+Use these names and your program fits every wallpaper, in light and in dark. A new wallpaper changes them smoothly.
+
+```qid live roles.qid
+app Roles {
+    <window title="Colours" width={700} height={430} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={18} gap={10}>
+            <each g in [
+                [["primary", primary, on-primary], ["primary-container", primary-container, on-primary-container]],
+                [["secondary", secondary, on-secondary], ["secondary-container", secondary-container, on-secondary-container]],
+                [["tertiary", tertiary, on-tertiary], ["tertiary-container", tertiary-container, on-tertiary-container]],
+                [["error", error, on-error], ["error-container", error-container, on-error-container]],
+                [["surface-low", surface-low, on-surface], ["surface-mid", surface-mid, on-surface], ["surface-high", surface-high, on-surface], ["surface-highest", surface-highest, on-surface]],
+                [["outline", outline, surface], ["outline-variant", outline-variant, on-surface], ["inverse-surface", inverse-surface, on-inverse-surface]]
+            ] key={g[0][0]}>
+                <row width="fill" grow={1} gap={10}>
+                    <each c in g key={c[0]}><box grow={1} height="fill" radius={12} background={c[1]}><text place="center" size={13} color={c[2]}>{c[0]}</text></box></each>
+                </row>
+            </each>
+        </col>
+    </window>
+}
+```
+
+## The names
+
+```list
+primary | the main colour of the wallpaper. For what matters most
+secondary, tertiary | calmer, and a different one, for the rest
+error | something is wrong, or cannot be undone
+primary-container | a quiet form, for chips and chosen items. Also for the other three
+surface | behind everything
+surface-low, surface-mid, surface-high, surface-highest | cards and fields, each a step further from it
+on-surface | text on any surface
+on-surface-variant | text that matters less
+outline, outline-variant | borders and lines, clear and faint
+inverse-surface, on-inverse-surface | the other way around, for a hint that has to stand out
+on-primary, on-primary-container | text on `primary` and its container. Every colour has these two
+```
+
+## Your own
+
+```list
+#1e1e24, #1e1e24cc | red, green, blue, and how solid it is
+rgb(30, 30, 36) | the same with numbers up to 255
+rgba(30, 30, 36, 0.8) | with how solid it is, up to 1
+alpha(colour, 0.5) | the same colour, see-through
+mix(a, b, 0.5) | between two. `0` is `a`, `1` is `b`
+readable(colour) | black or white, whichever can be read on it
+gradient(90, a, b) | from `a` to `b` at an angle, for `background`. More colours can follow
+```
+
+# Reference: Motion
+
+Let a change move instead of jump, and say how things come and go.
+
+```qid part
+animate="width 400ms spring, background 200ms, layout 300ms emphasized"
+```
+
+Each part is a property, a time and a curve. A second time is a delay: `opacity 200ms 100ms`. Then change the property, and it moves.
+
+```qid motion.qid
+app Motion {
+    state there = false
+
+    <window title="Motion" width={600} height={380} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={14}>
+            <Track name="linear"><box width={36} height={36} radius={10} background={primary} x={there ? 360 : 0} animate="x 700ms linear" /></Track>
+            <Track name="ease-in-out"><box width={36} height={36} radius={10} background={primary} x={there ? 360 : 0} animate="x 700ms ease-in-out" /></Track>
+            <Track name="emphasized"><box width={36} height={36} radius={10} background={primary} x={there ? 360 : 0} animate="x 700ms emphasized" /></Track>
+            <Track name="spring"><box width={36} height={36} radius={10} background={primary} x={there ? 360 : 0} animate="x 700ms spring" /></Track>
+            <Track name="bouncy"><box width={36} height={36} radius={10} background={primary} x={there ? 360 : 0} animate="x 700ms bouncy" /></Track>
+            <button class="go" on-click={ there = not there }><text>Move them</text></button>
+        </col>
+    </window>
+}
+
+component Track(name) {
+    <row width="fill" align="center">
+        <text width={120} font="mono" size={13}>{name}</text>
+        <box width={400} height={36} background={surface-low} radius={10}><slot /></box>
+    </row>
+}
+
+style go { padding: 10 18; radius: full; background: surface-high; :hover { background: surface-highest } }
+```
+
+## What can move
+
+```list
+layout | the tag moves to its new place when something around it changes
+x, y | its distance from its place
+width, height | its size
+opacity, scale, rotate, radius | what their names say
+background, color, border | from one colour to another
+value | the filled part of a slider, progress or ring
+all | everything above
+```
+
+## Curves
+
+```list
+linear | always the same speed. For clocks and progress
+ease, ease-in, ease-out, ease-in-out | the ones you may know from the web
+standard | quick and quiet, for small things
+emphasized | sets off fast and arrives slowly. Right for most things
+emphasized-in, emphasized-out | for things that leave, and things that arrive
+spring | like a spring. When it is sent elsewhere on the way it keeps its speed
+bouncy | a spring that goes too far and comes back
+curve(a, b, c, d) | your own, with the four numbers of a cubic Bézier curve
+```
+
+## Coming and going
+
+`enter="slide-up 300ms emphasized"` and `exit="fade 150ms"` are for a tag that appears or leaves, and for a surface that opens or closes. Two can go together: `exit="fade 150ms, scale 150ms"`.
+
+```list
+fade | from see-through to solid
+slide-up, slide-down, slide-left, slide-right | the way it moves
+slide | for a surface: from its own edge
+pop, scale | from a little smaller
+none | at once
+```
+
+# Reference: Icons
+
+All the icons of Material Symbols, by name.
+
+`<icon name="volume-up" />` shows one, `filled` its solid form, and `size` and `color` do what they say. Click an icon to copy its tag.
+
+```icons
+```
+
+# Reference: Functions
+
+What is there without writing it yourself, for numbers, texts, lists and the system.
+
+## Numbers
+
+```list
+round(n), floor(n), ceil(n) | to a whole number: the nearest, below, above
+abs(n) | without its sign
+min(a, b, ...), max(a, b, ...) | the smallest, the largest
+clamp(n, low, high) | kept between the two
+sqrt(n) | the square root
+sin(d), cos(d) | of an angle in degrees
+random() | from 0 up to 1
+random(a, b) | a whole number from `a` to `b`, both included
+range(n) | `[0, 1, ... n - 1]`
+range(a, b) | `[a, ... b]`, both included
+mix(a, b, 0.5) | halfway between two numbers, or two colours
+calc("2+3*4") | works out a sum someone typed, or nil. Knows `+ - * / % ^`, brackets, `sqrt`, `sin`, `cos`, `tan`, `ln`, `log`, `abs` and `pi`
+number(text) | a text as a number
+```
+
+## Text
+
+```list
+text(value) | anything as a text
+text.length | how many letters
+.upper(), .lower(), .trim() | capitals, small letters, without spaces around it
+.split(",") | a list of the parts
+.contains(a), .starts-with(a), .ends-with(a) | true or false
+.index-of(a) | where it begins, or -1
+.replace(a, b) | every `a` becomes `b`
+.slice(from, to) | a part, without `to`. Counts from the end when below 0
+text[0] | one letter
+pad(n, 2) | `07`
+duration(seconds) | `1:30`
+size(bytes) | `4.0 MB`
+format(seconds, "d MMM yyyy") | a date given in seconds
+```
+
+## Lists
+
+```list
+list.length, list.first, list.last | how many, and the two ends
+.push(v), .pop() | add at the end, take from the end
+.insert(i, v), .remove(i) | at a number
+.clear() | nothing left
+.map(x => ...) | a new list of what the function gives. It also gets the number: `(x, i) => ...`
+.filter(x => ...) | those for which it is true
+.find(x => ...) | the first of them, or nil
+.any(x => ...) | whether there is one
+.contains(v), .index-of(v) | is it there, and where, or -1
+.sort() | from small to large. `file 2` comes before `file 10`
+.sort("age"), .sort(x => ...) | by a field, or by what a function gives
+.reverse(), .slice(from, to) | the other way around, or a part
+.sum(), .join(", ") | all added up, or as one text
+a + b | one list after the other
+search(list, text, "field") | those that match what someone typed, the best first
+```
+
+`push`, `pop`, `insert`, `remove` and `clear` change the list itself. The others give a new one. A list in the state can only be changed in an event, a function that an event calls, or a `watch`.
+
+## Records
+
+```list
+record.name, record[name] | read a value. nil when it is not there
+record.name = v | set it, or add it
+record.keys() | a list of the names
+```
+
+## The system
+
+```list
+save("name", value) | keep something for the next time
+load("name", otherwise) | read it again
+launch("Notepad") | start an app, or a `.qid` file from the same folder
+open("file or address") | with the app it belongs to. `open("settings:network")` is a page of Settings
+web-search(text) | in the browser
+notify(title, text) | a notification
+copy(text), paste() | the clipboard
+arguments() | the words the program was started with
+now() | a clock in thousandths of a second, for measuring
+type(value) | what kind of value it is, in words
+print(value) | writes to the terminal, for finding a mistake
+quit() | ends the program
+read-file(path), write-file(path, text) | a text file. In an `app`
+list-files(folder) | names only. `files.list` knows more
+```
+
+For anything about the desktop, such as windows or music, see [The desktop](/reference/desktop). For folders, see [Files](/reference/files).
+
+# Reference: The desktop
+
+What the desktop tells your program, and what your program can ask of it.
+
+These are values like any other. They change by themselves, and a program that does not read one pays nothing for it. One that the computer does not have is `nil`.
+
+## What it tells you
+
+```list
+time | `hour`, `minute`, `second`, `day`, `month`, `year`, `weekday`. `time.format("ddd d MMM HH:mm")`
+workspaces | a list: `id`, `active`, `windows`
+workspace | the number of the one you see
+windows | a list: `id`, `title`, `app`, `icon`, `workspace`, `focused`, `floating`, `fullscreen`, `minimised`, `x`, `y`, `width`, `height`
+active | the window in use, or nil
+audio | `volume` from 0 to 100, `muted`, `output`, `input`, `apps`
+music | `playing`, `title`, `artist`, `picture`, `position`, `duration`, `bars`: 48 numbers from 0 to 1 while something plays
+notifications | a list: `id`, `app`, `title`, `text`, `icon`, `time`
+network | `online`, `name`, `kind`, `address`, `down` and `up` in bytes a second
+system | `cpu` and `memory` in percent, `memory-used`, `memory-total`, `disk`, `disk-used`, `disk-total`, `uptime`, `cores`
+weather | `temperature`, `high`, `low`, `humidity`, `wind`, `text`, `icon`, `place`, `day`. nil until Quin has fetched it
+apps | a list: `name`, `icon`, `pinned`
+theme | `dark`, `wallpaper`, `picture`
+wallpapers | a list: `name`, `path`, `picture`, `own`
+user | `name`, `full-name`, `home`, `picture`
+desktop | `layout`, `gaps-in`, `gaps-out`, `border`, `radius`, `shadow`, `blur`, `follow`, `titlebars`, `motion`, `session`
+quick | `quiet` for Do Not Disturb, `night`, `awake`, `keyboard`, `keyboards`
+screen | `width`, `height`
+files | `job`, `result`, `can-undo`, `found`, `searching`. See the page Files
+battery | always nil, Quin cannot read one yet
+```
+
+## What you can ask for
+
+```list
+workspaces.go(n) | also `.next()`, `.previous()`, and `.send(window, n)`
+windows.focus(id) | also `.close(id)`, `.move(id, n)`, `.float(id)`, `.fullscreen(id)`, `.minimise(id)`
+windows.set-borders(active, other) | the colours of all borders, for as long as the program runs
+audio.set-volume(n) | also `.set-muted(yes)` and `.set-app-volume(name, n)`
+music.toggle() | also `.next()`, `.previous()`, `.seek(seconds)`
+notifications.dismiss(id) | also `.clear()`
+theme.set-dark(yes) | also `.set-wallpaper(path)`
+desktop.set("gaps-in", 8) | for any of the values of `desktop`
+quick.set("night", yes) | for `quiet`, `night` and `awake`. `quick.next-keyboard()`
+system.lock() | also `.log-out()`, `.restart()`, `.power-off()`, `.sleep()`, `.screenshot()`, `.record()`
+```
+
+## Writing dates
+
+```list
+d, dd | 5, 05
+ddd, dddd | Thu, Thursday
+M, MM | 3, 03
+MMM, MMMM | Mar, March
+yy, yyyy | 26, 2026
+H, HH | the hour up to 23
+h, hh | the hour up to 12
+m, mm, s, ss | minutes and seconds
+a | am or pm
+'at' | words between single quotes stay as they are
+```
+
+# Reference: Files
+
+Folders that keep themselves up to date, copying, the Trash and searching.
+
+These are for an `app`. A `shell` cannot read or change files. `~` is the home folder.
+
+```qid pictures.qid
+app Pictures {
+    let found = (files.list("~/Pictures") ?? []).filter(f => f.picture != nil)
+    state shown = nil
+
+    <window title="Pictures" width={640} height={420} background={surface} color={on-surface}>
+        <scroll width="fill" height="fill" padding={16}>
+            <grid columns={3} gap={12} width="fill">
+                <each f in found key={f.path}>
+                    <col gap={6} width="fill" on-click={ shown = f }>
+                        <image height={120} width="fill" src={f.picture} fit="cover" radius={14} />
+                        <row width="fill"><text size={12} lines={1} grow={1}>{f.name}</text><text size={12} color={on-surface-variant}>{size(f.size)}</text></row>
+                    </col>
+                </each>
+            </grid>
+        </scroll>
+        <if when={shown != nil}>
+            <box width="fill" height="fill" background={alpha(#000000, 0.8)} enter="fade 200ms" exit="fade 150ms" on-click={ shown = nil }>
+                <image place="center" width="86%" height="86%" src={shown?.large} fit="contain" radius={14} />
+            </box>
+        </if>
+    </window>
+}
+```
+
+## Looking
+
+```list
+files.list(folder) | what is in it, folders first, then by name. nil when it cannot be opened
+files.list(folder, true) | with the hidden ones
+files.info(path) | one of them. A folder also has `items`, how many it holds
+files.peek(path) | the beginning of a text, or nil when it is not one
+files.places() | the home folder, the ones in it, and the drives: `name`, `path`, `icon`, `drive`, `free`, `total`
+```
+
+Each file has:
+
+```list
+name, path | what it is called, and where it is
+folder | true or false
+size | in bytes. `size(f.size)` writes it nicely
+modified | in seconds. `format(f.modified, "d MMM yyyy")`
+kind | `folder`, `picture`, `music`, `video`, `document`, `table`, `slides`, `text`, `code`, `archive`, `program`, `font` or `file`
+picture, large | a small and a bigger picture for `<image>`, made in the background
+```
+
+A list on the screen follows its folder by itself.
+
+## Changing
+
+```list
+files.make-folder(folder, name) | gives the path. Without a name it chooses one
+files.make-file(folder, name) | the same for an empty file
+files.rename(path, name) | true when it worked
+files.copy(paths, folder) | in the background
+files.move(paths, folder) | in the background
+files.undo() | takes back the last copy, move, rename, new file or Trash
+files.stop() | ends what is being done
+```
+
+Nothing is ever written over: a second `notes.txt` becomes `notes 2.txt`.
+
+While something is going on, `files.job` has `doing`, `name` and `percent`. `files.result` tells how it ended, with `doing`, `done`, `failed`, `name` and `why`. Wait for it with `watch files.result { }`.
+
+## The Trash
+
+```list
+files.trash(paths) | moves them there. It is the same Trash as in Quin's File Manager
+files.trashed() | what is in it. Each also has `id`, `in` for where it came from, and `deleted`
+files.restore(ids) | puts them back
+files.delete(ids) | deletes them for good. Only what is in the Trash can be deleted
+```
+
+## Searching
+
+`files.search(folder, text)` looks through a folder and the ones in it. What it finds comes in `files.found`, up to 400 of them, and `files.searching` is true until it is finished.
+
+## The clipboard
+
+`files.pick-up(paths, cut)` puts files on the clipboard, and `files.picked-up()` says what is there. It is shared with the rest of Quin.
+
+# Reference: Commands
+
+What to type in the terminal.
+
+## qid
+
+```list
+qid run file.qid | start it
+qid check file.qid | look for mistakes without starting it. Several files can follow
+```
+
+A mistake looks like this, with the file, the line and the column:
+
+```text
+bar.qid:12:8: there is no style 'chp'; did you mean 'chip'?
+```
+
+## qidc
+
+```list
+qidc emit file.qid -o out.c | turns it into C, for a program that needs no `.qid` file next to it. Link with `-lqid -lquingui`
+```
+
+Files in the [first version](/learn/first-version) of the language, without `app` or `shell`, are compiled by `qidc` as before.
+
+## theme
+
+```list
+theme new NAME | a folder with a small working theme
+theme dev FOLDER | show it, and load it again at every save
+theme check FOLDER | look for mistakes
+theme install NAME | from the store, from GitHub with `owner/repo`, or a folder
+theme list, theme use NAME, theme off | see, switch, none
+theme update, theme remove NAME, theme log | new versions, take one away, what one has said
+```
+
+More in [Using themes](/quinland/themes).
+
+## qctl shell
+
+```list
+qctl shell session quinland | go to Quinland, and with `quin` back
+qctl shell status | what is going on, for scripts
+```
+
+The rest is in [Settings and terminal](/quinland/settings).
+
+# Algorithms
+
+## brackets.qid
+
+```qid
+app Brackets {
+    state text = "{{ (a + b) * [c - (d / e)] }}"
+    let result = check(text)
+
+    <window title="Brackets" width={680} height={440} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={16}>
+            <text size={18} weight="semibold">Do the brackets match? A stack knows</text>
+            <input bind={text} autofocus class="field" width="fill" font="mono" />
+            <row width="fill" grow={1} gap={14}>
+                <col grow={1} height="fill" background={surface-low} radius={16} padding={16} gap={12}>
+                    <row wrap gap={4} width="fill">
+                        <each c, i in result.marks key={i}>
+                            <box width={26} height={34} radius={7} background={c.deep == 0 ? surface-low : c.ok ? alpha(shade(c.deep), 0.3) : error-container}>
+                                <text place="center" font="mono" weight="semibold">{c.letter}</text>
+                            </box>
+                        </each>
+                    </row>
+                    <spacer />
+                    <row gap={8} align="center">
+                        <icon name={result.ok ? "check-circle" : "error"} filled color={result.ok ? primary : error} />
+                        <text>{result.note}</text>
+                    </row>
+                </col>
+                <col width={150} height="fill" background={surface-low} radius={16} padding={16} gap={6} justify="end">
+                    <each b, i in result.stack.reverse() key={result.stack.length - i}>
+                        <box width="fill" height={32} radius={8} background={surface-high} enter="slide-down 150ms"><text place="center" font="mono">{b.letter}</text></box>
+                    </each>
+                    <text size={12} color={on-surface-variant}>{result.stack.length} still open</text>
+                </col>
+            </row>
+        </col>
+    </window>
+}
+
+fn shade(deep) { return [#5a9a98, #c89b54, #6b9e78, #a5718c][(deep - 1) % 4] }
+
+// An opening bracket goes on the stack. A closing one must fit the one on top.
+fn check(text) {
+    let pairs = { ")": "(", "]": "[", "}": "{{" }
+    let stack = []
+    let marks = []
+    let note = ""
+
+    for i in range(text.length) {
+        let c = text[i]
+        if c == "(" or c == "[" or c == "{{" {
+            stack.push({ letter: c, at: i })
+            marks.push({ letter: c, deep: stack.length, ok: true })
+        } else if pairs[c] != nil {
+            let fits = stack.length > 0 and stack[-1].letter == pairs[c]
+            marks.push({ letter: c, deep: max(1, stack.length), ok: fits })
+            if fits { stack.pop() } else if note == "" { note = "{c} at {i + 1} closes nothing" }
+        } else {
+            marks.push({ letter: c, deep: 0, ok: true })
+        }
+    }
+    for b in stack { marks[b.at].ok = false }
+    if note == "" and stack.length > 0 { note = "{stack[-1].letter} at {stack[-1].at + 1} is never closed" }
+    return { marks: marks, stack: stack, ok: note == "", note: note == "" ? "Every bracket has its partner" : note }
+}
+
+style field { background: surface-low; radius: 12; padding: 12 16 }
+```
+
+## edit-distance.qid
+
+```qid
+use "lab.qid"
+
+app EditDistance {
+    state from = "kitten"
+    state to = "sitting"
+    let steps = compare(from, to)
+    state at = 0
+    let now = steps[min(at, steps.length - 1)]
+
+    <window title="Edit distance" width={680} height={520} background={surface} color={on-surface}>
+        <Lab title="Edit distance: from {from} to {to}" note={now.note} at={min(at, steps.length - 1)} last={steps.length - 1} go={n => { at = n }}>
+            <col gap={4}>
+                <row gap={4}>
+                    <Head text="" /><Head text="" />
+                    <each j in range(to.length) key={j}><Head text={to[j]} /></each>
+                </row>
+                <each row, i in now.table key={i}>
+                    <row gap={4}>
+                        <Head text={i == 0 ? "" : from[i - 1]} />
+                        <each v, j in row key={j}>
+                            <box width={38} height={34} radius={8} animate="background 200ms"
+                                 background={i == now.i and j == now.j ? primary-container : now.way.contains("{i},{j}") ? secondary-container : v == nil ? surface-low : surface-high}>
+                                <text place="center" font="mono">{v ?? ""}</text>
+                            </box>
+                        </each>
+                    </row>
+                </each>
+            </col>
+        </Lab>
+    </window>
+}
+
+component Head(text) {
+    <box width={38} height={34}><text place="center" font="mono" weight="bold" color={on-surface-variant}>{text}</text></box>
+}
+
+fn compare(a, b) {
+    let n = a.length
+    let m = b.length
+    let t = range(0, n).map(i => range(0, m).map(j => i == 0 ? j : j == 0 ? i : nil))
+    let steps = [{ table: t, i: -1, j: -1, way: [], note: "From or to nothing: one change for every letter" }]
+
+    for i in range(1, n) {
+        for j in range(1, m) {
+            let same = a[i - 1] == b[j - 1]
+            t[i][j] = same ? t[i - 1][j - 1] : 1 + min(t[i - 1][j], t[i][j - 1], t[i - 1][j - 1])
+            steps.push({ table: t, i: i, j: j, way: [], note: same ? "{a[i - 1]} is the same in both: nothing to pay" : "{a[i - 1]} is not {b[j - 1]}: one more than the best neighbour" })
+        }
+    }
+
+    // Walk back from the corner to see which changes it were.
+    let way = ["{n},{m}"]
+    let i = n
+    let j = m
+    while i > 0 or j > 0 {
+        if i > 0 and j > 0 and t[i][j] == t[i - 1][j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1) { i -= 1; j -= 1 }
+        else if i > 0 and t[i][j] == t[i - 1][j] + 1 { i -= 1 }
+        else { j -= 1 }
+        way.push("{i},{j}")
+    }
+    steps.push({ table: t, i: -1, j: -1, way: way, note: "{t[n][m]} changes are enough" })
+    return steps
+}
+```
+
+## game-of-life.qid
+
+```qid
+app Life {
+    let wide = 26
+    let high = 14
+    state cells = glider()
+    state running = true
+    state age = 0
+
+    every 220ms { if running { cells = next(cells, wide, high); age += 1 } }
+
+    <window title="Game of Life" width={680} height={440} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={14} align="center">
+            <row width="fill"><text size={18} weight="semibold">Game of Life</text><spacer /><text font="mono" size={13} color={on-surface-variant}>generation {age}, {cells.sum()} alive</text></row>
+            <grid columns={wide} gap={3}>
+                <each c, i in cells key={i}>
+                    <box width={20} height={20} radius={c ? 6 : 4} background={c ? primary : surface-low} animate="background 180ms"
+                         on-click={ cells[i] = c ? 0 : 1 } />
+                </each>
+            </grid>
+            <row gap={8} width="fill">
+                <button class="key" on-click={ running = not running }><text>{running ? "Pause" : "Run"}</text></button>
+                <button class="key" on-click={ cells = cells.map(c => random() < 0.3 ? 1 : 0); age = 0 }><text>Scatter</text></button>
+                <button class="key" on-click={ cells = cells.map(c => 0); age = 0 }><text>Clear</text></button>
+                <button class="key" on-click={ cells = glider(); age = 0 }><text>Glider</text></button>
+            </row>
+        </col>
+    </window>
+}
+
+fn glider() {
+    let cells = range(26 * 14).map(i => 0)
+    for p in [[2, 1], [3, 2], [1, 3], [2, 3], [3, 3], [15, 5], [16, 5], [17, 5]] { cells[p[1] * 26 + p[0]] = 1 }
+    return cells
+}
+
+// Three neighbours give life, two keep it. The edges join, so nothing falls off.
+fn next(cells, wide, high) {
+    return cells.map((alive, i) => {
+        let x = i % wide
+        let y = floor(i / wide)
+        let l = (x - 1) % wide
+        let r = (x + 1) % wide
+        let u = (y - 1) % high * wide
+        let d = (y + 1) % high * wide
+        let n = cells[u + l] + cells[u + x] + cells[u + r] + cells[y * wide + l] + cells[y * wide + r] + cells[d + l] + cells[d + x] + cells[d + r]
+        return n == 3 or (alive and n == 2) ? 1 : 0
+    })
+}
+style key { background: surface-high; radius: full; padding: 8 16; :hover { background: surface-highest } }
+```
+
+## hanoi.qid
+
+```qid
+use "lab.qid"
+
+app Hanoi {
+    state disks = 4
+    let steps = solve(disks)
+    state at = 0
+    let now = steps[min(at, steps.length - 1)]
+
+    <window title="Towers of Hanoi" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="Towers of Hanoi" note={now.note} at={min(at, steps.length - 1)} last={steps.length - 1} go={n => { at = n }}>
+            <box width={600} height={230}>
+                <each p in range(3) key={p}>
+                    <box x={p * 200 + 97} y={50} width={6} height={150} radius={3} background={outline-variant} />
+                    <box x={p * 200 + 10} y={200} width={180} height={6} radius={3} background={outline-variant} />
+                    <text x={p * 200 + 94} y={210} size={13} color={on-surface-variant}>{"ABC"[p]}</text>
+                </each>
+                <each d in range(1, disks) key={d}>
+                    <box x={spot(now.pegs, d).x - 20 - d * 13} y={spot(now.pegs, d).y} width={40 + d * 26} height={24} radius={12}
+                         background={d == now.disk ? primary : secondary-container} animate="x 350ms emphasized, y 350ms emphasized, background 200ms">
+                        <text place="center" size={12} font="mono" color={d == now.disk ? on-primary : on-surface}>{d}</text>
+                    </box>
+                </each>
+                <row place="top-right" gap={6}>
+                    <each n in [3, 4, 5] key={n}><button class={n == disks ? "size chosen" : "size"} on-click={ disks = n; at = 0 }><text size={12}>{n} disks</text></button></each>
+                </row>
+            </box>
+        </Lab>
+    </window>
+}
+
+fn spot(pegs, disk) {
+    for peg, p in pegs {
+        let h = peg.index-of(disk)
+        if h >= 0 { return { x: p * 200 + 100, y: 174 - h * 26 } }
+    }
+}
+
+// To move n disks: the n - 1 above go out of the way, the largest moves, and they come back on top.
+fn moves(n, from, to, by) {
+    if n == 0 { return [] }
+    return moves(n - 1, from, by, to) + [[n, from, to]] + moves(n - 1, by, to, from)
+}
+
+fn solve(n) {
+    let pegs = [range(1, n).reverse(), [], []]
+    let steps = [{ pegs: pegs, disk: 0, note: "All to C, one at a time, never a larger one on a smaller one" }]
+    for m in moves(n, 0, 2, 1) {
+        pegs[m[1]].pop()
+        pegs[m[2]].push(m[0])
+        steps.push({ pegs: pegs, disk: m[0], note: "Disk {m[0]} from {"ABC"[m[1]]} to {"ABC"[m[2]]}" })
+    }
+    return steps
+}
+style size { padding: 5 10; radius: full; background: surface-high; :hover { background: surface-highest } }
+style chosen { background: on-surface; color: surface; :hover { background: on-surface } }
+```
+
+## heap-sort.qid
+
+```qid
+use "lab.qid"
+
+app HeapSort {
+    state steps = heap-sort([42, 17, 63, 8, 51, 29, 74, 35])
+    state at = 0
+    let now = steps[at]
+
+    <window title="Heap sort" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="Heap sort" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <col gap={28} align="center">
+                <box width={560} height={170}>
+                    <each v, i in now.list key={i}>
+                        <if when={i > 0}><Link a={spot(i)} b={spot(floor((i - 1) / 2))} tone={i >= now.size ? "" : "look"} /></if>
+                    </each>
+                    <each v, i in now.list key={i}>
+                        <Dot at={spot(i)} value={v} tone={tone(i, now)} />
+                    </each>
+                </box>
+                <row gap={6}>
+                    <each v, i in now.list key={i}><Cell value={v} tone={tone(i, now)} under={i} /></each>
+                </row>
+            </col>
+        </Lab>
+    </window>
+}
+
+// Where number i of the list sits in the tree.
+fn spot(i) {
+    let row = i >= 7 ? 3 : i >= 3 ? 2 : i >= 1 ? 1 : 0
+    let many = [1, 2, 4, 8][row]
+    let first = many - 1
+    return { x: 560 * (i - first + 0.5) / many, y: 22 + row * 42 }
+}
+
+fn tone(i, now) {
+    if i >= now.size { return "done" }
+    if i == now.a or i == now.b { return "move" }
+    return ""
+}
+
+fn heap-sort(list) {
+    let steps = [{ list: list, size: list.length, a: -1, b: -1, note: "The list, read as a tree: the children of i are 2i + 1 and 2i + 2" }]
+    let size = list.length
+    let i = floor(size / 2) - 1
+    let building = true
+
+    while size > 1 {
+        // Let the value at i sink until both of its children are smaller.
+        let p = i
+        while true {
+            let big = p
+            let l = 2 * p + 1
+            if l < size and list[l] > list[big] { big = l }
+            if l + 1 < size and list[l + 1] > list[big] { big = l + 1 }
+            if big == p { break }
+            let t = list[p]
+            list[p] = list[big]
+            list[big] = t
+            steps.push({ list: list, size: size, a: p, b: big, note: "{t} sinks below {list[p]}" })
+            p = big
+        }
+        if building and i > 0 { i -= 1 }
+        else {
+            // The largest is on top: put it at the end, and the last one on top.
+            building = false
+            i = 0
+            size -= 1
+            let t = list[0]
+            list[0] = list[size]
+            list[size] = t
+            steps.push({ list: list, size: size, a: 0, b: size, note: "{t} is the largest of what is left; it goes to the end" })
+        }
+    }
+    steps.push({ list: list, size: 0, a: -1, b: -1, note: "Sorted, without a second list. O(n log n)" })
+    return steps
+}
+```
+
+## kadane.qid
+
+```qid
+use "lab.qid"
+
+app Kadane {
+    state steps = best-run([-2, 4, -1, 3, -6, 5, 2, -1, 4, -3])
+    state at = 0
+    let now = steps[at]
+
+    <window title="Largest run" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="The run with the largest sum (Kadane)" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <col gap={24} align="center">
+                <row gap={8} height={170} align="center">
+                    <each v, i in now.list key={i}>
+                        <box width={44} height={170}>
+                            <box width={44} height={abs(v) * 12} radius={8} y={v > 0 ? 85 - v * 12 : 87}
+                                 background={i >= now.from and i <= now.to ? primary : i == now.i ? tertiary : surface-highest} animate="background 200ms" />
+                            <text place={v > 0 ? "bottom" : "top"} margin="50 0" font="mono" size={13}>{v}</text>
+                        </box>
+                    </each>
+                </row>
+                <row gap={30}>
+                    <text weight="bold">this run: {now.sum}</text>
+                    <text>best so far: {now.best}</text>
+                </row>
+            </col>
+        </Lab>
+    </window>
+}
+
+fn best-run(list) {
+    let sum = 0
+    let start = 0
+    let best = list[0]
+    let from = 0
+    let to = 0
+    let steps = [{ list: list, i: -1, from: -1, to: -1, sum: 0, best: best, note: "Every run of neighbours has a sum. Which is the largest?" }]
+
+    for v, i in list {
+        // A run that is below zero only makes what follows smaller: begin again.
+        let fresh = sum <= 0
+        if fresh { sum = v; start = i } else { sum += v }
+        if sum > best { best = sum; from = start; to = i }
+        steps.push({ list: list, i: i, from: start, to: i, sum: sum, best: best, note: fresh ? "What came before does not help: begin again at {v}" : "Go on with {v}: the sum is {sum}" })
+    }
+    steps.push({ list: list, i: -1, from: from, to: to, sum: best, best: best, note: "{list.slice(from, to + 1).join(" + ")} = {best}, found in one pass. O(n)" })
+    return steps
+}
+```
+
+## kmp.qid
+
+```qid
+use "lab.qid"
+
+app Kmp {
+    state steps = find("ababcabababd", "ababd")
+    state at = 0
+    let now = steps[at]
+
+    <window title="KMP" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="Finding a word without going back (KMP)" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <col gap={10}>
+                <row gap={4}>
+                    <each i in range(now.text.length) key={i}><Cell value={now.text[i]} under={i} tone={i == now.i ? (now.same ? "move" : "bad") : i >= now.i - now.k and i < now.i ? "done" : ""} /></each>
+                </row>
+                <row gap={4} x={(now.i - now.k) * 44} animate="x 300ms emphasized">
+                    <each j in range(now.word.length) key={j}><Cell value={now.word[j]} tone={j == now.k ? (now.same ? "move" : "bad") : j < now.k ? "done" : ""} under={now.back[j]} /></each>
+                </row>
+                <text size={12} color={on-surface-variant}>Below the word: how much of its beginning is also the end of what fits so far</text>
+            </col>
+        </Lab>
+    </window>
+}
+
+// back[j]: the longest beginning of the word that also ends at j.
+fn table(word) {
+    let back = [0]
+    let k = 0
+    for j in range(1, word.length - 1) {
+        while k > 0 and word[j] != word[k] { k = back[k - 1] }
+        if word[j] == word[k] { k += 1 }
+        back.push(k)
+    }
+    return back
+}
+
+fn find(text, word) {
+    let back = table(word)
+    let steps = []
+    let k = 0
+    let i = 0
+    while i < text.length {
+        if text[i] == word[k] {
+            steps.push({ text: text, word: word, back: back, i: i, k: k, same: true, note: "{text[i]} fits: {k + 1} of {word.length}" })
+            if k == word.length - 1 {
+                steps.push({ text: text, word: word, back: back, i: i, k: k, same: true, note: "Found at {i - k}. The text was read once, from left to right" })
+                return steps
+            }
+            k += 1
+            i += 1
+        } else {
+            steps.push({ text: text, word: word, back: back, i: i, k: k, same: false, note: k > 0 ? "{text[i]} is not {word[k]}. The last {back[k - 1]} still fit, so go on from there" : "{text[i]} is not {word[0]}: next letter" })
+            if k > 0 { k = back[k - 1] } else { i += 1 }
+        }
+    }
+    return steps
+}
+```
+
+## knapsack.qid
+
+```qid
+use "lab.qid"
+
+app Knapsack {
+    state steps = pack([{ name: "camera", kg: 3, worth: 6 }, { name: "book", kg: 1, worth: 1 }, { name: "tent", kg: 4, worth: 7 }, { name: "food", kg: 2, worth: 5 }], 7)
+    state at = 0
+    let now = steps[at]
+
+    <window title="Knapsack" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="Knapsack: 7 kg, what is worth taking?" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <col gap={4}>
+                <row gap={4}>
+                    <text width={150} />
+                    <each kg in range(0, 7) key={kg}><text width={46} text-align="center" size={12} font="mono" color={on-surface-variant}>{kg} kg</text></each>
+                </row>
+                <each row, i in now.table key={i}>
+                    <row gap={4} align="center">
+                        <text width={150} size={13} weight={now.taken.contains(i) ? "bold" : "normal"}>{now.names[i]}</text>
+                        <each v, kg in row key={kg}>
+                            <box width={46} height={36} radius={8} animate="background 200ms"
+                                 background={i == now.i and kg == now.kg ? primary-container : now.from.contains("{i},{kg}") ? tertiary-container : v == nil ? surface-low : surface-high}>
+                                <text place="center" font="mono">{v ?? ""}</text>
+                            </box>
+                        </each>
+                    </row>
+                </each>
+            </col>
+        </Lab>
+    </window>
+}
+
+fn pack(things, room) {
+    let names = ["nothing"] + things.map(t => "{t.name}, {t.kg} kg, {t.worth}")
+    let best = range(0, things.length).map(i => range(0, room).map(kg => i == 0 ? 0 : nil))
+    let steps = [{ table: best, names: names, i: -1, kg: -1, from: [], taken: [], note: "Each row may use one thing more than the row above" }]
+
+    for thing, k in things {
+        let i = k + 1
+        for kg in range(0, room) {
+            let without = best[i - 1][kg]
+            let with = kg >= thing.kg ? best[i - 1][kg - thing.kg] + thing.worth : -1
+            best[i][kg] = max(without, with)
+            steps.push({ table: best, names: names, i: i, kg: kg, taken: [], from: with > without ? ["{i - 1},{kg - thing.kg}"] : ["{i - 1},{kg}"],
+                note: with < 0 ? "{thing.name} does not fit in {kg} kg" : with > without ? "Take it: {thing.worth} and the best for the other {kg - thing.kg} kg make {with}" : "Better without it: {without}" })
+        }
+    }
+
+    let taken = []
+    let kg = room
+    for i in range(1, things.length).reverse() {
+        if best[i][kg] != best[i - 1][kg] { taken.push(i); kg -= things[i - 1].kg }
+    }
+    steps.push({ table: best, names: names, i: things.length, kg: room, from: [], taken: taken, note: "Take {taken.map(i => things[i - 1].name).join(" and ")}: worth {best[things.length][room]}" })
+    return steps
+}
+```
+
+## kruskal.qid
+
+```qid
+use "lab.qid"
+
+app Kruskal {
+    state steps = span()
+    state at = 0
+    let now = steps[at]
+
+    <window title="Kruskal" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="The cheapest way to join everything (Kruskal)" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <row gap={30} align="center">
+                <box width={380} height={240}>
+                    <each r in roads() key={"{r[0]}{r[1]}"}>
+                        <Link a={towns()[r[0]]} b={towns()[r[1]]} tone={now.taken.contains(r) ? "done" : now.here == r ? "look" : now.refused.contains(r) ? "bad" : ""} />
+                        <box x={(towns()[r[0]].x + towns()[r[1]].x) / 2 - 11} y={(towns()[r[0]].y + towns()[r[1]].y) / 2 - 10} width={22} height={20} radius={6} background={surface-low}>
+                            <text place="center" size={12} font="mono">{r[2]}</text>
+                        </box>
+                    </each>
+                    <each t in towns().keys() key={t}><Dot at={towns()[t]} value={t} tone="" /></each>
+                </box>
+                <col gap={4} width={110}>
+                    <each r in roads().sort(r => r[2]) key={"{r[0]}{r[1]}"}>
+                        <row gap={8} opacity={now.refused.contains(r) ? 0.4 : 1}>
+                            <text font="mono" weight={now.taken.contains(r) ? "bold" : "normal"}>{r[0]} {r[1]}</text><spacer /><text font="mono">{r[2]}</text>
+                        </row>
+                    </each>
+                    <divider />
+                    <row><text>total</text><spacer /><text font="mono" weight="bold">{now.taken.map(r => r[2]).sum()}</text></row>
+                </col>
+            </row>
+        </Lab>
+    </window>
+}
+
+fn towns() { return { A: { x: 50, y: 60 }, B: { x: 190, y: 30 }, C: { x: 330, y: 70 }, D: { x: 90, y: 200 }, E: { x: 230, y: 150 }, F: { x: 340, y: 210 } } }
+fn roads() { return [["A", "B", 4], ["B", "C", 5], ["A", "D", 7], ["B", "E", 3], ["C", "E", 6], ["D", "E", 8], ["E", "F", 2], ["C", "F", 9]] }
+
+fn top(parent, t) {
+    while parent[t] != t { t = parent[t] }
+    return t
+}
+
+fn span() {
+    let parent = {}
+    for t in towns().keys() { parent[t] = t }
+    let taken = []
+    let refused = []
+    let steps = [{ taken: [], refused: [], here: nil, note: "Look at the roads from cheap to dear" }]
+
+    for r in roads().sort(r => r[2]) {
+        let a = top(parent, r[0])
+        let b = top(parent, r[1])
+        if a == b {
+            refused.push(r)
+            steps.push({ taken: taken, refused: refused, here: r, note: "{r[0]} and {r[1]} are joined already: this road would only make a circle" })
+        } else {
+            parent[a] = b
+            taken.push(r)
+            steps.push({ taken: taken, refused: refused, here: r, note: "{r[0]} to {r[1]} for {r[2]} joins two parts: build it" })
+        }
+    }
+    return steps
+}
+```
+
+## lab.qid
+
+```qid
+// lab.qid: the frame every lab uses. A lab works out all of its steps first,
+// and this shows one of them: play, one step on, one step back, start again.
+
+component Lab(title, note, at, last, go) {
+    state playing = false
+
+    every 600ms {
+        if playing {
+            if at < last { go(at + 1) } else { playing = false }
+        }
+    }
+
+    <col width="fill" height="fill" padding={20} gap={14}>
+        <row width="fill" align="center">
+            <text size={18} weight="semibold">{title}</text>
+            <spacer />
+            <text font="mono" size={12} color={on-surface-variant}>{at} / {last}</text>
+        </row>
+        <box width="fill" grow={1} background={surface-low} radius={16} clip>
+            <box place="center"><slot /></box>
+        </box>
+        <text height={20} color={on-surface-variant} lines={1}>{note}</text>
+        <row gap={8} width="fill" align="center">
+            <button class="key" on-click={ if at >= last { go(0) }; playing = not playing }>
+                <icon name={playing ? "pause" : "play-arrow"} size={18} filled />
+                <text>{playing ? "Pause" : "Play"}</text>
+            </button>
+            <button class="key" on-click={ playing = false; go(max(0, at - 1)) }><icon name="chevron-left" size={18} /></button>
+            <button class="key" on-click={ playing = false; go(min(last, at + 1)) }><icon name="chevron-right" size={18} /></button>
+            <button class="key" on-click={ playing = false; go(0) }><icon name="replay" size={18} /></button>
+        </row>
+    </col>
+}
+
+// One square with something in it. `tone` says what is happening to it.
+component Cell(value, tone, under, wide) {
+    <col gap={4} align="center">
+        <box width={wide ?? 40} height={40} radius={10} background={fill(tone)} border={edge(tone)} animate="background 200ms, border 200ms">
+            <text place="center" font="mono" weight="semibold" color={ink(tone)}>{value}</text>
+        </box>
+        <text size={11} height={14} font="mono" color={on-surface-variant}>{under ?? ""}</text>
+    </col>
+}
+
+fn fill(tone) {
+    if tone == "look" { return tertiary-container }
+    if tone == "move" { return primary-container }
+    if tone == "done" { return secondary-container }
+    if tone == "bad" { return error-container }
+    if tone == "gone" { return surface-low }
+    return surface-high
+}
+
+fn edge(tone) {
+    if tone == "look" { return tertiary }
+    if tone == "move" { return primary }
+    if tone == "bad" { return error }
+    return outline-variant
+}
+
+fn ink(tone) { return tone == "gone" ? outline : on-surface }
+
+// A line between two points, drawn as dots.
+component Link(a, b, tone) {
+    <box>
+        <each i in range(1, 11) key={i}>
+            <box x={mix(a.x, b.x, i / 12) - 2} y={mix(a.y, b.y, i / 12) - 2} width={4} height={4} radius="full"
+                 background={tone == "done" ? primary : tone == "bad" ? error : tone == "look" ? tertiary : outline-variant} animate="background 200ms" />
+        </each>
+    </box>
+}
+
+component Dot(at, value, tone, under) {
+    <box x={at.x - 20} y={at.y - 20} width={40} height={40} radius="full" background={fill(tone)} border={edge(tone)} animate="background 200ms, border 200ms">
+        <text place="center" font="mono" weight="semibold">{value}</text>
+        <text place="bottom" y={17} size={11} font="mono" color={on-surface-variant}>{under ?? ""}</text>
+    </box>
+}
+
+style key {
+    background: surface-high; radius: full; padding: 8 14; gap: 6; align: center;
+    :hover { background: surface-highest }
+}
+```
+
+## lru-cache.qid
+
+```qid
+app LruCache {
+    // The newest is first. A real cache finds an item with a map; the list is the order of use.
+    state cache = [{ key: "B", value: 2 }, { key: "A", value: 1 }]
+    state room = 4
+    state hits = 0
+    state misses = 0
+    state said = "Press a letter to read it from the cache"
+
+    fn read(key) {
+        let i = cache.map(c => c.key).index-of(key)
+        if i >= 0 {
+            let item = cache[i]
+            cache.remove(i)
+            cache.insert(0, item)
+            hits += 1
+            said = "{key} was there: a hit. It moves to the front"
+            return item.value
+        }
+        misses += 1
+        let value = "ABCDEFGH".index-of(key) + 1
+        cache.insert(0, { key: key, value: value })
+        said = "{key} was not there: fetched and put in front"
+        if cache.length > room {
+            let old = cache.pop()
+            said = "{key} was not there. {old.key} was used longest ago and has to go"
+        }
+        return value
+    }
+
+    <window title="LRU cache" width={680} height={440} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={16}>
+            <text size={18} weight="semibold">LRU cache: forget what was used longest ago</text>
+            <box width="fill" grow={1} background={surface-low} radius={16}>
+                <row place="center" gap={10} height={92}>
+                    <each c in cache key={c.key}>
+                        <col width={84} height={92} radius={14} background={surface-high} align="center" justify="center" gap={2}
+                             animate="layout 350ms spring" enter="pop 200ms" exit="slide-down 200ms, fade 200ms">
+                            <text size={26} weight="bold">{c.key}</text>
+                            <text size={12} font="mono" color={on-surface-variant}>value {c.value}</text>
+                        </col>
+                    </each>
+                </row>
+                <text place="bottom-left" margin={14} size={12} color={on-surface-variant}>newest on the left, oldest on the right</text>
+                <text place="bottom-right" margin={14} size={12} font="mono" color={on-surface-variant}>{cache.length} of {room}</text>
+            </box>
+            <text color={on-surface-variant}>{said}</text>
+            <row gap={8} width="fill" align="center">
+                <each k in ["A", "B", "C", "D", "E", "F", "G", "H"] key={k}>
+                    <button class="key" on-click={ read(k) }><text font="mono" weight="semibold">{k}</text></button>
+                </each>
+                <spacer />
+                <text font="mono" size={13}>{hits} hits, {misses} misses</text>
+            </row>
+        </col>
+    </window>
+}
+style key { background: surface-high; radius: 10; padding: 9 14; :hover { background: surface-highest } }
+```
+
+## next-greater.qid
+
+```qid
+use "lab.qid"
+
+app NextGreater {
+    state steps = warmer([21, 19, 18, 22, 20, 17, 23, 24])
+    state at = 0
+    let now = steps[at]
+
+    <window title="Next greater" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="How long until a warmer day? (monotonic stack)" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <row gap={34} align="end">
+                <row gap={8} align="end">
+                    <each t, i in now.list key={i}>
+                        <col align="center" gap={6}>
+                            <text font="mono" size={13}>{t}°</text>
+                            <box width={42} height={(t - 14) * 13} radius={8} animate="background 200ms"
+                                 background={i == now.i ? primary : now.stack.contains(i) ? tertiary-container : surface-highest} />
+                            <text font="mono" weight="bold" size={15}>{now.wait[i] ?? "?"}</text>
+                        </col>
+                    </each>
+                </row>
+                <col width={100} gap={4}>
+                    <each i in now.stack.reverse() key={i}>
+                        <box width="fill" height={26} radius={7} background={tertiary-container} enter="slide-down 150ms"><text place="center" font="mono" size={12}>day {i}, {now.list[i]}°</text></box>
+                    </each>
+                    <text size={12} color={on-surface-variant}>still waiting</text>
+                </col>
+            </row>
+        </Lab>
+    </window>
+}
+
+fn warmer(list) {
+    let wait = list.map(t => nil)
+    let stack = []
+    let steps = [{ list: list, wait: wait, stack: stack, i: -1, note: "The stack holds the days that still wait for a warmer one" }]
+    for t, i in list {
+        // Everyone on top who is colder than today has found their day.
+        while stack.length > 0 and list[stack[-1]] < t {
+            let d = stack.pop()
+            wait[d] = i - d
+            steps.push({ list: list, wait: wait, stack: stack, i: i, note: "{t}° is warmer than day {d}: it waited {i - d}" })
+        }
+        stack.push(i)
+        steps.push({ list: list, wait: wait, stack: stack, i: i, note: "Day {i} waits too" })
+    }
+    for d in stack { wait[d] = 0 }
+    steps.push({ list: list, wait: wait, stack: [], i: -1, note: "Every day went on the stack once and off once: O(n), not O(n²)" })
+    return steps
+}
+```
+
+## prefix-sums.qid
+
+```qid
+app PrefixSums {
+    state list = [3, 1, 4, 1, 5, 9, 2, 6, 5, 3]
+    state from = 2
+    state to = 6
+    let sums = running(list)
+
+    <window title="Prefix sums" width={680} height={440} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={16}>
+            <text size={18} weight="semibold">Prefix sums: the sum of any part, at once</text>
+            <box width="fill" grow={1} background={surface-low} radius={16}><col place="center" gap={18}>
+                <row gap={6}>
+                    <text width={44} size={12} color={on-surface-variant}>list</text>
+                    <each v, i in list key={i}>
+                        <button class="cell" background={i >= from and i <= to ? primary-container : surface-high} on-click={ if abs(i - from) <= abs(i - to) { from = min(i, to) } else { to = i } }>
+                            <text place="center" font="mono" weight="semibold">{v}</text>
+                        </button>
+                    </each>
+                </row>
+                <row gap={6}>
+                    <text width={44} size={12} color={on-surface-variant}>sums</text>
+                    <each s, i in sums key={i}>
+                        <box class="cell" background={i == to + 1 ? primary-container : i == from ? tertiary-container : surface-high}><text place="center" font="mono">{s}</text></box>
+                    </each>
+                </row>
+                <text size={17}>sums[{to + 1}] - sums[{from}] = {sums[to + 1]} - {sums[from]} = {sums[to + 1] - sums[from]}</text>
+            </col></box>
+            <text color={on-surface-variant}>Click a number to move the nearer end of the part. However long the part is, it takes one subtraction.</text>
+            <row gap={14} width="fill" align="center">
+                <text width={44}>from</text><slider value={from} min={0} max={9} step={1} grow={1} on-change={ from = min(event.value, to) } />
+                <text width={24}>to</text><slider value={to} min={0} max={9} step={1} grow={1} on-change={ to = max(event.value, from) } />
+            </row>
+        </col>
+    </window>
+}
+
+// sums[i] is everything before number i.
+fn running(list) {
+    let sums = [0]
+    for v in list { sums.push(sums.last + v) }
+    return sums
+}
+style cell { width: 44; height: 44; radius: 10; animate: background 200ms }
+```
+
+## radix-sort.qid
+
+```qid
+use "lab.qid"
+
+app RadixSort {
+    state steps = radix-sort([329, 457, 657, 839, 436, 720, 355])
+    state at = 0
+    let now = steps[at]
+
+    <window title="Radix sort" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="Radix sort" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <col gap={18} align="center">
+                <row gap={6}>
+                    <each v, i in now.list key={i}><Cell value={v ?? ""} tone={v == nil ? "gone" : i == now.i ? "move" : ""} wide={52} /></each>
+                </row>
+                <row gap={6} align="end" height={150}>
+                    <each b, d in now.buckets key={d}>
+                        <col gap={4} align="center" justify="end">
+                            <each v in b key={v}>
+                                <box width={48} height={24} radius={7} background={secondary-container} enter="slide-down 200ms">
+                                    <text place="center" font="mono" size={12}>{v}</text>
+                                </box>
+                            </each>
+                            <box width={48} height={2} background={d == now.digit ? primary : outline-variant} />
+                            <text font="mono" size={12} color={on-surface-variant}>{d}</text>
+                        </col>
+                    </each>
+                </row>
+            </col>
+        </Lab>
+    </window>
+}
+
+fn radix-sort(list) {
+    let empty = range(10).map(d => [])
+    let steps = [{ list: list, buckets: empty, i: -1, digit: -1, note: "Ten buckets, one for each digit. Nothing is ever compared" }]
+    let names = ["ones", "tens", "hundreds"]
+
+    for place, p in [1, 10, 100] {
+        let buckets = empty
+        let left = list
+        for v, i in list {
+            let digit = floor(v / place) % 10
+            buckets[digit].push(v)
+            left[i] = nil
+            steps.push({ list: left, buckets: buckets, i: i, digit: digit, note: "The {names[p]} of {v} is {digit}" })
+        }
+        // Take them out again, bucket by bucket. Those with the same digit keep their order.
+        list = []
+        for b in buckets { list = list + b }
+        steps.push({ list: list, buckets: empty, i: -1, digit: -1, note: "Collected: in order by their {names[p]}" })
+    }
+    steps.push({ list: list, buckets: empty, i: -1, digit: -1, note: "Sorted after three rounds, one for each digit. O(d · n)" })
+    return steps
+}
+```
+
+## subsets.qid
+
+```qid
+use "lab.qid"
+
+app Subsets {
+    state steps = choose(["A", "B", "C", "D"])
+    state at = 0
+    let now = steps[at]
+
+    <window title="Subsets" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="Every choice from four things (backtracking)" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <col gap={26} align="center">
+                <row gap={8}>
+                    <each x, i in now.list key={x}><Cell value={x} tone={now.chosen.contains(x) ? "move" : i < now.i ? "gone" : ""} under={i < now.i ? (now.chosen.contains(x) ? "in" : "out") : ""} wide={52} /></each>
+                </row>
+                <grid columns={8} gap={6}>
+                    <each n in range(16) key={n}>
+                        <box width={62} height={30} radius={8} background={n < now.found.length ? secondary-container : surface-high} animate="background 200ms">
+                            <text place="center" font="mono" size={12}>{n < now.found.length ? (now.found[n] == "" ? "none" : now.found[n]) : ""}</text>
+                        </box>
+                    </each>
+                </grid>
+            </col>
+        </Lab>
+    </window>
+}
+
+fn choose(list) { return decide(list, 0, [], { found: [], steps: [{ list: list, i: 0, chosen: [], found: [], note: "For each thing there are two ways: with it, or without it" }] }).steps }
+
+// out is passed along and handed back: a function cannot change what it was given for its caller.
+fn decide(list, i, chosen, out) {
+    if i == list.length {
+        out.found.push(chosen.join(""))
+        out.steps.push({ list: list, i: i, chosen: chosen, found: out.found, note: chosen.length > 0 ? "Everything decided: {chosen.join(" ")}" : "Everything decided: nothing at all" })
+        return out
+    }
+    out.steps.push({ list: list, i: i + 1, chosen: chosen + [list[i]], found: out.found, note: "With {list[i]}" })
+    out = decide(list, i + 1, chosen + [list[i]], out)
+    out.steps.push({ list: list, i: i + 1, chosen: chosen, found: out.found, note: "Back, and now without {list[i]}" })
+    return decide(list, i + 1, chosen, out)
+}
+```
+
+## topological-sort.qid
+
+```qid
+use "lab.qid"
+
+app TopologicalSort {
+    state steps = order()
+    state at = 0
+    let now = steps[at]
+
+    <window title="Topological sort" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="Topological sort: what has to come first" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <col gap={12} align="center">
+                <box width={580} height={190}>
+                    <each l in links() key={"{l[0]}{l[1]}"}>
+                        <Link a={places()[l[0]]} b={places()[l[1]]} tone={now.done.contains(l[0]) ? "done" : ""} />
+                    </each>
+                    <each name in places().keys() key={name}>
+                        <Dot at={places()[name]} value={name} under={now.waits[name]}
+                             tone={name == now.here ? "move" : now.done.contains(name) ? "done" : now.ready.contains(name) ? "look" : ""} />
+                    </each>
+                </box>
+                <text size={12} color={on-surface-variant}>Below each: how many it still waits for</text>
+                <row gap={6} height={58}>
+                    <each name in now.done key={name}><Cell value={name} tone="done" /></each>
+                </row>
+            </col>
+        </Lab>
+    </window>
+}
+
+// Left has to be finished before right.
+fn links() { return [["A", "C"], ["B", "C"], ["B", "D"], ["C", "E"], ["D", "E"], ["D", "F"], ["E", "G"], ["F", "G"]] }
+
+fn places() {
+    return { A: { x: 40, y: 40 }, B: { x: 40, y: 140 }, C: { x: 200, y: 40 }, D: { x: 200, y: 140 }, E: { x: 370, y: 40 }, F: { x: 370, y: 140 }, G: { x: 530, y: 90 } }
+}
+
+// Kahn's way: count what everyone waits for, and take whoever waits for nothing.
+fn order() {
+    let waits = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, G: 0 }
+    for l in links() { waits[l[1]] += 1 }
+    let ready = waits.keys().filter(n => waits[n] == 0)
+    let done = []
+    let steps = [{ waits: waits, ready: ready, done: done, here: "", note: "{ready.join(" and ")} wait for nothing, so they can start" }]
+
+    while ready.length > 0 {
+        let n = ready.first
+        ready.remove(0)
+        done.push(n)
+        let freed = []
+        for l in links() {
+            if l[0] == n {
+                waits[l[1]] -= 1
+                if waits[l[1]] == 0 { ready.push(l[1]); freed.push(l[1]) }
+            }
+        }
+        steps.push({ waits: waits, ready: ready, done: done, here: n, note: freed.length > 0 ? "{n} is finished. {freed.join(", ")} can start now" : "{n} is finished" })
+    }
+    steps.push({ waits: waits, ready: [], done: done, here: "", note: done.length == 7 ? "An order that works: {done.join(", ")}" : "They wait for each other in a circle" })
+    return steps
+}
+```
+
+## tortoise-hare.qid
+
+```qid
+use "lab.qid"
+
+app TortoiseHare {
+    state steps = race([1, 2, 3, 4, 5, 6, 7, 8, 3])
+    state at = 0
+    let now = steps[at]
+
+    <window title="Tortoise and hare" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="Is there a circle in the list? (Floyd)" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <box width={600} height={250}>
+                <each n in range(9) key={n}><Link a={spot(n)} b={spot(now.next[n])} tone={n == 8 ? "look" : ""} /></each>
+                <each n in range(9) key={n}><Dot at={spot(n)} value={n} tone={n == now.slow and n == now.fast ? "done" : ""} /></each>
+                <box x={spot(now.slow).x - 21} y={spot(now.slow).y - 46} class="tag" background={primary-container} animate="x 350ms ease-in-out, y 350ms ease-in-out"><text place="center" size={11}>slow</text></box>
+                <box x={spot(now.fast).x - 21} y={spot(now.fast).y + 24} class="tag" background={tertiary-container} animate="x 350ms ease-in-out, y 350ms ease-in-out"><text place="center" size={11}>fast</text></box>
+            </box>
+        </Lab>
+    </window>
+}
+
+fn spot(n) {
+    if n < 3 { return { x: 50 + n * 90, y: 125 } }
+    return { x: 420 - cos((n - 3) * 60) * 110, y: 125 - sin((n - 3) * 60) * 85 }
+}
+
+fn race(next) {
+    let slow = 0
+    let fast = 0
+    let steps = [{ next: next, slow: 0, fast: 0, note: "Both start at 0. Slow goes one step at a time, fast goes two" }]
+    while true {
+        slow = next[slow]
+        fast = next[next[fast]]
+        steps.push({ next: next, slow: slow, fast: fast, note: slow == fast ? "They meet at {slow}, so there is a circle" : "Slow is at {slow}, fast at {fast}" })
+        if slow == fast { break }
+    }
+    // From here and from the start it is equally far to where the circle begins.
+    slow = 0
+    steps.push({ next: next, slow: slow, fast: fast, note: "Slow goes back to the start. Now both go one step at a time" })
+    while slow != fast {
+        slow = next[slow]
+        fast = next[fast]
+        steps.push({ next: next, slow: slow, fast: fast, note: slow == fast ? "They meet at {slow}: that is where the circle begins" : "Slow is at {slow}, fast at {fast}" })
+    }
+    return steps
+}
+style tag { width: 42; height: 22; radius: full }
+```
+
+## trie.qid
+
+```qid
+app Trie {
+    state words = ["car", "card", "care", "cat", "dog", "door", "dot"]
+    state typed = "ca"
+    let tree = build(words)
+    let here = walk(tree, typed.lower())
+    let found = here == nil ? [] : collect(here, typed.lower())
+
+    <window title="Trie" width={680} height={440} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={14}>
+            <text size={18} weight="semibold">Trie: words that share their beginning</text>
+            <row gap={10} width="fill">
+                <input bind={typed} placeholder="Type the start of a word" autofocus grow={1} class="field"
+                       on-submit={ if typed != "" and not words.contains(typed.lower()) { words.push(typed.lower()) } } />
+                <button class="key" on-click={ if typed != "" and not words.contains(typed.lower()) { words.push(typed.lower()) } }><text>Add the word</text></button>
+            </row>
+            <row gap={14} width="fill" grow={1}>
+                <scroll width={300} height="fill" background={surface-low} radius={16} padding={14}>
+                    <Branch at={tree} letter="" path="" typed={typed.lower()} deep={0} />
+                </scroll>
+                <col grow={1} gap={6}>
+                    <text size={13} color={on-surface-variant}>{found.length} words begin with "{typed}"</text>
+                    <each w in found key={w}>
+                        <row class="word" enter="fade 150ms" animate="layout 200ms">
+                            <text weight="bold">{w.slice(0, typed.length)}</text><text>{w.slice(typed.length)}</text>
+                        </row>
+                    </each>
+                </col>
+            </row>
+        </col>
+    </window>
+}
+
+// A place in the tree is a record: its letters, and whether a word ends here.
+component Branch(at, letter, path, typed, deep) {
+    <col gap={3}>
+        <if when={letter != ""}>
+            <row gap={8} align="center" padding={[0, 0, 0, deep * 18]}>
+                <box width={26} height={26} radius={8} background={path != "" and typed.starts-with(path) ? primary-container : surface-high} animate="background 200ms">
+                    <text place="center" font="mono" weight="semibold">{letter}</text>
+                </box>
+                <if when={at.word}><text size={12} color={on-surface-variant}>{path}</text></if>
+            </row>
+        </if>
+        <each k in at.next.keys() key={k}>
+            <Branch at={at.next[k]} letter={k} path={path + k} typed={typed} deep={letter == "" ? 0 : deep + 1} />
+        </each>
+    </col>
+}
+
+fn build(words) {
+    let root = { word: false, next: {} }
+    for w in words { root = insert(root, w) }
+    return root
+}
+
+// Values are never changed behind your back: insert gives back a new tree.
+fn insert(at, word) {
+    if word == "" { at.word = true; return at }
+    let c = word[0]
+    at.next[c] = insert(at.next[c] ?? { word: false, next: {} }, word.slice(1))
+    return at
+}
+
+fn walk(at, text) {
+    if text == "" { return at }
+    let next = at.next[text[0]]
+    return next == nil ? nil : walk(next, text.slice(1))
+}
+
+fn collect(at, path) {
+    let out = at.word ? [path] : []
+    for k in at.next.keys() { out = out + collect(at.next[k], path + k) }
+    return out
+}
+
+style field { background: surface-low; radius: 12; padding: 10 14 }
+style key { background: surface-high; radius: 12; padding: 10 14; :hover { background: surface-highest } }
+style word { background: surface-low; radius: 10; padding: 8 12; width: fill }
+```
+
+## union-find.qid
+
+```qid
+use "lab.qid"
+
+app UnionFind {
+    state steps = join-all(9, [[0, 1], [2, 3], [1, 3], [5, 6], [7, 8], [6, 8], [0, 2], [3, 8]])
+    state at = 0
+    let now = steps[at]
+
+    <window title="Union-find" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="Union-find: who belongs together" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <col gap={26} align="center">
+                <row gap={12}>
+                    <each p, i in now.parent key={i}>
+                        <box width={48} height={48} radius="full" background={mix(surface-high, shade(top(now.parent, i)), 0.55)}
+                             border={i == now.a or i == now.b ? on-surface : outline-variant} animate="background 300ms">
+                            <text place="center" font="mono" weight="semibold">{i}</text>
+                        </box>
+                    </each>
+                </row>
+                <col gap={6} align="center">
+                    <text size={12} color={on-surface-variant}>parent</text>
+                    <row gap={12}>
+                        <each p, i in now.parent key={i}><Cell value={p} tone={p == i ? "done" : ""} wide={48} under={i} /></each>
+                    </row>
+                </col>
+                <text>{now.groups} groups</text>
+            </col>
+        </Lab>
+    </window>
+}
+
+fn shade(i) { return [#c0605a, #c89b54, #8a9a4a, #6b9e78, #5a9a98, #5e81ac, #7a78b0, #a5718c, #8b7560][i] }
+
+fn top(parent, i) {
+    while parent[i] != i { i = parent[i] }
+    return i
+}
+
+fn join-all(count, pairs) {
+    let parent = range(count)
+    let size = range(count).map(i => 1)
+    let groups = count
+    let steps = [{ parent: parent, a: -1, b: -1, groups: groups, note: "Everyone starts alone: each is its own parent" }]
+
+    for pair in pairs {
+        let a = top(parent, pair[0])
+        let b = top(parent, pair[1])
+        if a == b {
+            steps.push({ parent: parent, a: pair[0], b: pair[1], groups: groups, note: "{pair[0]} and {pair[1]} already share the top {a}: nothing to do" })
+        } else {
+            // The smaller group goes below the larger one, so the way up stays short.
+            if size[a] < size[b] { let t = a; a = b; b = t }
+            parent[b] = a
+            size[a] = size[a] + size[b]
+            groups -= 1
+            steps.push({ parent: parent, a: pair[0], b: pair[1], groups: groups, note: "Join {pair[0]} and {pair[1]}: the parent of {b} is now {a}" })
+        }
+    }
+    return steps
+}
+```

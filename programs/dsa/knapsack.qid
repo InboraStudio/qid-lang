@@ -1,0 +1,54 @@
+use "lab.qid"
+
+app Knapsack {
+    state steps = pack([{ name: "camera", kg: 3, worth: 6 }, { name: "book", kg: 1, worth: 1 }, { name: "tent", kg: 4, worth: 7 }, { name: "food", kg: 2, worth: 5 }], 7)
+    state at = 0
+    let now = steps[at]
+
+    <window title="Knapsack" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="Knapsack: 7 kg, what is worth taking?" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <col gap={4}>
+                <row gap={4}>
+                    <text width={150} />
+                    <each kg in range(0, 7) key={kg}><text width={46} text-align="center" size={12} font="mono" color={on-surface-variant}>{kg} kg</text></each>
+                </row>
+                <each row, i in now.table key={i}>
+                    <row gap={4} align="center">
+                        <text width={150} size={13} weight={now.taken.contains(i) ? "bold" : "normal"}>{now.names[i]}</text>
+                        <each v, kg in row key={kg}>
+                            <box width={46} height={36} radius={8} animate="background 200ms"
+                                 background={i == now.i and kg == now.kg ? primary-container : now.from.contains("{i},{kg}") ? tertiary-container : v == nil ? surface-low : surface-high}>
+                                <text place="center" font="mono">{v ?? ""}</text>
+                            </box>
+                        </each>
+                    </row>
+                </each>
+            </col>
+        </Lab>
+    </window>
+}
+
+fn pack(things, room) {
+    let names = ["nothing"] + things.map(t => "{t.name}, {t.kg} kg, {t.worth}")
+    let best = range(0, things.length).map(i => range(0, room).map(kg => i == 0 ? 0 : nil))
+    let steps = [{ table: best, names: names, i: -1, kg: -1, from: [], taken: [], note: "Each row may use one thing more than the row above" }]
+
+    for thing, k in things {
+        let i = k + 1
+        for kg in range(0, room) {
+            let without = best[i - 1][kg]
+            let with = kg >= thing.kg ? best[i - 1][kg - thing.kg] + thing.worth : -1
+            best[i][kg] = max(without, with)
+            steps.push({ table: best, names: names, i: i, kg: kg, taken: [], from: with > without ? ["{i - 1},{kg - thing.kg}"] : ["{i - 1},{kg}"],
+                note: with < 0 ? "{thing.name} does not fit in {kg} kg" : with > without ? "Take it: {thing.worth} and the best for the other {kg - thing.kg} kg make {with}" : "Better without it: {without}" })
+        }
+    }
+
+    let taken = []
+    let kg = room
+    for i in range(1, things.length).reverse() {
+        if best[i][kg] != best[i - 1][kg] { taken.push(i); kg -= things[i - 1].kg }
+    }
+    steps.push({ table: best, names: names, i: things.length, kg: room, from: [], taken: taken, note: "Take {taken.map(i => things[i - 1].name).join(" and ")}: worth {best[things.length][room]}" })
+    return steps
+}

@@ -1,0 +1,62 @@
+app Brackets {
+    state text = "{{ (a + b) * [c - (d / e)] }}"
+    let result = check(text)
+
+    <window title="Brackets" width={680} height={440} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={16}>
+            <text size={18} weight="semibold">Do the brackets match? A stack knows</text>
+            <input bind={text} autofocus class="field" width="fill" font="mono" />
+            <row width="fill" grow={1} gap={14}>
+                <col grow={1} height="fill" background={surface-low} radius={16} padding={16} gap={12}>
+                    <row wrap gap={4} width="fill">
+                        <each c, i in result.marks key={i}>
+                            <box width={26} height={34} radius={7} background={c.deep == 0 ? surface-low : c.ok ? alpha(shade(c.deep), 0.3) : error-container}>
+                                <text place="center" font="mono" weight="semibold">{c.letter}</text>
+                            </box>
+                        </each>
+                    </row>
+                    <spacer />
+                    <row gap={8} align="center">
+                        <icon name={result.ok ? "check-circle" : "error"} filled color={result.ok ? primary : error} />
+                        <text>{result.note}</text>
+                    </row>
+                </col>
+                <col width={150} height="fill" background={surface-low} radius={16} padding={16} gap={6} justify="end">
+                    <each b, i in result.stack.reverse() key={result.stack.length - i}>
+                        <box width="fill" height={32} radius={8} background={surface-high} enter="slide-down 150ms"><text place="center" font="mono">{b.letter}</text></box>
+                    </each>
+                    <text size={12} color={on-surface-variant}>{result.stack.length} still open</text>
+                </col>
+            </row>
+        </col>
+    </window>
+}
+
+fn shade(deep) { return [#5a9a98, #c89b54, #6b9e78, #a5718c][(deep - 1) % 4] }
+
+// An opening bracket goes on the stack. A closing one must fit the one on top.
+fn check(text) {
+    let pairs = { ")": "(", "]": "[", "}": "{{" }
+    let stack = []
+    let marks = []
+    let note = ""
+
+    for i in range(text.length) {
+        let c = text[i]
+        if c == "(" or c == "[" or c == "{{" {
+            stack.push({ letter: c, at: i })
+            marks.push({ letter: c, deep: stack.length, ok: true })
+        } else if pairs[c] != nil {
+            let fits = stack.length > 0 and stack[-1].letter == pairs[c]
+            marks.push({ letter: c, deep: max(1, stack.length), ok: fits })
+            if fits { stack.pop() } else if note == "" { note = "{c} at {i + 1} closes nothing" }
+        } else {
+            marks.push({ letter: c, deep: 0, ok: true })
+        }
+    }
+    for b in stack { marks[b.at].ok = false }
+    if note == "" and stack.length > 0 { note = "{stack[-1].letter} at {stack[-1].at + 1} is never closed" }
+    return { marks: marks, stack: stack, ok: note == "", note: note == "" ? "Every bracket has its partner" : note }
+}
+
+style field { background: surface-low; radius: 12; padding: 12 16 }

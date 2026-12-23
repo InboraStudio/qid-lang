@@ -1,0 +1,48 @@
+app Life {
+    let wide = 26
+    let high = 14
+    state cells = glider()
+    state running = true
+    state age = 0
+
+    every 220ms { if running { cells = next(cells, wide, high); age += 1 } }
+
+    <window title="Game of Life" width={680} height={440} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={14} align="center">
+            <row width="fill"><text size={18} weight="semibold">Game of Life</text><spacer /><text font="mono" size={13} color={on-surface-variant}>generation {age}, {cells.sum()} alive</text></row>
+            <grid columns={wide} gap={3}>
+                <each c, i in cells key={i}>
+                    <box width={20} height={20} radius={c ? 6 : 4} background={c ? primary : surface-low} animate="background 180ms"
+                         on-click={ cells[i] = c ? 0 : 1 } />
+                </each>
+            </grid>
+            <row gap={8} width="fill">
+                <button class="key" on-click={ running = not running }><text>{running ? "Pause" : "Run"}</text></button>
+                <button class="key" on-click={ cells = cells.map(c => random() < 0.3 ? 1 : 0); age = 0 }><text>Scatter</text></button>
+                <button class="key" on-click={ cells = cells.map(c => 0); age = 0 }><text>Clear</text></button>
+                <button class="key" on-click={ cells = glider(); age = 0 }><text>Glider</text></button>
+            </row>
+        </col>
+    </window>
+}
+
+fn glider() {
+    let cells = range(26 * 14).map(i => 0)
+    for p in [[2, 1], [3, 2], [1, 3], [2, 3], [3, 3], [15, 5], [16, 5], [17, 5]] { cells[p[1] * 26 + p[0]] = 1 }
+    return cells
+}
+
+// Three neighbours give life, two keep it. The edges join, so nothing falls off.
+fn next(cells, wide, high) {
+    return cells.map((alive, i) => {
+        let x = i % wide
+        let y = floor(i / wide)
+        let l = (x - 1) % wide
+        let r = (x + 1) % wide
+        let u = (y - 1) % high * wide
+        let d = (y + 1) % high * wide
+        let n = cells[u + l] + cells[u + x] + cells[u + r] + cells[y * wide + l] + cells[y * wide + r] + cells[d + l] + cells[d + x] + cells[d + r]
+        return n == 3 or (alive and n == 2) ? 1 : 0
+    })
+}
+style key { background: surface-high; radius: full; padding: 8 16; :hover { background: surface-highest } }

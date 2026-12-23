@@ -1,0 +1,63 @@
+use "lab.qid"
+
+app EditDistance {
+    state from = "kitten"
+    state to = "sitting"
+    let steps = compare(from, to)
+    state at = 0
+    let now = steps[min(at, steps.length - 1)]
+
+    <window title="Edit distance" width={680} height={520} background={surface} color={on-surface}>
+        <Lab title="Edit distance: from {from} to {to}" note={now.note} at={min(at, steps.length - 1)} last={steps.length - 1} go={n => { at = n }}>
+            <col gap={4}>
+                <row gap={4}>
+                    <Head text="" /><Head text="" />
+                    <each j in range(to.length) key={j}><Head text={to[j]} /></each>
+                </row>
+                <each row, i in now.table key={i}>
+                    <row gap={4}>
+                        <Head text={i == 0 ? "" : from[i - 1]} />
+                        <each v, j in row key={j}>
+                            <box width={38} height={34} radius={8} animate="background 200ms"
+                                 background={i == now.i and j == now.j ? primary-container : now.way.contains("{i},{j}") ? secondary-container : v == nil ? surface-low : surface-high}>
+                                <text place="center" font="mono">{v ?? ""}</text>
+                            </box>
+                        </each>
+                    </row>
+                </each>
+            </col>
+        </Lab>
+    </window>
+}
+
+component Head(text) {
+    <box width={38} height={34}><text place="center" font="mono" weight="bold" color={on-surface-variant}>{text}</text></box>
+}
+
+fn compare(a, b) {
+    let n = a.length
+    let m = b.length
+    let t = range(0, n).map(i => range(0, m).map(j => i == 0 ? j : j == 0 ? i : nil))
+    let steps = [{ table: t, i: -1, j: -1, way: [], note: "From or to nothing: one change for every letter" }]
+
+    for i in range(1, n) {
+        for j in range(1, m) {
+            let same = a[i - 1] == b[j - 1]
+            t[i][j] = same ? t[i - 1][j - 1] : 1 + min(t[i - 1][j], t[i][j - 1], t[i - 1][j - 1])
+            steps.push({ table: t, i: i, j: j, way: [], note: same ? "{a[i - 1]} is the same in both: nothing to pay" : "{a[i - 1]} is not {b[j - 1]}: one more than the best neighbour" })
+        }
+    }
+
+    // Walk back from the corner to see which changes it were.
+    let way = ["{n},{m}"]
+    let i = n
+    let j = m
+    while i > 0 or j > 0 {
+        if i > 0 and j > 0 and t[i][j] == t[i - 1][j - 1] + (a[i - 1] == b[j - 1] ? 0 : 1) { i -= 1; j -= 1 }
+        else if i > 0 and t[i][j] == t[i - 1][j] + 1 { i -= 1 }
+        else { j -= 1 }
+        way.push("{i},{j}")
+    }
+    steps.push({ table: t, i: -1, j: -1, way: way, note: "{t[n][m]} changes are enough" })
+    return steps
+}

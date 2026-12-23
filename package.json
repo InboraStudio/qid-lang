@@ -4,7 +4,11 @@
   "description": "Official documentation, interactive curriculum, live playground, and reference for QID (.qid) by Inbora Studio.",
   "main": "index.js",
   "scripts": {
+    "content": "node scripts/programs.mjs",
+    "check": "node scripts/programs.mjs && node scripts/check.mjs",
+    "predev": "node scripts/programs.mjs",
     "dev": "next dev",
+    "prebuild": "node scripts/programs.mjs",
     "build": "next build",
     "start": "next start",
     "lint": "next lint"

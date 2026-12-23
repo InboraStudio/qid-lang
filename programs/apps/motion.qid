@@ -1,0 +1,23 @@
+app Motion {
+    state there = false
+
+    <window title="Motion" width={600} height={380} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={14}>
+            <Track name="linear"><box width={36} height={36} radius={10} background={primary} x={there ? 360 : 0} animate="x 700ms linear" /></Track>
+            <Track name="ease-in-out"><box width={36} height={36} radius={10} background={primary} x={there ? 360 : 0} animate="x 700ms ease-in-out" /></Track>
+            <Track name="emphasized"><box width={36} height={36} radius={10} background={primary} x={there ? 360 : 0} animate="x 700ms emphasized" /></Track>
+            <Track name="spring"><box width={36} height={36} radius={10} background={primary} x={there ? 360 : 0} animate="x 700ms spring" /></Track>
+            <Track name="bouncy"><box width={36} height={36} radius={10} background={primary} x={there ? 360 : 0} animate="x 700ms bouncy" /></Track>
+            <button class="go" on-click={ there = not there }><text>Move them</text></button>
+        </col>
+    </window>
+}
+
+component Track(name) {
+    <row width="fill" align="center">
+        <text width={120} font="mono" size={13}>{name}</text>
+        <box width={400} height={36} background={surface-low} radius={10}><slot /></box>
+    </row>
+}
+
+style go { padding: 10 18; radius: full; background: surface-high; :hover { background: surface-highest } }

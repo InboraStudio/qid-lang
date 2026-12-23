@@ -1,0 +1,24 @@
+app Board {
+    state cards = [
+        { id: 1, what: "Sketch the bar", where: "To do" }, { id: 2, what: "Pick colours", where: "To do" },
+        { id: 3, what: "Write the clock", where: "Doing" }, { id: 4, what: "Install Quin", where: "Done" }
+    ]
+
+    fn move(id, where) { cards = cards.map(c => c.id == id ? { id: c.id, what: c.what, where: where } : c) }
+
+    <window title="Board" width={680} height={380} background={surface} color={on-surface}>
+        <row width="fill" height="fill" padding={18} gap={12}>
+            <each name in ["To do", "Doing", "Done"] key={name}>
+                <col class="lane" on-drop={ move(event.value, name) }>
+                    <text size={13} weight="semibold" color={on-surface-variant}>{name}</text>
+                    <each c in cards.filter(c => c.where == name) key={c.id}>
+                        <row class="card" drag={c.id} enter="pop 200ms" animate="layout 250ms emphasized"><text>{c.what}</text></row>
+                    </each>
+                </col>
+            </each>
+        </row>
+    </window>
+}
+
+style lane { grow: 1; height: fill; radius: 16; padding: 14; gap: 8; background: surface-low; animate: background 150ms; :dropping { background: surface-high } }
+style card { width: fill; padding: 12; radius: 12; background: surface-highest; cursor: grab }

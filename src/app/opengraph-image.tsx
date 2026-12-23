@@ -3,7 +3,7 @@ import { ImageResponse } from "next/og";
 export const runtime = "edge";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
-export const alt = "QID (.qid) — Quin Interface Design Language";
+export const alt = ".qid, the language of Quin OS";
 
 export default function OpenGraphImage() {
   return new ImageResponse(
@@ -40,28 +40,20 @@ export default function OpenGraphImage() {
             .q
           </div>
           <div style={{ fontSize: "24px", color: "#88888f" }}>
-            Inbora Studio · Quin OS
+            Inbora Studio
           </div>
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: "20px" }}>
           <div style={{ fontSize: "64px", fontWeight: 700, lineHeight: 1.06, letterSpacing: "-0.03em" }}>
-            QID (.qid) Language
+            The language of Quin OS
           </div>
           <div style={{ fontSize: "28px", color: "#9c9ca6", maxWidth: "900px", lineHeight: 1.35 }}>
-            Declarative UI, design tokens, spring motion, and Z-buffered 3D — compiled ahead of time to native C99.
+            Windows, panels and whole desktops in a file you can read. Lessons, reference and a playground.
           </div>
         </div>
 
-        <div style={{ display: "flex", gap: "28px", fontSize: "20px", color: "#787882" }}>
-          <span>23 Native Nodes</span>
-          <span>·</span>
-          <span>Zero JS VM</span>
-          <span>·</span>
-          <span>8 3D Primitives</span>
-          <span>·</span>
-          <span>qidc AOT C99</span>
-        </div>
+        <div style={{ display: "flex", fontSize: "22px", color: "#787882" }}>qid run hello.qid</div>
       </div>
     ),
     { ...size }

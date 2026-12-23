@@ -1,0 +1,42 @@
+app Controls {
+    state name = "Garden"
+    state size = 40
+    state shown = true
+    state shape = "none"
+
+    <window title="Controls" width={620} height={400} background={surface} color={on-surface}>
+        <row width="fill" height="fill" padding={20} gap={20}>
+            <col width={270} gap={18}>
+                <Line name="Name"><input bind={name} class="field" width={150} /></Line>
+                <Line name="Size, {floor(size)}"><slider bind={size} min={20} max={90} width={150} /></Line>
+                <Line name="Shape">
+                    <row gap={4}>
+                        <each s in ["none", "cookie", "flower", "hexagon"] key={s}>
+                            <button class={s == shape ? "pick chosen" : "pick"} on-click={ shape = s }>
+                                <box place="center" width={16} height={16} background={s == shape ? surface : on-surface} shape={s} />
+                            </button>
+                        </each>
+                    </row>
+                </Line>
+                <Line name="Visible"><toggle bind={shown} /></Line>
+                <Line name="How far"><progress value={size - 20} max={70} width={150} wave={3} color={on-surface} /></Line>
+            </col>
+            <box grow={1} height="fill" background={surface-low} radius={18} clip>
+                <if when={shown}>
+                    <col place="center" align="center" gap={12} enter="pop 250ms" exit="fade 150ms">
+                        <box width={size * 2} height={size * 2} radius={14} background={primary-container} shape={shape} animate="width 300ms spring, height 300ms spring" />
+                        <text>{name}</text>
+                    </col>
+                </if>
+            </box>
+        </row>
+    </window>
+}
+
+component Line(name) {
+    <row width="fill" align="center"><text>{name}</text><spacer /><slot /></row>
+}
+
+style field { background: surface-low; radius: 10; padding: 8 12 }
+style pick { width: 34; height: 34; radius: 10; background: surface-high }
+style chosen { background: on-surface }

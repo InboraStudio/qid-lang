@@ -1,29 +1,43 @@
-# QID (.qid) — Quin Interface Design Language
+# QID (.qid)
 
-> Official documentation for QID (`.qid`), a human-readable declarative programming and UI design language created by Inbora Studio (Dr Chamyoung / Alok) for Quin OS and the QuinLand tiling session. QID compiles ahead-of-time via `qidc` into native C99 with zero JavaScript VM, zero runtime CSS parser, and zero virtual DOM.
+> The language for programs and desktops on Quin OS. A .qid file describes windows (`app`) or the panels of the Quinland desktop (`shell`), what they show, and what happens when they are used. `qid run file.qid` starts it.
 
-## Key Pages
-- [Overview](https://qid-lang.vercel.app/): Philosophy, syntax styles, live interactive preview, FAQ.
-- [Curriculum Map](https://qid-lang.vercel.app/learn): Six-stage learning path from Easy to Expert.
-- [Stage 1 — First Window & Styles](https://qid-lang.vercel.app/learn/easy-basics)
-- [Stage 2 — Design System & Layout](https://qid-lang.vercel.app/learn/design-and-layout)
-- [Stage 3 — State & Components](https://qid-lang.vercel.app/learn/state-and-components)
-- [Stage 4 — Widgets & Motion](https://qid-lang.vercel.app/learn/widgets-and-motion)
-- [Stage 5 — Declarative 3D](https://qid-lang.vercel.app/learn/declarative-3d)
-- [Stage 6 — OS Shell & C FFI](https://qid-lang.vercel.app/learn/os-shell-and-ffi)
-- [Interactive Playground](https://qid-lang.vercel.app/playground): Live editable demos with `.qid` source and emitted C99.
-- [Logic & DSA Animation Lab](https://qid-lang.vercel.app/logic-lab): 27 animated visualizers including A* Pathfinding, Maze Solver, Flood Fill, N-Queens, RPN Expression Calculator, Fast Power, Prime Sieve, 5 Sorts, Linear/Binary Search, Stack/Queue/Linked List/Min-Heap/Hash Map, BST/Traversals, BFS/DFS/Dijkstra, Fibonacci DP, Sliding Window, Two Pointers, and Reactive Flow.
-- [Release Notes — Alpha 2.4](https://qid-lang.vercel.app/releases): QID v5 Chill UI Kit (`color-mix()`, `hsl()`, `calc()`, `exit:`, `tooltip`, `<modal>`, `<textarea>`, virtualized `<list>`, `qid_parse.h`) and QuinLand stability fixes.
-- [Compiler & Runtime Workflow](https://qid-lang.vercel.app/workflow): End-to-end `qidc` pipeline and CLI commands.
-- [Language Reference](https://qid-lang.vercel.app/reference): Grouped hub for every part of QID.
-  - [Properties](https://qid-lang.vercel.app/reference/properties)
-  - [Nodes & Widgets](https://qid-lang.vercel.app/reference/nodes)
-  - [Colors & Tokens](https://qid-lang.vercel.app/reference/colors)
-  - [Motion & 3D](https://qid-lang.vercel.app/reference/motion)
-  - [Vector Icons](https://qid-lang.vercel.app/reference/icons)
-  - [Built-in Functions](https://qid-lang.vercel.app/reference/builtins)
-  - [CLI & Shell](https://qid-lang.vercel.app/reference/cli)
+## Lessons
+- [Your first window](https://qid-lang.vercel.app/learn/easy-basics): Write a window, start it, and let it react to a click.
+- [Layout and looks](https://qid-lang.vercel.app/learn/design-and-layout): Put things next to each other, give them room, and use colours that follow the wallpaper.
+- [State and components](https://qid-lang.vercel.app/learn/state-and-components): Keep what changes in one place, work the rest out from it, and make tags of your own.
+- [Controls, pictures and motion](https://qid-lang.vercel.app/learn/widgets-and-motion): Sliders, switches, icons and progress, and how to make a change move instead of jump.
+- [Functions, lists and loops](https://qid-lang.vercel.app/learn/logic-and-lists): The part of the language that works things out, up to writing your own algorithms.
+- [The desktop and its files](https://qid-lang.vercel.app/learn/desktop-and-files): Read the time, the music or a folder as if they were your own state, and ask Quin to do things.
+- [Panels for Quinland](https://qid-lang.vercel.app/learn/quinland-panels): Make a bar, a panel that slides in, a launcher and widgets on the desktop.
+- [How a .qid program runs](https://qid-lang.vercel.app/learn/how-it-works): What happens between saving a file and seeing it, and why only a part of the screen is drawn again.
+- [From the first version of QID](https://qid-lang.vercel.app/learn/first-version): What changed since QID v5, and how to rewrite an older file.
 
-## Extended Context
-- [Full Specification (llms-full.txt)](https://qid-lang.vercel.app/llms-full.txt)
-- [GitHub Repository](https://github.com/InboraStudio/qid-lang)
+## Quinland
+- [Quinland](https://qid-lang.vercel.app/quinland): Quin's second desktop. Windows tile themselves, and everything around them is a theme that anyone can write in .qid.
+- [Keys and mouse](https://qid-lang.vercel.app/quinland/keys): Everything the keyboard and the mouse do in Quinland.
+- [Settings and terminal](https://qid-lang.vercel.app/quinland/settings): Gaps, borders, your own keys, rules for windows, and the commands that do the same from a script.
+- [Aurora](https://qid-lang.vercel.app/quinland/aurora): The theme that comes with Quin. What is in it, and how to make it yours.
+- [Using themes](https://qid-lang.vercel.app/quinland/themes): Install, switch, update and remove themes, and what to do when one does not work.
+- [Make a theme](https://qid-lang.vercel.app/quinland/make-a-theme): Start from a small working theme, watch it change as you save, and share it.
+
+## Reference
+- [Reference](https://qid-lang.vercel.app/reference): Everything the language has, sorted by what it is.
+- [Syntax](https://qid-lang.vercel.app/reference/syntax): What a .qid file can hold, and how values, statements and operators are written.
+- [Tags](https://qid-lang.vercel.app/reference/nodes): Everything that can stand between < and >.
+- [Properties](https://qid-lang.vercel.app/reference/properties): Every property a tag or a style can have.
+- [Events](https://qid-lang.vercel.app/reference/events): What can happen to a tag, and what event holds when it does.
+- [Colours](https://qid-lang.vercel.app/reference/colors): The names that follow the wallpaper, in light and in dark, and how to make other colours.
+- [Motion](https://qid-lang.vercel.app/reference/motion): Let a change move instead of jump, and say how things come and go.
+- [Icons](https://qid-lang.vercel.app/reference/icons): All the icons of Material Symbols, by name.
+- [Functions](https://qid-lang.vercel.app/reference/builtins): What is there without writing it yourself, for numbers, texts, lists and the system.
+- [The desktop](https://qid-lang.vercel.app/reference/desktop): What the desktop tells your program, and what your program can ask of it.
+- [Files](https://qid-lang.vercel.app/reference/files): Folders that keep themselves up to date, copying, the Trash and searching.
+- [Commands](https://qid-lang.vercel.app/reference/cli): What to type in the terminal.
+
+## Try it
+- [Playground](https://qid-lang.vercel.app/playground): write .qid and see it run in the browser.
+- [Algorithm lab](https://qid-lang.vercel.app/logic-lab): data structures and algorithms, step by step.
+
+## Everything in one file
+- [llms-full.txt](https://qid-lang.vercel.app/llms-full.txt)

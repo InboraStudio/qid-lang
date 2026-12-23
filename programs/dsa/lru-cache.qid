@@ -1,0 +1,57 @@
+app LruCache {
+    // The newest is first. A real cache finds an item with a map; the list is the order of use.
+    state cache = [{ key: "B", value: 2 }, { key: "A", value: 1 }]
+    state room = 4
+    state hits = 0
+    state misses = 0
+    state said = "Press a letter to read it from the cache"
+
+    fn read(key) {
+        let i = cache.map(c => c.key).index-of(key)
+        if i >= 0 {
+            let item = cache[i]
+            cache.remove(i)
+            cache.insert(0, item)
+            hits += 1
+            said = "{key} was there: a hit. It moves to the front"
+            return item.value
+        }
+        misses += 1
+        let value = "ABCDEFGH".index-of(key) + 1
+        cache.insert(0, { key: key, value: value })
+        said = "{key} was not there: fetched and put in front"
+        if cache.length > room {
+            let old = cache.pop()
+            said = "{key} was not there. {old.key} was used longest ago and has to go"
+        }
+        return value
+    }
+
+    <window title="LRU cache" width={680} height={440} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={16}>
+            <text size={18} weight="semibold">LRU cache: forget what was used longest ago</text>
+            <box width="fill" grow={1} background={surface-low} radius={16}>
+                <row place="center" gap={10} height={92}>
+                    <each c in cache key={c.key}>
+                        <col width={84} height={92} radius={14} background={surface-high} align="center" justify="center" gap={2}
+                             animate="layout 350ms spring" enter="pop 200ms" exit="slide-down 200ms, fade 200ms">
+                            <text size={26} weight="bold">{c.key}</text>
+                            <text size={12} font="mono" color={on-surface-variant}>value {c.value}</text>
+                        </col>
+                    </each>
+                </row>
+                <text place="bottom-left" margin={14} size={12} color={on-surface-variant}>newest on the left, oldest on the right</text>
+                <text place="bottom-right" margin={14} size={12} font="mono" color={on-surface-variant}>{cache.length} of {room}</text>
+            </box>
+            <text color={on-surface-variant}>{said}</text>
+            <row gap={8} width="fill" align="center">
+                <each k in ["A", "B", "C", "D", "E", "F", "G", "H"] key={k}>
+                    <button class="key" on-click={ read(k) }><text font="mono" weight="semibold">{k}</text></button>
+                </each>
+                <spacer />
+                <text font="mono" size={13}>{hits} hits, {misses} misses</text>
+            </row>
+        </col>
+    </window>
+}
+style key { background: surface-high; radius: 10; padding: 9 14; :hover { background: surface-highest } }

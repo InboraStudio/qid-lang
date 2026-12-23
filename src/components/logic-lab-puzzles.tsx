@@ -10,17 +10,6 @@ import { cn } from "@/lib/utils";
 /* ── 1. A* Pathfinding (Click cells to toggle walls!) ────────────────── */
 const ASTAR_ROWS = 6;
 const ASTAR_COLS = 8;
-const ASTAR_LINES = [
-  "open.push(start, f = h(start));",
-  "while (!open.empty()) {",
-  "    cur = pop_lowest_f(open); // g + h",
-  "    if (cur == goal) return path;",
-  "    for (n : neighbors(cur)) {",
-  "        g = dist[cur] + 1;",
-  "        if (g < dist[n]) push(n, g + h(n));",
-  "    }",
-  "}",
-];
 
 const INITIAL_WALLS = new Set([
   "1,2", "2,2", "3,2", "4,2",
@@ -149,22 +138,13 @@ export function AStarMazeLab() {
         <StatusBar left={s.msg} right={`step ${cursor}/${steps.length - 1}`} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="astar.c" badge="f = g + h" lines={ASTAR_LINES} activeLine={s.line} />
+        <SyncedCode code="astar" badge="f = g + h" activeLine={s.line} />
       </div>
     </div>
   );
 }
 
 /* ── 2. Flood Fill (Bucket Paint BFS) ────────────────────────────────── */
-const FF_LINES = [
-  "queue.push({sr, sc});",
-  "int old = grid[sr][sc];",
-  "while (!queue.empty()) {",
-  "    {r, c} = queue.pop_front();",
-  "    grid[r][c] = new_color;",
-  "    push_matching_4_neighbors(r, c, old);",
-  "}",
-];
 
 const FF_INIT = [
   [0, 0, 1, 1, 0, 0],
@@ -260,25 +240,13 @@ export function FloodFillLab() {
         <StatusBar left={msg} right="BFS wave" />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="flood_fill.c" badge="Paint BFS" lines={FF_LINES} activeLine={activeLine} />
+        <SyncedCode code="flood" badge="Paint BFS" activeLine={activeLine} />
       </div>
     </div>
   );
 }
 
 /* ── 3. N-Queens Backtracking (4×4 Board) ────────────────────────────── */
-const NQ_LINES = [
-  "bool place(int row) {",
-  "    if (row == 4) return true; // solved!",
-  "    for (int col = 0; col < 4; col++) {",
-  "        if (!safe(row, col)) continue;",
-  "        board[row] = col;",
-  "        if (place(row + 1)) return true;",
-  "        board[row] = -1; // backtrack!",
-  "    }",
-  "    return false;",
-  "}",
-];
 
 export function NQueensLab() {
   const steps = React.useMemo(() => {
@@ -363,7 +331,7 @@ export function NQueensLab() {
         <StatusBar left={s.msg} right={`step ${cursor}/${steps.length - 1}`} />
       </div>
       <div className="lg:col-span-5">
-        <SyncedCode filename="n_queens.c" badge="Backtrack" lines={NQ_LINES} activeLine={s.line} />
+        <SyncedCode code="queens" badge="Backtrack" activeLine={s.line} />
       </div>
     </div>
   );

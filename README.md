@@ -1,35 +1,41 @@
-# QID (.qid) — Official Documentation & Interactive Site
+# QID and Quinland documentation
 
-Official documentation, interactive Easy-to-Expert curriculum, live playground, compiler workflow preview, and full language reference for **QID (Quin Interface Design Language)** by **Inbora Studio**.
+The site at https://qid-lang.vercel.app: lessons, a reference and a playground for `.qid`, the language of Quin OS, and documentation for Quinland, the desktop written in it.
 
-## Stack
-- **Next.js 15** (App Router, static SSG) + **React 18** + **TypeScript**
-- **Tailwind CSS v3** with obsidian Notion-style dark mode (default) and warm-paper light mode
-- **Radix UI / shadcn-pattern** accessible components
-- Built-in **SEO, AEO & GEO**: per-route metadata, dynamic Open Graph image, `sitemap.xml`, `robots.txt`, JSON-LD (`Organization`, `WebSite`, `ComputerLanguage`, `TechArticle`, `HowTo`, `FAQPage`, `BreadcrumbList`), `/llms.txt`, and `/llms-full.txt`
+It is a Next.js 15 app with TypeScript and Tailwind. The examples run in the real engine, compiled to WebAssembly in `public/qid/engine.wasm`.
 
-## Local Development
+## Working on it
+
 ```bash
 npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+The pages are Markdown in `content/learn`, `content/quinland` and `content/reference`. The programs are in `programs/`: apps, shells and the algorithms of the lab. `src/content/programs.ts` lists them, with their titles.
 
-## Easy Content Editing
-Everything on the site is data-driven under `src/content/`:
-- `src/content/site.ts` — site identity, URLs, sidebar & top navigation
-- `src/content/stages.ts` — all 6 curriculum stages (Easy → Expert)
-- `src/content/examples.ts` — Playground `.qid` source files & emitted C99 snippets
-- `src/content/reference.ts` — style properties, colors, theme tokens, 23 nodes, 29 icons, 3D primitives, motion curves, built-ins, CLI
-- `src/content/workflow.ts` — interactive compiler & runtime pipeline steps
-- `src/content/faq.ts` — FAQ accordion & `FAQPage` JSON-LD
+`npm run content` turns both into the `*.gen.ts` files and the `llms.txt` files. `npm run dev` and `npm run build` do that first by themselves.
 
-Push any change to `main` and Vercel rebuilds & deploys automatically.
+## Checking it
 
-## Build Check
+```bash
+npm run check
+```
+
+This runs every program, every `.qid` snippet in the pages and every algorithm in the engine, and compares what the algorithms give with the right answers. `node scripts/qid.mjs shot file.qid out.png` makes a picture of one program.
+
 ```bash
 npm run lint
-npx tsc --noEmit
 npm run build
 ```
+
+## The engine
+
+It is built in the Quin OS repository, from `userspace/qid`:
+
+```bash
+sh web/build.sh path/to/qid-lang/public/qid
+```
+
+Do that after the language has changed, and run the check again.
+
+Pushing to `main` puts the site online.

@@ -1,0 +1,55 @@
+use "lab.qid"
+
+app Kmp {
+    state steps = find("ababcabababd", "ababd")
+    state at = 0
+    let now = steps[at]
+
+    <window title="KMP" width={680} height={440} background={surface} color={on-surface}>
+        <Lab title="Finding a word without going back (KMP)" note={now.note} at={at} last={steps.length - 1} go={n => { at = n }}>
+            <col gap={10}>
+                <row gap={4}>
+                    <each i in range(now.text.length) key={i}><Cell value={now.text[i]} under={i} tone={i == now.i ? (now.same ? "move" : "bad") : i >= now.i - now.k and i < now.i ? "done" : ""} /></each>
+                </row>
+                <row gap={4} x={(now.i - now.k) * 44} animate="x 300ms emphasized">
+                    <each j in range(now.word.length) key={j}><Cell value={now.word[j]} tone={j == now.k ? (now.same ? "move" : "bad") : j < now.k ? "done" : ""} under={now.back[j]} /></each>
+                </row>
+                <text size={12} color={on-surface-variant}>Below the word: how much of its beginning is also the end of what fits so far</text>
+            </col>
+        </Lab>
+    </window>
+}
+
+// back[j]: the longest beginning of the word that also ends at j.
+fn table(word) {
+    let back = [0]
+    let k = 0
+    for j in range(1, word.length - 1) {
+        while k > 0 and word[j] != word[k] { k = back[k - 1] }
+        if word[j] == word[k] { k += 1 }
+        back.push(k)
+    }
+    return back
+}
+
+fn find(text, word) {
+    let back = table(word)
+    let steps = []
+    let k = 0
+    let i = 0
+    while i < text.length {
+        if text[i] == word[k] {
+            steps.push({ text: text, word: word, back: back, i: i, k: k, same: true, note: "{text[i]} fits: {k + 1} of {word.length}" })
+            if k == word.length - 1 {
+                steps.push({ text: text, word: word, back: back, i: i, k: k, same: true, note: "Found at {i - k}. The text was read once, from left to right" })
+                return steps
+            }
+            k += 1
+            i += 1
+        } else {
+            steps.push({ text: text, word: word, back: back, i: i, k: k, same: false, note: k > 0 ? "{text[i]} is not {word[k]}. The last {back[k - 1]} still fit, so go on from there" : "{text[i]} is not {word[0]}: next letter" })
+            if k > 0 { k = back[k - 1] } else { i += 1 }
+        }
+    }
+    return steps
+}

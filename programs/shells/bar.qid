@@ -1,0 +1,40 @@
+shell Bar {
+    state open = false
+
+    <surface edge="top" height={40} reserve={40} glass class="bar">
+        <row place="left" height="fill" padding="0 14"><text size={13} lines={1} max-width={260}>{active?.title ?? "Desktop"}</text></row>
+        <row place="center" height="fill" gap={8}>
+            <each w in workspaces key={w.id}>
+                <box width={w.active ? 26 : 8} height={8} radius="full" background={w.active ? on-surface : w.windows > 0 ? outline : outline-variant}
+                     animate="width 300ms spring, background 200ms" on-click={ workspaces.go(w.id) } />
+            </each>
+        </row>
+        <row place="right" height="fill" padding="0 8" gap={4}>
+            <button class="chip" on-click={ audio.set-muted(not audio.muted) } on-scroll={ audio.set-volume(clamp(audio.volume + event.delta * 5, 0, 100)) }>
+                <icon name={audio?.muted ? "volume-off" : "volume-up"} size={18} /><text size={13}>{audio?.volume}%</text>
+            </button>
+            <button class="chip" on-click={ open = not open }><text size={13} weight="medium">{time.format("HH:mm")}</text></button>
+        </row>
+    </surface>
+
+    <surface open={open} edge="right" width={300} margin="52 12 12 12" class="panel" glass shadow="window"
+             enter="slide 350ms emphasized" exit="slide 200ms" on-dismiss={ open = false }>
+        <col padding={18} gap={14} width="fill">
+            <text size={20} weight="bold">{time.format("dddd d MMMM")}</text>
+            <if when={music != nil}>
+                <row gap={12} width="fill" align="center">
+                    <image src={music.picture} width={56} height={56} radius={12} />
+                    <col grow={1}><text weight="semibold" lines={1}>{music.title}</text><text size={13} color={on-surface-variant} lines={1}>{music.artist}</text></col>
+                    <button on-click={ music.toggle() }><icon name={music.playing ? "pause" : "play-arrow"} filled /></button>
+                </row>
+            </if>
+            <divider />
+            <row width="fill" align="center"><text>Do Not Disturb</text><spacer /><toggle value={quick.quiet} on-change={ quick.set("quiet", event.value) } /></row>
+            <row width="fill" align="center"><text>Dark</text><spacer /><toggle value={theme.dark} on-change={ theme.set-dark(event.value) } /></row>
+        </col>
+    </surface>
+}
+
+style bar { background: alpha(surface, 0.78); color: on-surface }
+style panel { background: alpha(surface, 0.86); color: on-surface; radius: 22 }
+style chip { padding: 5 10; gap: 6; align: center; radius: full; :hover { background: alpha(on-surface, 0.1) } }

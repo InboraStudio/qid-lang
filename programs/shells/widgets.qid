@@ -1,0 +1,36 @@
+shell Widgets {
+    state place = load("clock", { x: 60, y: 70 })
+    state held = nil
+
+    <surface layer="bottom" edge="none" width="fill" height="fill">
+        <box x={place.x} y={place.y} width={190} height={190} class="card" cursor="grab" animate="x 250ms spring, y 250ms spring"
+             on-press={ held = { x: event.x, y: event.y } }
+             on-drag={ place = { x: event.window-x - held.x, y: event.window-y - held.y } }
+             on-release={ held = nil; save("clock", place) }>
+            <box place="center" width={160} height={160} shape="cookie" background={primary-container}>
+                <Hand angle={time.hour * 30 + time.minute / 2} long={38} wide={7} color={on-primary-container} />
+                <Hand angle={time.minute * 6} long={56} wide={5} color={tertiary} />
+                <box place="center" width={12} height={12} radius="full" background={on-primary-container} />
+            </box>
+        </box>
+
+        <col place="bottom-left" margin={60} gap={2} color={#ffffff}>
+            <text size={64} weight="bold">{time.format("HH:mm")}</text>
+            <text size={18}>{time.format("dddd d MMMM")}</text>
+        </col>
+
+        <if when={weather != nil}>
+            <row place="top-right" margin={60} class="card" padding={18} gap={14} align="center">
+                <icon name={weather.icon} size={36} />
+                <col><text size={24} weight="semibold">{weather.temperature}°</text><text size={13} color={on-surface-variant}>{weather.place}, {weather.text}</text></col>
+            </row>
+        </if>
+    </surface>
+}
+
+// rotate turns a tag around its own middle, so the hand also has to move out from the centre.
+component Hand(angle, long, wide, color) {
+    <box place="center" x={sin(angle) * long / 2} y={0 - cos(angle) * long / 2} width={wide} height={long} rotate={angle} radius="full" background={color} />
+}
+
+style card { background: alpha(surface, 0.86); color: on-surface; radius: 28 }
