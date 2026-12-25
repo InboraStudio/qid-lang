@@ -15,6 +15,10 @@
 - ["Capstone: build a full app"](https://qid-lang.vercel.app/learn/build-an-app): Put everything together — state, derived let, persistence, timers, custom components, <slot />, <ring>, filtering, and smooth motion — in one polished Focus & Habit Tracker.
 - [The desktop and its files](https://qid-lang.vercel.app/learn/desktop-and-files): Read the time, the music or a folder as if they were your own state, and ask Quin to do things.
 - [Panels for Quinland](https://qid-lang.vercel.app/learn/quinland-panels): Make a bar, a panel that slides in, a launcher and widgets on the desktop.
+- [Thinking in algorithms & Big-O](https://qid-lang.vercel.app/learn/dsa-foundations): Learn how to break down any logic problem in 5 steps and compare algorithm speed (O(1), O(log n), O(n), O(n log n), O(n²)) visually — no heavy math required.
+- [Core data structures & patterns](https://qid-lang.vercel.app/learn/dsa-patterns): Master the everyday tools behind 80% of coding problems — frequency maps, stacks, queues, linked lists, prefix sums, two pointers, and sliding windows.
+- [Recursion, trees & graphs](https://qid-lang.vercel.app/learn/dsa-trees-graphs): Learn how recursion really works, traverse binary trees, and solve graph problems with BFS, DFS, Dijkstra, Union-Find, and Topological Sort.
+- [Dynamic programming & backtracking](https://qid-lang.vercel.app/learn/dsa-dp-backtracking): Solve optimization and puzzle problems systematically with bottom-up DP tables, Kadane's algorithm, backtracking (try, recurse, undo), and string/math techniques.
 - [How a .qid program runs](https://qid-lang.vercel.app/learn/how-it-works): What happens between saving a file and seeing it, and why only a part of the screen is drawn again.
 - [From the first version of QID](https://qid-lang.vercel.app/learn/first-version): What changed since QID v5, and how to rewrite an older file.
 

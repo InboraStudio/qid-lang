@@ -31,6 +31,13 @@ const STAGES = [
     description: "Debug confidently, build a complete Focus & Habit Tracker capstone app, use system/file APIs, and write Quinland shells.",
     range: [9, 12] as const,
   },
+  {
+    id: "dsa",
+    tag: "100+",
+    title: "Stage 4 · DSA & logic solving",
+    description: "Think in algorithms and Big-O, master core data structures and patterns, traverse trees & graphs, and solve DP & backtracking puzzles.",
+    range: [13, 16] as const,
+  },
 ];
 
 export function LearnRoadmap() {
@@ -120,11 +127,16 @@ export function LearnRoadmap() {
       <div className="flex flex-col justify-between gap-3 rounded-lg border border-border bg-card/40 p-4 sm:flex-row sm:items-center">
         <div className="flex items-center gap-2.5 text-[13.5px] text-muted-foreground">
           <Sparkles className="h-4 w-4 shrink-0 text-foreground/70" />
-          <span>Want an AI tutor that knows 100% of .qid? Grab the complete Markdown pack from the Knowledge Panel.</span>
+          <span>Ready to step through 45+ animated algorithms? Try the interactive Algorithm Lab or grab the complete AI pack.</span>
         </div>
-        <Link href="/knowledge" className="shrink-0 text-[13px] font-medium text-foreground underline underline-offset-4">
-          Open Knowledge Panel
-        </Link>
+        <div className="flex shrink-0 flex-wrap items-center gap-3">
+          <Link href="/logic-lab" className="text-[13px] font-medium text-foreground underline underline-offset-4">
+            Open Algorithm Lab
+          </Link>
+          <Link href="/knowledge" className="text-[13px] font-medium text-foreground underline underline-offset-4">
+            Knowledge Panel
+          </Link>
+        </div>
       </div>
 
       <section className="space-y-2 pt-2">

@@ -1703,6 +1703,490 @@ shell WithSettings {
 
 Panels only show in Quinland. `theme dev FOLDER` puts yours in place of the theme you have, and loads it again whenever you save. [Make a theme](/quinland/make-a-theme) goes through it — and check out the [Aurora 1.4.0 gallery & source walkthrough](/quinland/aurora) to see a complete real-world desktop written in `.qid`.
 
+# Lessons: Thinking in algorithms & Big-O
+
+Learn how to break down any logic problem in 5 steps and compare algorithm speed (O(1), O(log n), O(n), O(n log n), O(n²)) visually — no heavy math required.
+
+An **algorithm** is just a clear, repeatable recipe for solving a problem. Data structures are **how you organize the ingredients** so the recipe runs fast.
+
+## The 5-step logic-solving framework
+
+Whenever you face a hard problem, resist jumping straight to code:
+
+1. **Understand with tiny examples** — write down 2–3 small inputs and expected outputs (including empty list `[]` or single item `[5]`).
+2. **Write the simple (brute-force) version first** — a slow solution that is 100% right beats a clever one that is wrong.
+3. **Spot the wasted work** — are you scanning the whole list inside another loop? Recomputing the same answer twice?
+4. **Pick the right tool/pattern** — lookup map, two pointers, sliding window, stack/queue, binary search, recursion, or DP table.
+5. **Test edge cases** — empty input, duplicates, negative numbers, single item, already sorted.
+
+## Big-O without the scary math
+
+**Big-O** measures *how fast the number of steps grows* as your input size `n` gets bigger:
+
+```list
+O(1) — Constant | Same number of steps no matter how huge `n` is (e.g. `list[0]`, `map[key]`).
+O(log n) — Logarithmic | Cuts the remaining work in half every step! 1,000,000 items takes ~20 steps (Binary Search).
+O(n) — Linear | Checks each item once (e.g. finding the max in an unsorted list).
+O(n log n) — Log-linear | Fast sorting sweet spot (Merge Sort, Quick Sort, Heap Sort).
+O(n²) — Quadratic | A loop inside a loop comparing pairs (Bubble/Selection/Insertion Sort). Slow for large `n`!
+```
+
+## Watch growth rates diverge live
+
+Slide `n` from `8` up to `512` and watch how **Binary Search** barely moves while **O(n²)** explodes:
+
+```qid live big-o-compare.qid
+app BigOCompare {
+    state n = 64
+
+    let size = max(2, floor(n))
+    let o1 = 1
+    let olog = ceil(log-approx(size))
+    let on = size
+    let onlog = round(size * olog)
+    let on2 = size * size
+
+    fn log-approx(x) {
+        let count = 0
+        let v = x
+        while v > 1 { v = v / 2; count += 1 }
+        return count
+    }
+
+    <window title="Big-O growth explorer" width={600} height={300} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={22} gap={14}>
+            <row width="fill" gap={12} align="center">
+                <text width={72} font="mono" size={13}>n = {size}</text>
+                <slider bind={n} min={4} max={256} step={4} grow={1} />
+            </row>
+            <col width="fill" grow={1} gap={10} justify="center">
+                <Bar label="O(1)" value={o1} max={on2} note="{o1} step" color={primary} />
+                <Bar label="O(log n)" value={olog} max={on2} note="{olog} steps" color={primary} />
+                <Bar label="O(n)" value={on} max={on2} note="{on} steps" color={tertiary} />
+                <Bar label="O(n log n)" value={onlog} max={on2} note="{onlog} steps" color={secondary} />
+                <Bar label="O(n²)" value={on2} max={on2} note="{on2} steps" color={error} />
+            </col>
+        </col>
+    </window>
+}
+
+component Bar(label, value, max, note, color) {
+    <row width="fill" gap={12} align="center">
+        <text width={78} font="mono" size={12} color={on-surface-variant}>{label}</text>
+        <progress value={value} max={max} grow={1} color={color} />
+        <text width={92} text-align="end" font="mono" size={12}>{note}</text>
+    </row>
+}
+```
+
+## Linear search vs Binary search
+
+In `.qid`, binary search only works when the list is **already sorted** — each comparison throws away half the list:
+
+```qid part
+fn binary-search(list, target) {
+    let low = 0
+    let high = list.length - 1
+    while low <= high {
+        let mid = floor((low + high) / 2)
+        if list[mid] == target { return mid }
+        else if list[mid] < target { low = mid + 1 }
+        else { high = mid - 1 }
+    }
+    return -1
+}
+```
+
+## Try them in the interactive Algorithm Lab
+
+- [Linear Search](/logic-lab?lab=linear) — `O(n)` scan, works on unsorted data.
+- [Binary Search](/logic-lab?lab=binary) — `O(log n)` halving on sorted data.
+- [Bubble Sort](/logic-lab?lab=bubble) · [Selection Sort](/logic-lab?lab=selection) · [Insertion Sort](/logic-lab?lab=insertion) — classic `O(n²)` sorts.
+- [Merge Sort](/logic-lab?lab=merge) · [Quick Sort](/logic-lab?lab=quick) · [Heap Sort](/logic-lab?lab=heap-sort) — fast `O(n log n)` sorts.
+
+# Lessons: Core data structures & patterns
+
+Master the everyday tools behind 80% of coding problems — frequency maps, stacks, queues, linked lists, prefix sums, two pointers, and sliding windows.
+
+Most hard-looking problems collapse into 20 lines of code once you pick the **right data structure** or **array pattern**.
+
+## Choosing the right structure
+
+```list
+List `[a, b, c]` | Ordered collection. Instant read by index (`list[i]`), fast `push`/`pop` at the end.
+Record `{ k: v }` (Hash Map) | Key → value lookup. Great for frequency counts, grouping, caching, and deduplication.
+Stack (LIFO) | Last in, first out (`push` + `pop`). Perfect for undo history, nested brackets, DFS, and expression evaluation.
+Queue (FIFO) | First in, first out (`push` + `remove(0)`). Perfect for BFS shortest path, task scheduling, and rate limits.
+Linked List | Nodes `{ value, next }` chained together. Instant insert/delete at the head.
+Heap / Priority Queue | Always hands you the smallest (or largest) item quickly — powers Dijkstra and scheduling.
+```
+
+## Pattern 1: Stack (bracket matching)
+
+Whenever items **open and close in reverse order** (`({[]})`), reach for a stack. Push every opener; on every closer, check that the top of the stack matches!
+
+```qid live bracket-stack.qid
+app BracketChecker {
+    state expr = "({{[a + b] * c}})"
+
+    fn opener-for(ch) {
+        if ch == ")" { return "(" }
+        else if ch == "]" { return "[" }
+        else if ch == "}}" { return "{{" }
+        return nil
+    }
+
+    fn check-brackets(text) {
+        let stack = []
+        for i in range(text.length) {
+            let ch = text[i]
+            let need = opener-for(ch)
+            if ch == "(" or ch == "[" or ch == "{{" {
+                stack.push(ch)
+            } else if need != nil {
+                if stack.length == 0 or stack.last != need {
+                    return { ok: false, msg: "Mismatch near '{ch}' at position {i}" }
+                }
+                stack.pop()
+            }
+        }
+        if stack.length > 0 {
+            return { ok: false, msg: "Unclosed '{stack.last}' remaining on stack" }
+        }
+        return { ok: true, msg: "Balanced! Every opener matched cleanly." }
+    }
+
+    let status = check-brackets(expr)
+
+    <window title="Stack bracket checker" width={540} height={220} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={22} gap={12} justify="center">
+            <input bind={expr} width="fill" font="mono" padding="10 14" radius={10} background={surface-low} />
+            <row gap={8} align="center" padding={12} radius={10} background={status.ok ? primary-container : error-container}>
+                <icon name={status.ok ? "check-circle" : "error"} filled size={18} color={status.ok ? on-primary-container : on-error-container} />
+                <text size={13} color={status.ok ? on-primary-container : on-error-container}>{status.msg}</text>
+            </row>
+            <row gap={6} wrap>
+                <each ex in ["([a+b]*c)", "([)]", "((a+b)", "[(1, 2)]"] key={ex}>
+                    <button class="chip" on-click={ expr = ex }><text font="mono" size={11}>{ex}</text></button>
+                </each>
+            </row>
+        </col>
+    </window>
+}
+style chip { padding: 4 10; radius: full; background: surface-high; :hover { background: surface-highest } }
+```
+
+## Pattern 2: Sliding window (`O(n)` instead of `O(n²)`)
+
+To find the best sum of `k` **consecutive** items, never re-sum the whole window from scratch! Add the new item entering on the right, subtract the old item leaving on the left:
+
+```qid live sliding-window.qid
+app SlidingWindow {
+    state k = 3
+    let nums = [4, 2, 7, 1, 8, 3, 6, 2, 5]
+
+    fn best-window(list, size) {
+        let win = floor(size)
+        let sum = 0
+        for i in range(win) { sum += list[i] }
+        let best = sum
+        let best-at = 0
+        for i in range(win, list.length - 1) {
+            sum = sum + list[i] - list[i - win]
+            if sum > best { best = sum; best-at = i - win + 1 }
+        }
+        return { sum: best, at: best-at }
+    }
+
+    let ans = best-window(nums, k)
+
+    <window title="Sliding window max sum" width={560} height={240} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={22} gap={14} justify="center">
+            <row width="fill" gap={12} align="center">
+                <text width={86} size={13}>Window k = {floor(k)}</text>
+                <slider bind={k} min={1} max={6} step={1} grow={1} />
+                <text font="mono" size={13} color={primary} weight="bold">Best sum: {ans.sum}</text>
+            </row>
+            <row width="fill" gap={8} justify="center">
+                <each v, i in nums key={i}>
+                    <box width={46} height={54} radius={10} animate="background 180ms emphasized"
+                         background={i >= ans.at and i < ans.at + floor(k) ? primary : surface-low}>
+                        <text place="center" font="mono" size={18} weight="bold"
+                              color={i >= ans.at and i < ans.at + floor(k) ? on-primary : on-surface}>{v}</text>
+                    </box>
+                </each>
+            </row>
+            <text text-align="center" size={12} color={on-surface-variant}>Best window starts at index {ans.at} (highlighted in primary).</text>
+        </col>
+    </window>
+}
+```
+
+## Pattern 3: Two pointers & Prefix sums
+
+- **Two pointers**: put `left = 0` and `right = list.length - 1` on a sorted list to find a target pair in `O(n)` instead of `O(n²)`.
+- **Prefix sums**: precompute running totals once in `O(n)` so any range sum `sum(l..r)` takes `O(1)`.
+- **Frequency map**: count occurrences with a record (`counts[x] = (counts[x] ?? 0) + 1`).
+
+## Step through these in the Algorithm Lab
+
+- [Stack & Queue](/logic-lab?lab=stack) · [Hash Map](/logic-lab?lab=hash) · [Linked List](/logic-lab?lab=linked) · [Min Heap](/logic-lab?lab=heap)
+- [Two Pointers](/logic-lab?lab=pointers) · [Sliding Window](/logic-lab?lab=window) · [Prefix Sums](/logic-lab?lab=prefix-sums) · [Balanced Brackets](/logic-lab?lab=brackets) · [Next Greater](/logic-lab?lab=next-greater) · [Tortoise & Hare](/logic-lab?lab=tortoise-hare) · [LRU Cache](/logic-lab?lab=lru-cache)
+
+# Lessons: Recursion, trees & graphs
+
+Learn how recursion really works, traverse binary trees, and solve graph problems with BFS, DFS, Dijkstra, Union-Find, and Topological Sort.
+
+Once you understand **recursion** and **queues/stacks**, an entire world of real-world problems opens up: file folders, family trees, web links, maps, dependencies, and shortest paths.
+
+## How recursion works (two rules!)
+
+A recursive function calls **itself** on a smaller version of the same problem:
+1. **Base case** — when to stop (forgetting this causes infinite recursion!).
+2. **Recursive step** — shrink the input so you move closer to the base case.
+
+```qid part
+fn sum-to(n) {
+    if n <= 0 { return 0 }          // base case
+    return n + sum-to(n - 1)        // smaller problem
+}
+```
+
+> note: `.qid` supports up to **200 recursive calls deep** before stopping safely with a clear error naming the line.
+
+## Trees & the 3 classic traversals
+
+A tree node in `.qid` is just a record: `{ value: 4, left: ..., right: ... }`:
+
+```list
+Pre-order | Visit **root** first, then left, then right — great for cloning/saving a tree.
+In-order | Visit left, then **root**, then right — prints a Binary Search Tree in **sorted order**!
+Post-order | Visit left, then right, then **root** — great for deleting folders or evaluating expressions.
+```
+
+## Graphs: BFS vs DFS
+
+Represent a graph cleanly as a record mapping each node to its list of neighbors:
+`{ A: ["B", "C"], B: ["D", "E"], C: ["F"], D: [], E: ["F"], F: [] }`
+
+- **BFS (Breadth-First Search)** uses a **Queue** — visits layer by layer and guarantees the **shortest path** when all edges cost the same!
+- **DFS (Depth-First Search)** uses a **Stack** (or recursion) — dives deep down one branch before backtracking.
+
+```qid live bfs-dfs-demo.qid
+app BfsDfs {
+    state mode = "bfs"
+    state start = "A"
+
+    let graph = {
+        A: ["B", "C"],
+        B: ["D", "E"],
+        C: ["F"],
+        D: [],
+        E: ["F"],
+        F: []
+    }
+
+    fn traverse(kind, first) {
+        let seen = []
+        let order = []
+        let bag = [first]
+        while bag.length > 0 {
+            let u = kind == "bfs" ? bag.first : bag.pop()
+            if kind == "bfs" { bag.remove(0) }
+            if seen.contains(u) { continue }
+            seen.push(u)
+            order.push(u)
+            let next = graph[u] ?? []
+            for v in (kind == "bfs" ? next : next.reverse()) {
+                if not seen.contains(v) { bag.push(v) }
+            }
+        }
+        return order
+    }
+
+    let order = traverse(mode, start)
+
+    <window title="BFS vs DFS traversal" width={560} height={260} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={22} gap={14} justify="center">
+            <row width="fill" gap={8} align="center">
+                <button class={mode == "bfs" ? "pill on" : "pill"} on-click={ mode = "bfs" }><text size={12}>BFS (queue)</text></button>
+                <button class={mode == "dfs" ? "pill on" : "pill"} on-click={ mode = "dfs" }><text size={12}>DFS (stack)</text></button>
+                <spacer />
+                <text size={12} color={on-surface-variant}>start:</text>
+                <each node in ["A", "B", "C"] key={node}>
+                    <button class={start == node ? "pill on" : "pill"} on-click={ start = node }><text size={12}>{node}</text></button>
+                </each>
+            </row>
+            <row gap={8} align="center" justify="center" padding={16} radius={12} background={surface-low}>
+                <each n, i in order key={n}>
+                    <row gap={8} align="center">
+                        <box width={42} height={42} radius={12} background={i == 0 ? primary : primary-container}>
+                            <text place="center" weight="bold" color={i == 0 ? on-primary : on-primary-container}>{n}</text>
+                        </box>
+                        <if when={i < order.length - 1}><icon name="arrow-forward" size={16} color={on-surface-variant} /></if>
+                    </row>
+                </each>
+            </row>
+            <text text-align="center" size={12} color={on-surface-variant}>
+                {mode == "bfs" ? "BFS visits level by level (closest nodes first)." : "DFS explores as deep as possible before backing up."}
+            </text>
+        </col>
+    </window>
+}
+style pill { padding: 6 12; radius: full; background: surface-high; :hover { background: surface-highest } }
+style on { background: primary; color: on-primary; :hover { background: primary } }
+```
+
+## Beyond basics: advanced graph & tree tools
+
+- **Dijkstra's algorithm** — shortest path when roads/edges have different weights.
+- **A\*** — Dijkstra plus a smart heuristic pointing toward the goal.
+- **Topological Sort** — orders tasks when some must finish before others (build systems, course prerequisites).
+- **Union-Find (Disjoint Sets)** — answers "are A and B connected?" almost instantly, powers Kruskal's MST.
+- **Trie** — prefix tree powering instant autocomplete.
+
+## Step through these in the Algorithm Lab
+
+- [BST Search](/logic-lab?lab=bst) · [In-Order](/logic-lab?lab=inorder) · [Pre-Order](/logic-lab?lab=preorder) · [Post-Order](/logic-lab?lab=postorder) · [Trie](/logic-lab?lab=trie)
+- [BFS](/logic-lab?lab=bfs) · [DFS](/logic-lab?lab=dfs) · [Dijkstra](/logic-lab?lab=dijkstra) · [A* Pathfinding](/logic-lab?lab=astar) · [Flood Fill](/logic-lab?lab=flood) · [Topological Sort](/logic-lab?lab=topological-sort) · [Union-Find](/logic-lab?lab=union-find) · [Kruskal MST](/logic-lab?lab=kruskal) · [Tower of Hanoi](/logic-lab?lab=hanoi)
+
+# Lessons: Dynamic programming & backtracking
+
+Solve optimization and puzzle problems systematically with bottom-up DP tables, Kadane's algorithm, backtracking (try, recurse, undo), and string/math techniques.
+
+These are the two "boss-level" problem-solving paradigms — and both follow a tiny, learnable blueprint.
+
+## Dynamic Programming (DP): remember, don't recompute
+
+When naive recursion solves the **exact same subproblem** over and over (like `fib(5)` recomputing `fib(3)` twice and `fib(2)` three times), save each answer in a table and build from `0` up to `n`!
+
+The **3-step DP recipe**:
+1. **Define the table**: what does `dp[i]` mean in plain English?
+2. **Base case**: fill in `dp[0]` (the smallest obvious answer).
+3. **Transition**: write the formula for `dp[i]` using earlier answers.
+
+### Live DP demo: Minimum Coins (Coin Change)
+
+Given coins `[1, 3, 4]`, what is the fewest coins needed to make `amount`? Watch every cell `dp[i]` build on the earlier cells:
+
+```qid live dp-coins.qid
+app CoinChangeDP {
+    state target = 10
+    let coins = [1, 3, 4]
+
+    fn build-table(amount) {
+        let big = 999
+        let dp = [0]
+        for a in range(1, floor(amount)) {
+            let best = big
+            for c in coins {
+                if a - c >= 0 and dp[a - c] + 1 < best {
+                    best = dp[a - c] + 1
+                }
+            }
+            dp.push(best)
+        }
+        return dp
+    }
+
+    let table = build-table(target)
+    let answer = table.last
+
+    <window title="Bottom-up DP: minimum coins [1, 3, 4]" width={580} height={260} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={22} gap={14} justify="center">
+            <row width="fill" gap={12} align="center">
+                <text width={92} size={13}>Target = {floor(target)}</text>
+                <slider bind={target} min={1} max={12} step={1} grow={1} />
+                <text font="mono" size={13} weight="bold" color={primary}>Min coins: {answer}</text>
+            </row>
+            <row gap={6} wrap justify="center" padding={14} radius={12} background={surface-low}>
+                <each val, i in table key={i}>
+                    <col width={38} padding="6 4" align="center" radius={8} background={i == floor(target) ? primary : surface-high}>
+                        <text size={10} color={i == floor(target) ? on-primary : on-surface-variant}>{i}</text>
+                        <text font="mono" size={14} weight="bold" color={i == floor(target) ? on-primary : on-surface}>{val}</text>
+                    </col>
+                </each>
+            </row>
+            <text text-align="center" size={12} color={on-surface-variant}>Notice greedy picks 4+1+1 (3 coins) for 6, while DP finds 3+3 (2 coins)!</text>
+        </col>
+    </window>
+}
+```
+
+## Kadane's algorithm (`O(n)` DP in 4 lines)
+
+To find the maximum sum of any contiguous slice (even with negative numbers!), at each element decide: **extend the current streak**, or **start fresh here**?
+
+```qid live kadane-demo.qid
+app KadaneDemo {
+    state mode = 0
+    let sets = [
+        [-2, 1, -3, 4, -1, 2, 1, -5, 4],
+        [5, -2, 3, -8, 6, 4, -1, 2],
+        [-5, -2, -8, -1, -4]
+    ]
+    let arr = sets[mode]
+
+    fn solve(list) {
+        let cur = list[0]
+        let best = list[0]
+        let start = 0; let best-s = 0; let best-e = 0
+        for i in range(1, list.length - 1) {
+            if list[i] > cur + list[i] { cur = list[i]; start = i }
+            else { cur = cur + list[i] }
+            if cur > best { best = cur; best-s = start; best-e = i }
+        }
+        return { best: best, s: best-s, e: best-e }
+    }
+
+    let ans = solve(arr)
+
+    <window title="Kadane's max subarray" width={560} height={240} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={22} gap={14} justify="center">
+            <row gap={8} align="center">
+                <each i in [0, 1, 2] key={i}>
+                    <button class={mode == i ? "pill on" : "pill"} on-click={ mode = i }><text size={12}>Example {i + 1}</text></button>
+                </each>
+                <spacer />
+                <text font="mono" size={13} weight="bold" color={primary}>Max sum: {ans.best}</text>
+            </row>
+            <row gap={6} justify="center">
+                <each v, i in arr key={i}>
+                    <box width={48} height={52} radius={10} animate="background 180ms emphasized"
+                         background={i >= ans.s and i <= ans.e ? primary : surface-low}>
+                        <text place="center" font="mono" size={16} weight="bold"
+                              color={i >= ans.s and i <= ans.e ? on-primary : on-surface}>{v}</text>
+                    </box>
+                </each>
+            </row>
+        </col>
+    </window>
+}
+style pill { padding: 5 12; radius: full; background: surface-high }
+style on { background: primary; color: on-primary }
+```
+
+## Backtracking: try → recurse → undo
+
+For puzzles where you search through choices (mazes, Sudoku, N-Queens, subsets):
+
+```qid part
+fn subsets(nums, i, chosen, out) {
+    if i == nums.length { out.push(chosen); return out }
+    out = subsets(nums, i + 1, chosen, out)               // skip nums[i]
+    out = subsets(nums, i + 1, chosen + [nums[i]], out)   // take nums[i]
+    return out
+}
+```
+
+Because lists in `.qid` are **value types**, passing `chosen + [nums[i]]` never corrupts the earlier branch!
+
+## Recommended practice ladder in the Algorithm Lab
+
+- **Warm-up (DP & Arrays)**: [Fibonacci DP](/logic-lab?lab=dp) · [Kadane](/logic-lab?lab=kadane) · [0/1 Knapsack](/logic-lab?lab=knapsack) · [Edit Distance](/logic-lab?lab=edit-distance)
+- **Backtracking & Puzzles**: [Subsets](/logic-lab?lab=subsets) · [N-Queens](/logic-lab?lab=queens) · [Maze Solving](/logic-lab?lab=maze) · [Game of Life](/logic-lab?lab=game-of-life)
+- **Strings, Math & Sorting**: [KMP String Match](/logic-lab?lab=kmp) · [Prime Sieve](/logic-lab?lab=sieve) · [Fast Power](/logic-lab?lab=power) · [RPN Calculator](/logic-lab?lab=rpn) · [Radix Sort](/logic-lab?lab=radix-sort)
+
 # Lessons: How a .qid program runs
 
 What happens between saving a file and seeing it, and why only a part of the screen is drawn again.

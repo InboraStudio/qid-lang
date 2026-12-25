@@ -557,6 +557,215 @@ export const DOC_INDEX: DocMeta[] = [
  },
  {
   "section": "learn",
+  "slug": "dsa-foundations",
+  "href": "/learn/dsa-foundations",
+  "title": "Thinking in algorithms & Big-O",
+  "summary": "Learn how to break down any logic problem in 5 steps and compare algorithm speed (O(1), O(log n), O(n), O(n log n), O(n²)) visually — no heavy math required.",
+  "level": "Medium",
+  "minutes": 18,
+  "order": 13,
+  "label": "13. Algorithms & Big-O",
+  "demo": "",
+  "headings": [
+   [
+    "the-5-step-logic-solving-framework",
+    "The 5-step logic-solving framework"
+   ],
+   [
+    "big-o-without-the-scary-math",
+    "Big-O without the scary math"
+   ],
+   [
+    "watch-growth-rates-diverge-live",
+    "Watch growth rates diverge live"
+   ],
+   [
+    "linear-search-vs-binary-search",
+    "Linear search vs Binary search"
+   ],
+   [
+    "try-them-in-the-interactive-algorithm-lab",
+    "Try them in the interactive Algorithm Lab"
+   ]
+  ],
+  "names": [
+   [
+    "O(1) — Constant",
+    "Same number of steps no matter how huge `n` is (e.g. `list[0]`, `map[key]`).",
+    "big-o-without-the-scary-math"
+   ],
+   [
+    "O(log n) — Logarithmic",
+    "Cuts the remaining work in half every step! 1,000,000 items takes ~20 steps (Binary Search",
+    "big-o-without-the-scary-math"
+   ],
+   [
+    "O(n) — Linear",
+    "Checks each item once (e.g. finding the max in an unsorted list).",
+    "big-o-without-the-scary-math"
+   ],
+   [
+    "O(n log n) — Log-linear",
+    "Fast sorting sweet spot (Merge Sort, Quick Sort, Heap Sort).",
+    "big-o-without-the-scary-math"
+   ],
+   [
+    "O(n²) — Quadratic",
+    "A loop inside a loop comparing pairs (Bubble/Selection/Insertion Sort). Slow for large `n`",
+    "big-o-without-the-scary-math"
+   ]
+  ]
+ },
+ {
+  "section": "learn",
+  "slug": "dsa-patterns",
+  "href": "/learn/dsa-patterns",
+  "title": "Core data structures & patterns",
+  "summary": "Master the everyday tools behind 80% of coding problems — frequency maps, stacks, queues, linked lists, prefix sums, two pointers, and sliding windows.",
+  "level": "Medium",
+  "minutes": 22,
+  "order": 14,
+  "label": "14. Data structures & patterns",
+  "demo": "",
+  "headings": [
+   [
+    "choosing-the-right-structure",
+    "Choosing the right structure"
+   ],
+   [
+    "pattern-1-stack-bracket-matching",
+    "Pattern 1: Stack (bracket matching)"
+   ],
+   [
+    "pattern-2-sliding-window-o-n-instead-of-o-n",
+    "Pattern 2: Sliding window (O(n) instead of O(n²))"
+   ],
+   [
+    "pattern-3-two-pointers-prefix-sums",
+    "Pattern 3: Two pointers & Prefix sums"
+   ],
+   [
+    "step-through-these-in-the-algorithm-lab",
+    "Step through these in the Algorithm Lab"
+   ]
+  ],
+  "names": [
+   [
+    "List `[a, b, c]`",
+    "Ordered collection. Instant read by index (`list[i]`), fast `push`/`pop` at the end.",
+    "choosing-the-right-structure"
+   ],
+   [
+    "Record `{ k: v }` (Hash Map)",
+    "Key → value lookup. Great for frequency counts, grouping, caching, and deduplication.",
+    "choosing-the-right-structure"
+   ],
+   [
+    "Stack (LIFO)",
+    "Last in, first out (`push` + `pop`). Perfect for undo history, nested brackets, DFS, and e",
+    "choosing-the-right-structure"
+   ],
+   [
+    "Queue (FIFO)",
+    "First in, first out (`push` + `remove(0)`). Perfect for BFS shortest path, task scheduling",
+    "choosing-the-right-structure"
+   ],
+   [
+    "Linked List",
+    "Nodes `{ value, next }` chained together. Instant insert/delete at the head.",
+    "choosing-the-right-structure"
+   ],
+   [
+    "Heap / Priority Queue",
+    "Always hands you the smallest (or largest) item quickly — powers Dijkstra and scheduling.",
+    "choosing-the-right-structure"
+   ]
+  ]
+ },
+ {
+  "section": "learn",
+  "slug": "dsa-trees-graphs",
+  "href": "/learn/dsa-trees-graphs",
+  "title": "Recursion, trees & graphs",
+  "summary": "Learn how recursion really works, traverse binary trees, and solve graph problems with BFS, DFS, Dijkstra, Union-Find, and Topological Sort.",
+  "level": "Hard",
+  "minutes": 25,
+  "order": 15,
+  "label": "15. Recursion, trees & graphs",
+  "demo": "",
+  "headings": [
+   [
+    "how-recursion-works-two-rules",
+    "How recursion works (two rules!)"
+   ],
+   [
+    "trees-the-3-classic-traversals",
+    "Trees & the 3 classic traversals"
+   ],
+   [
+    "graphs-bfs-vs-dfs",
+    "Graphs: BFS vs DFS"
+   ],
+   [
+    "beyond-basics-advanced-graph-tree-tools",
+    "Beyond basics: advanced graph & tree tools"
+   ],
+   [
+    "step-through-these-in-the-algorithm-lab",
+    "Step through these in the Algorithm Lab"
+   ]
+  ],
+  "names": [
+   [
+    "Pre-order",
+    "Visit **root** first, then left, then right — great for cloning/saving a tree.",
+    "trees-the-3-classic-traversals"
+   ],
+   [
+    "In-order",
+    "Visit left, then **root**, then right — prints a Binary Search Tree in **sorted order**!",
+    "trees-the-3-classic-traversals"
+   ],
+   [
+    "Post-order",
+    "Visit left, then right, then **root** — great for deleting folders or evaluating expressio",
+    "trees-the-3-classic-traversals"
+   ]
+  ]
+ },
+ {
+  "section": "learn",
+  "slug": "dsa-dp-backtracking",
+  "href": "/learn/dsa-dp-backtracking",
+  "title": "Dynamic programming & backtracking",
+  "summary": "Solve optimization and puzzle problems systematically with bottom-up DP tables, Kadane's algorithm, backtracking (try, recurse, undo), and string/math techniques.",
+  "level": "Hard",
+  "minutes": 25,
+  "order": 16,
+  "label": "16. DP & backtracking",
+  "demo": "",
+  "headings": [
+   [
+    "dynamic-programming-dp-remember-don-t-recompute",
+    "Dynamic Programming (DP): remember, don't recompute"
+   ],
+   [
+    "kadane-s-algorithm-o-n-dp-in-4-lines",
+    "Kadane's algorithm (O(n) DP in 4 lines)"
+   ],
+   [
+    "backtracking-try-recurse-undo",
+    "Backtracking: try → recurse → undo"
+   ],
+   [
+    "recommended-practice-ladder-in-the-algorithm-lab",
+    "Recommended practice ladder in the Algorithm Lab"
+   ]
+  ],
+  "names": []
+ },
+ {
+  "section": "learn",
   "slug": "how-it-works",
   "href": "/learn/how-it-works",
   "title": "How a .qid program runs",

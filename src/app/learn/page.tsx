@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import { LearnRoadmap } from "@/components/learn-roadmap";
 
 export const metadata: Metadata = {
-  title: "Learn .qid — 0 to 100 interactive track",
+  title: "Learn .qid — 0 to 100 + DSA track",
   description:
-    "Twelve hands-on lessons from absolute zero (no coding experience needed) to building full apps, algorithms, and Quinland desktop shells in .qid.",
+    "Sixteen hands-on lessons from absolute zero (no coding needed) through building full apps and Quinland shells, plus a complete DSA & logic-solving track.",
   alternates: { canonical: "/learn" },
 };
 
@@ -14,7 +14,7 @@ export default function LearnPage() {
       <header className="mb-8 space-y-3">
         <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Learn .qid</h1>
         <p className="max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
-          Twelve lessons taking you from <strong className="font-medium text-foreground">0 to 100</strong> — starting with what a variable is (no prior coding needed), through loops, decisions, layouts, state, and debugging, up to a complete Focus &amp; Habit Tracker and Quinland desktop shells. Every example runs live in the page.
+          Sixteen lessons taking you from <strong className="font-medium text-foreground">0 to 100+</strong> — from what a variable is (no prior coding needed), through layouts, state, debugging, and a full capstone app, into <strong className="font-medium text-foreground">DSA &amp; logic solving</strong> (Big-O, stacks, sliding window, BFS/DFS, DP, and backtracking). Every example runs live in the page.
         </p>
       </header>
       <LearnRoadmap />

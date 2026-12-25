@@ -1,10 +1,10 @@
 // Made by scripts/knowledge.mjs. Do not edit by hand.
 export const KNOWLEDGE_STATS = {
  "complete": {
-  "bytes": 270523,
-  "lines": 5785,
-  "words": 35758,
-  "tokens": 67572
+  "bytes": 293529,
+  "lines": 6281,
+  "words": 38712,
+  "tokens": 73295
  },
  "cheatsheet": {
   "bytes": 17392,
@@ -12,7 +12,7 @@ export const KNOWLEDGE_STATS = {
   "words": 2336,
   "tokens": 4332
  },
- "docPages": 32,
+ "docPages": 36,
  "programs": 31,
  "tags": 27,
  "icons": 3967
