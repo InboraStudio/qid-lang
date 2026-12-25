@@ -44,6 +44,8 @@ fn total(list) {
 
 Use `and`, `or` and `not`. `a ?? b` is `b` when `a` is nil, and `a?.name` is nil when `a` is.
 
+Need `switch`/`case`? `.qid` uses `else if` chains or record lookup tables (`{ ok: "Done", err: "Failed" }[status] ?? "Unknown"`). See the full [Control flow reference](/reference/control-flow) for every branching and loop pattern.
+
 ## Lists
 
 ```qid live lists.qid

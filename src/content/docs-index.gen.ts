@@ -1074,8 +1074,8 @@ export const DOC_INDEX: DocMeta[] = [
     "Operators"
    ],
    [
-    "in-the-middle-of-tags",
-    "In the middle of tags"
+    "logical-tags-in-the-middle-of-markup",
+    "Logical tags in the middle of markup"
    ]
   ],
   "names": [
@@ -1186,7 +1186,7 @@ export const DOC_INDEX: DocMeta[] = [
    ],
    [
     "nil",
-    "nothing",
+    "nothing (also written `null`)",
     "values"
    ],
    [
@@ -1195,7 +1195,7 @@ export const DOC_INDEX: DocMeta[] = [
     "values"
    ],
    [
-    "200ms, 1.5s",
+    "200ms, 1.5s, 2min",
     "times. They are numbers, in thousandths of a second",
     "values"
    ],
@@ -1226,93 +1226,93 @@ export const DOC_INDEX: DocMeta[] = [
    ],
    [
     "x += 1",
-    "also `-=`, `*=` and `/=`",
+    "also `-=`, `*=`, `/=`, `%=`, `x++`, and `x--`",
     "statements"
    ],
    [
     "if a { } else if b { } else { }",
-    "choose",
+    "choose between branches (see Control flow for switch/case patterns)",
     "statements"
    ],
    [
     "for x in list { }",
-    "go through a list. `for x, i in list` also gives the number",
+    "go through a list. `for x, i in list` also gives the 0-based index",
     "statements"
    ],
    [
     "while a { }",
-    "as long as it is true",
+    "repeat as long as `a` is true",
     "statements"
    ],
    [
     "break, continue",
-    "leave the loop, or go on with the next round",
+    "leave the loop, or skip to the next round",
     "statements"
    ],
    [
     "return value",
-    "the answer of a function",
+    "return the answer of a function",
     "statements"
    ],
    [
     "after 200ms { }",
-    "do this later, once",
+    "run this block later, once",
     "statements"
    ],
    [
     "+ - * / %",
-    "sums. `+` also joins texts and lists. `%` is never negative for a positive divisor",
+    "arithmetic. `+` also joins texts and lists. `%` is never negative for a positive divisor",
     "operators"
    ],
    [
     "== != < > <= >=",
-    "compare. Lists and records are equal when what is in them is",
+    "compare. Lists and records are equal when their contents match",
     "operators"
    ],
    [
     "and, or, not",
-    "`&&`, `||` and `!` mean the same",
+    "logical operators. `&&`, `||` and `!` mean the same",
     "operators"
    ],
    [
     "a ? b : c",
-    "`b` when `a` is true, otherwise `c`",
+    "ternary: `b` when `a` is true, otherwise `c`",
     "operators"
    ],
    [
     "a ?? b",
-    "`b` when `a` is nil",
+    "null-coalescing: `b` when `a` is `nil`",
     "operators"
    ],
    [
     "a?.b",
-    "nil when `a` is nil, instead of a mistake",
+    "optional chaining: `nil` when `a` is `nil`, instead of an error",
     "operators"
    ],
    [
     "list[0], list[-1]",
-    "the first, and the last. nil when there is no such number",
+    "the first, and the last. `nil` when out of bounds",
     "operators"
    ],
    [
     "words {value} words",
-    "text on the screen",
-    "in-the-middle-of-tags"
+    "interpolated text on the screen",
+    "logical-tags-in-the-middle-of-markup"
    ],
    [
     "<if when={a}>",
     "shows what is inside when `a` is true. `<else-if when={b}>` and `<else>` can follow",
-    "in-the-middle-of-tags"
+    "logical-tags-in-the-middle-of-markup"
    ],
    [
     "<each x in list key={x.id}>",
-    "once for every item. `<each x, i in list>` also gives the number",
-    "in-the-middle-of-tags"
+    "repeats once per item. `<each x, i in list>` also gives the index",
+    "logical-tags-in-the-middle-of-markup"
    ],
    [
     "<slot />",
-    "where the contents of a component go",
-    "in-the-middle-of-tags"
+    "where the children passed to a component are inserted",
+    "logical-tags-in-the-middle-of-markup"
    ]
   ]
  },
@@ -1320,160 +1320,170 @@ export const DOC_INDEX: DocMeta[] = [
   "section": "reference",
   "slug": "nodes",
   "href": "/reference/nodes",
-  "title": "Tags",
-  "summary": "Everything that can stand between < and >.",
+  "title": "Tags and logical tags",
+  "summary": "Every tag that can stand between < and > — layout containers, display elements, interactive controls, outer shells, and logical tags (<if>, <else-if>, <else>, <each>, <slot>).",
   "level": "",
   "minutes": 0,
   "order": 3,
-  "label": "Tags",
+  "label": "Tags & Logical Tags",
   "demo": "",
   "headings": [
    [
-    "that-hold-others",
-    "That hold others"
+    "layout-tags",
+    "Layout tags"
    ],
    [
-    "that-show-something",
-    "That show something"
+    "display-tags",
+    "Display tags"
    ],
    [
-    "that-you-use",
-    "That you use"
+    "interactive-control-tags",
+    "Interactive control tags"
    ],
    [
-    "the-outer-ones",
-    "The outer ones"
+    "outer-shell-tags",
+    "Outer shell tags"
    ],
    [
-    "that-decide",
-    "That decide"
+    "logical-tags",
+    "Logical tags"
    ]
   ],
   "names": [
    [
     "row",
-    "next to each other. `gap`, `align`, `justify`, `wrap`",
-    "that-hold-others"
+    "Places children side by side from left to right. Supports `gap`, `align`, `justify`, and `",
+    "layout-tags"
    ],
    [
     "col",
-    "below each other. `gap`, `align`, `justify`",
-    "that-hold-others"
+    "Stacks children vertically from top to bottom. Supports `gap`, `align`, and `justify`",
+    "layout-tags"
    ],
    [
     "box",
-    "on top of each other. Each goes to its `place`",
-    "that-hold-others"
+    "Layers children on top of each other (stack/overlay). Each child positions itself using `p",
+    "layout-tags"
    ],
    [
     "grid",
-    "`columns={3}`, with `gap`",
-    "that-hold-others"
+    "Arranges children in equal-width columns. Set `columns={3}` and `gap={12}`",
+    "layout-tags"
    ],
    [
     "scroll",
-    "a column that can be longer than its room. `scroll-to` brings something into view",
-    "that-hold-others"
-   ],
-   [
-    "text",
-    "words. `size`, `weight`, `font`, `lines`, `text-align`, `line-height`, `tracking`",
-    "that-show-something"
-   ],
-   [
-    "icon",
-    "`name` from Material Symbols, `filled`, `size`",
-    "that-show-something"
-   ],
-   [
-    "image",
-    "`src` is a file next to the program or a picture the desktop gives you. `fit`",
-    "that-show-something"
-   ],
-   [
-    "progress",
-    "a bar. `value`, `min`, `max`, `track`, and `wave={3}` for a wave",
-    "that-show-something"
-   ],
-   [
-    "ring",
-    "the same in a circle. `thickness`, `from` and `sweep` in degrees",
-    "that-show-something"
-   ],
-   [
-    "graph",
-    "a line through a list of `values`. `min`, `max`",
-    "that-show-something"
-   ],
-   [
-    "divider",
-    "a thin line",
-    "that-show-something"
+    "A vertical column that scrolls when its content is taller than its room. Supports `gap`, `",
+    "layout-tags"
    ],
    [
     "spacer",
-    "takes the room that is left",
-    "that-show-something"
+    "An invisible flexible gap that pushes siblings apart inside a `row` or `col`",
+    "layout-tags"
+   ],
+   [
+    "text",
+    "Words on screen. Supports `size`, `weight`, `font`, `lines`, `text-align`, `line-height`, ",
+    "display-tags"
+   ],
+   [
+    "icon",
+    "Material Symbols vector icon. Set `name`, optional `filled`, `size`, and `color`. See [Ico",
+    "display-tags"
+   ],
+   [
+    "image",
+    "Bitmap image from a local file (`src=\"photo.png\"`) or a desktop image source (`music.pictu",
+    "display-tags"
+   ],
+   [
+    "progress",
+    "Linear progress bar between `min` and `max` showing `value`. Supports `track` color and `w",
+    "display-tags"
+   ],
+   [
+    "ring",
+    "Circular progress gauge. Supports `value`, `min`, `max`, `thickness`, `track`, `from`, and",
+    "display-tags"
+   ],
+   [
+    "graph",
+    "Line chart drawn across a list of numbers in `values`. Supports `min`, `max`, and `color`",
+    "display-tags"
+   ],
+   [
+    "divider",
+    "A thin horizontal (or vertical inside a `row`) separator line. Style with `color` or `back",
+    "display-tags"
    ],
    [
     "corner",
-    "an inside corner: `<corner place=\"top-left\" size={24} color={surface} />` makes the screen",
-    "that-show-something"
+    "An inverted rounded corner cutout: `<corner place=\"top-left\" size={24} color={surface} />`",
+    "display-tags"
    ],
    [
     "preview",
-    "a live window, small: `<preview window={w.id} />`. In Quinland",
-    "that-show-something"
+    "A live thumbnail of another desktop window: `<preview window={w.id} />`. Used inside Quinl",
+    "display-tags"
    ],
    [
     "button",
-    "reacts to the pointer and to Enter. Its contents can be anything",
-    "that-you-use"
+    "Clickable container that also responds to Enter when focused. Holds any children (text, ic",
+    "interactive-control-tags"
    ],
    [
     "input",
-    "a line of text. `bind` or `value`, `placeholder`, `password`, `autofocus`, `select`",
-    "that-you-use"
+    "Single-line text field. Supports `bind` or `value`, `placeholder`/`hint`, `password`, `aut",
+    "interactive-control-tags"
    ],
    [
     "slider",
-    "`bind` or `value`, `min`, `max`, `step`",
-    "that-you-use"
+    "Numeric range drag control. Supports `bind` or `value`, `min`, `max`, `step`, `track`, `di",
+    "interactive-control-tags"
    ],
    [
     "toggle",
-    "a switch. `bind` or `value`",
-    "that-you-use"
+    "Boolean on/off switch. Supports `bind` or `value`, `disabled`, and `on-change`",
+    "interactive-control-tags"
    ],
    [
     "window",
-    "an ordinary window. `title`, `width`, `height`, and in a shell also `open` and `floating`",
-    "the-outer-ones"
+    "Standard application window. Takes `title`, `width`, `height`. Inside a `shell`, also supp",
+    "outer-shell-tags"
    ],
    [
     "surface",
-    "a panel of a shell. `edge`, `reserve`, `margin`, `layer`, `open`, `focus`, `glass`",
-    "the-outer-ones"
+    "Desktop panel/overlay in a `shell`. Takes `edge` (`top`, `bottom`, `left`, `right`, `none`",
+    "outer-shell-tags"
    ],
    [
     "popover",
-    "a panel that belongs to the tag it is written in. `open`, and `side` says where it goes",
-    "the-outer-ones"
+    "Floating panel anchored to the tag it lives inside. Takes `open` and `side` (`above`, `bel",
+    "outer-shell-tags"
    ],
    [
-    "if, else-if, else",
-    "`when` says whether what is inside is there",
-    "that-decide"
+    "if",
+    "Renders its children only when `when={condition}` is true. (`cond` and `test` also work as",
+    "logical-tags"
+   ],
+   [
+    "else-if",
+    "Must immediately follow `<if>` or another `<else-if>`. Renders when all earlier branches w",
+    "logical-tags"
+   ],
+   [
+    "else",
+    "Must immediately follow `<if>` or `<else-if>`. Takes no condition and renders when every e",
+    "logical-tags"
    ],
    [
     "each",
-    "`<each x in list key={x.id}>`",
-    "that-decide"
+    "Loops over a list: `<each item in list key={item.id}>`. Add a second name for the 0-based ",
+    "logical-tags"
    ],
    [
     "slot",
-    "the place for the contents of a component",
-    "that-decide"
+    "Placeholder inside a `component` where the caller's child tags are inserted",
+    "logical-tags"
    ]
   ]
  },
@@ -1482,405 +1492,567 @@ export const DOC_INDEX: DocMeta[] = [
   "slug": "properties",
   "href": "/reference/properties",
   "title": "Properties",
-  "summary": "Every property a tag or a style can have.",
+  "summary": "Every design, layout, spacing, border, shadow, typography, control, panel and motion property a tag or style can have — with live playgrounds.",
   "level": "",
   "minutes": 0,
   "order": 4,
-  "label": "Properties",
+  "label": "Design Properties",
   "demo": "",
   "headings": [
    [
-    "size-and-room",
-    "Size and room"
+    "size-and-spacing",
+    "Size and spacing"
    ],
    [
-    "place",
-    "Place"
+    "alignment-and-placement",
+    "Alignment and placement"
    ],
    [
-    "looks",
-    "Looks"
+    "surface-looks-and-transforms",
+    "Surface looks and transforms"
    ],
    [
-    "text-and-icons",
-    "Text and icons"
+    "typography-and-icons",
+    "Typography and icons"
    ],
    [
-    "pictures-and-controls",
-    "Pictures and controls"
+    "media-and-controls",
+    "Media and controls"
    ],
    [
-    "panels-and-windows",
-    "Panels and windows"
+    "panels-windows-and-glass",
+    "Panels, windows and glass"
    ],
    [
-    "motion",
-    "Motion"
+    "motion-properties",
+    "Motion properties"
    ],
    [
-    "for-the-language",
-    "For the language"
+    "language-attributes",
+    "Language attributes"
    ],
    [
-    "other-spellings",
-    "Other spellings"
+    "property-aliases",
+    "Property aliases"
    ]
   ],
   "names": [
    [
     "width, height",
-    "pixels, `\"50%\"`, `\"fill\"` or `\"auto\"`",
-    "size-and-room"
+    "Fixed pixels (`120`), percentage (`\"50%\"`), `\"fill\"` (match parent), or `\"auto\"` (fit cont",
+    "size-and-spacing"
    ],
    [
     "min-width, max-width",
-    "the least and the most",
-    "size-and-room"
+    "Minimum and maximum width bounds (`px`, `\"%\"`, `\"fill\"`, or `\"auto\"`)",
+    "size-and-spacing"
    ],
    [
     "min-height, max-height",
-    "the same for the height",
-    "size-and-room"
+    "Minimum and maximum height bounds (`px`, `\"%\"`, `\"fill\"`, or `\"auto\"`)",
+    "size-and-spacing"
    ],
    [
     "grow",
-    "takes its share of the room that is left: `1`, or `2` for twice as much",
-    "size-and-room"
+    "Flex share of remaining space inside a `row` or `col`. `grow={1}` fills leftover space; `g",
+    "size-and-spacing"
    ],
    [
     "padding",
-    "the room inside. One to four numbers: top, right, bottom, left",
-    "size-and-room"
+    "Inner space between a tag's edge and its children. 1 to 4 numbers: `all`, `vertical horizo",
+    "size-and-spacing"
    ],
    [
     "margin",
-    "the room around it, in the same order",
-    "size-and-room"
+    "Outer space around a tag, using the same 1-to-4 number order as `padding`",
+    "size-and-spacing"
    ],
    [
     "gap",
-    "the room between the things in a row, col or grid",
-    "size-and-room"
+    "Space between neighboring children inside a `row`, `col`, `grid`, or `scroll`",
+    "size-and-spacing"
    ],
    [
     "align",
-    "across the row or column: `start`, `center`, `end`, `stretch`",
-    "place"
+    "Cross-axis alignment inside `row` or `col`: `start`, `center`, `end`, `stretch`",
+    "alignment-and-placement"
    ],
    [
     "justify",
-    "along it: `start`, `center`, `end`, `between`, `around`",
-    "place"
+    "Main-axis distribution inside `row` or `col`: `start`, `center`, `end`, `between`, `around",
+    "alignment-and-placement"
    ],
    [
     "place",
-    "in a box: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `botto",
-    "place"
+    "Anchor position inside a `box` (9-point grid): `top-left`, `top`, `top-right`, `left`, `ce",
+    "alignment-and-placement"
    ],
    [
     "columns",
-    "how many columns a grid has",
-    "place"
+    "Number of equal-width columns inside a `grid`",
+    "alignment-and-placement"
    ],
    [
     "wrap",
-    "a row that goes on below when it is full",
-    "place"
+    "Boolean on `row`. Lets items wrap onto new lines when a row fills up",
+    "alignment-and-placement"
    ],
    [
     "x, y",
-    "moves the tag this many pixels from its place, without moving the others",
-    "place"
+    "Visual offset in pixels from the tag's laid-out position, without pushing siblings around",
+    "alignment-and-placement"
    ],
    [
     "background",
-    "a colour or a `gradient(...)`",
-    "looks"
+    "Solid color token (`surface-low`), hex (`#1e1e24`), `rgba(...)`, or `gradient(angle, c1, c",
+    "surface-looks-and-transforms"
    ],
    [
     "color",
-    "of the text and icons inside",
-    "looks"
+    "Text and icon color, inherited by child tags unless overridden",
+    "surface-looks-and-transforms"
    ],
    [
     "opacity",
-    "`0` for invisible, `1` for solid",
-    "looks"
+    "Transparency from `0` (invisible) to `1` (fully solid). Values outside `0..1` are clamped",
+    "surface-looks-and-transforms"
    ],
    [
     "radius",
-    "how round the corners are. One to four numbers from the top left, or `\"full\"`",
-    "looks"
+    "Corner rounding in pixels (1 to 4 values, clockwise from top-left) or `\"full\"` for pills a",
+    "surface-looks-and-transforms"
    ],
    [
     "border",
-    "`border={outline}`, or with a thickness first: `border=\"2 outline\"`",
-    "looks"
+    "1px outline with `border={outline}`, width + color with `border=\"2 outline\"`, or dynamic s",
+    "surface-looks-and-transforms"
    ],
    [
     "shadow",
-    "`none`, `control`, `card`, `popup`, `window`",
-    "looks"
+    "Drop shadow preset: `none`, `control`, `card`, `popup`, `window`",
+    "surface-looks-and-transforms"
    ],
    [
     "shape",
-    "`cookie`, `cookie9`, `cookie7`, `cookie6`, `cookie4`, `flower`, `clover`, `pentagon`, `hex",
-    "looks"
+    "Expressive clip mask: `none`, `cookie`, `cookie9`, `cookie7`, `cookie6`, `cookie4`, `flowe",
+    "surface-looks-and-transforms"
    ],
    [
     "clip",
-    "cuts off what sticks out",
-    "looks"
+    "Boolean. Clips any child content that sticks out past the tag's rounded rect or border",
+    "surface-looks-and-transforms"
    ],
    [
     "scale",
-    "`1` is its own size",
-    "looks"
+    "Uniform scale multiplier around the center (`1` = normal size, `0.96` = subtle press feedb",
+    "surface-looks-and-transforms"
    ],
    [
     "rotate",
-    "degrees, around the middle of the tag",
-    "looks"
+    "Rotation in degrees around the center of the tag",
+    "surface-looks-and-transforms"
    ],
    [
     "visible",
-    "`{false}` hides it, and it takes no room",
-    "looks"
+    "Boolean. `{false}` hides the tag completely and removes it from layout space",
+    "surface-looks-and-transforms"
    ],
    [
     "cursor",
-    "`arrow`, `hand`, `text`, `grab`, `move`",
-    "looks"
+    "Pointer cursor on hover: `arrow`, `hand`, `text`, `grab`, `move`",
+    "surface-looks-and-transforms"
    ],
    [
     "class",
-    "the names of the styles to use",
-    "looks"
+    "Space-separated style names: `class=\"btn primary\"` (later style wins; inline props win ove",
+    "surface-looks-and-transforms"
    ],
    [
     "size",
-    "in pixels, for text and icons",
-    "text-and-icons"
+    "Font or icon size in pixels (`size={14}`)",
+    "typography-and-icons"
    ],
    [
     "weight",
-    "`normal`, `medium`, `semibold`, `bold`, `extrabold`",
-    "text-and-icons"
+    "Named weight (`normal` = 400, `medium` = 500, `semibold` = 600, `bold` = 700, `extrabold` ",
+    "typography-and-icons"
    ],
    [
     "font",
-    "`ui`, or `mono` where every letter is as wide",
-    "text-and-icons"
+    "Font family: `ui` (proportional default) or `mono` (fixed-width, ideal for code, counters,",
+    "typography-and-icons"
    ],
    [
     "lines",
-    "the most lines. What does not fit ends in dots",
-    "text-and-icons"
+    "Maximum visible lines on `<text>`. Overflow ends in an ellipsis (`...`)",
+    "typography-and-icons"
    ],
    [
     "text-align",
-    "`start`, `center`, `end`",
-    "text-and-icons"
+    "Horizontal alignment of multi-line text: `start`, `center`, `end`",
+    "typography-and-icons"
    ],
    [
     "line-height",
-    "the height of a line",
-    "text-and-icons"
+    "Height of each text line in pixels",
+    "typography-and-icons"
    ],
    [
     "tracking",
-    "extra room between letters",
-    "text-and-icons"
+    "Extra letter spacing in pixels",
+    "typography-and-icons"
    ],
    [
     "text",
-    "the words, instead of writing them between the tags",
-    "text-and-icons"
+    "Text string passed as an attribute instead of between `<text>...</text>`",
+    "typography-and-icons"
    ],
    [
     "name",
-    "which icon",
-    "text-and-icons"
+    "Material Symbols icon name (for `<icon />`), using dash-case like `\"settings\"` or `\"volume",
+    "typography-and-icons"
    ],
    [
     "filled",
-    "the solid form of an icon",
-    "text-and-icons"
+    "Boolean flag on `<icon />` to draw the solid filled glyph variant",
+    "typography-and-icons"
    ],
    [
     "src",
-    "the file, or a picture the desktop gives you",
-    "pictures-and-controls"
+    "File path next to the program, or a system image source (like `music.picture`)",
+    "media-and-controls"
    ],
    [
     "fit",
-    "`cover` fills and cuts off, `contain` shows all of it, `fill` stretches",
-    "pictures-and-controls"
+    "How an `<image>` fills its box: `cover` (fill & crop), `contain` (fit inside), `fill` (str",
+    "media-and-controls"
    ],
    [
     "value",
-    "what a control shows",
-    "pictures-and-controls"
+    "Current value displayed by `input`, `slider`, `toggle`, `progress`, or `ring`",
+    "media-and-controls"
    ],
    [
     "bind",
-    "ties a control to a state, in both directions",
-    "pictures-and-controls"
+    "Two-way binding between a state variable and `input`, `slider`, or `toggle`",
+    "media-and-controls"
    ],
    [
     "min, max, step",
-    "the range of a slider, and how far it jumps",
-    "pictures-and-controls"
+    "Range limits and snap step for `slider`, `progress`, `ring`, and `graph`",
+    "media-and-controls"
    ],
    [
     "track",
-    "the colour of the part that is not filled",
-    "pictures-and-controls"
+    "Unfilled background track color on `slider`, `progress`, or `ring`",
+    "media-and-controls"
    ],
    [
     "thickness",
-    "of a ring",
-    "pictures-and-controls"
+    "Stroke thickness in pixels on `<ring>`",
+    "media-and-controls"
    ],
    [
     "from, sweep",
-    "where a ring starts and how far it goes, in degrees",
-    "pictures-and-controls"
+    "Start angle and arc length in degrees on `<ring>` (e.g. `from={135} sweep={270}`)",
+    "media-and-controls"
    ],
    [
     "wave",
-    "the height of the wave in a progress bar",
-    "pictures-and-controls"
+    "Wave amplitude in pixels on `<progress>` (`wave={3}` for an animated wave bar)",
+    "media-and-controls"
    ],
    [
     "values",
-    "the numbers of a graph",
-    "pictures-and-controls"
+    "List of numeric samples plotted by `<graph>`",
+    "media-and-controls"
    ],
    [
     "placeholder, hint",
-    "what an empty input says",
-    "pictures-and-controls"
+    "Placeholder text shown inside an empty `<input>`",
+    "media-and-controls"
    ],
    [
     "password",
-    "shows dots",
-    "pictures-and-controls"
+    "Boolean on `<input>` that masks typed characters with dots",
+    "media-and-controls"
    ],
    [
     "autofocus",
-    "the input has the cursor when it appears",
-    "pictures-and-controls"
+    "Boolean on `<input>` that focuses the field immediately when it appears",
+    "media-and-controls"
    ],
    [
     "select",
-    "`\"all\"` selects its text, `\"name\"` leaves out the ending of a file name",
-    "pictures-and-controls"
+    "Auto-selection mode when an `<input>` focuses: `none`, `all`, or `name` (excludes file ext",
+    "media-and-controls"
    ],
    [
     "disabled",
-    "cannot be used",
-    "pictures-and-controls"
+    "Boolean that grays out a control and blocks interaction",
+    "media-and-controls"
    ],
    [
     "drag",
-    "makes a tag something you can pick up. The value goes to `on-drop`",
-    "pictures-and-controls"
+    "Marks a tag as draggable and sets the payload received as `event.value` in `on-drop`",
+    "media-and-controls"
    ],
    [
     "scroll-to",
-    "`{200}` puts that point at the top, `{[top, bottom]}` moves just far enough",
-    "pictures-and-controls"
+    "On `<scroll>`: `{y}` puts that offset at the top; `{[top, bottom]}` scrolls just enough to",
+    "media-and-controls"
    ],
    [
     "window",
-    "which window a preview shows",
-    "pictures-and-controls"
-   ],
-   [
-    "edge",
-    "`top`, `bottom`, `left`, `right`, or `none` for the middle",
-    "panels-and-windows"
-   ],
-   [
-    "reserve",
-    "keeps windows out of this many pixels",
-    "panels-and-windows"
-   ],
-   [
-    "layer",
-    "`background`, `bottom` below the windows, `top`, `overlay` above everything",
-    "panels-and-windows"
-   ],
-   [
-    "open",
-    "shows and hides it",
-    "panels-and-windows"
-   ],
-   [
-    "focus",
-    "the keyboard: `never`, `click`, `take`",
-    "panels-and-windows"
-   ],
-   [
-    "glass",
-    "blurs what is behind",
-    "panels-and-windows"
-   ],
-   [
-    "blur",
-    "how much",
-    "panels-and-windows"
-   ],
-   [
-    "side",
-    "where a popover goes: `above`, `below`, `left`, `right`",
-    "panels-and-windows"
+    "Window ID passed to `<preview window={w.id} />` in a Quinland shell",
+    "media-and-controls"
    ],
    [
     "title",
-    "of a window",
-    "panels-and-windows"
+    "Window title text on `<window>`",
+    "panels-windows-and-glass"
    ],
    [
     "floating",
-    "a window above the tiles",
-    "panels-and-windows"
+    "Boolean on a `<window>` inside a `shell` to float above tiled windows",
+    "panels-windows-and-glass"
    ],
    [
     "moves",
-    "a tag that drags its window along",
-    "panels-and-windows"
+    "Boolean marking a tag (like a custom titlebar) that drags its window when held",
+    "panels-windows-and-glass"
+   ],
+   [
+    "open",
+    "Boolean showing or hiding a `<surface>`, `<popover>`, or shell `<window>`",
+    "panels-windows-and-glass"
+   ],
+   [
+    "edge",
+    "Screen edge where a `<surface>` docks: `top`, `bottom`, `left`, `right`, or `none` (center",
+    "panels-windows-and-glass"
+   ],
+   [
+    "reserve",
+    "Space in pixels kept clear for a docked `<surface>` so tiled windows never slide underneat",
+    "panels-windows-and-glass"
+   ],
+   [
+    "layer",
+    "Stacking plane for a `<surface>`: `background`, `bottom`, `top`, or `overlay`",
+    "panels-windows-and-glass"
+   ],
+   [
+    "focus",
+    "Keyboard focus rule for a `<surface>`: `never`, `click`, or `take`",
+    "panels-windows-and-glass"
+   ],
+   [
+    "glass",
+    "Boolean that blurs what sits behind a `<surface>` or frosted panel",
+    "panels-windows-and-glass"
+   ],
+   [
+    "blur",
+    "Blur radius strength used with `glass`",
+    "panels-windows-and-glass"
+   ],
+   [
+    "side",
+    "Anchor direction for a `<popover>`: `above`, `below`, `left`, `right`",
+    "panels-windows-and-glass"
    ],
    [
     "animate",
-    "which properties move when they change, and how",
-    "motion"
+    "Transitions properties when they change: `\"width 400ms spring, background 200ms\"`",
+    "motion-properties"
    ],
    [
-    "enter, exit",
-    "how a tag comes and goes",
-    "motion"
+    "enter",
+    "Entrance animation when a tag or surface appears: `\"fade 200ms, slide-up 250ms emphasized\"",
+    "motion-properties"
+   ],
+   [
+    "exit",
+    "Exit animation when a tag or surface disappears: `\"fade 150ms, scale 150ms\"`",
+    "motion-properties"
    ],
    [
     "when",
-    "the condition of `if` and `else-if`",
-    "for-the-language"
+    "Condition expression for `<if>` and `<else-if>` (`cond` and `test` are accepted aliases)",
+    "language-attributes"
    ],
    [
     "in",
-    "the list of `each`, as in `<each x in list>`",
-    "for-the-language"
+    "List expression iterated by `<each x in list>`",
+    "language-attributes"
    ],
    [
     "key",
-    "tells the items of a list apart",
-    "for-the-language"
+    "Unique identity expression on `<each>` so animations and focus track the right item when l",
+    "language-attributes"
    ],
    [
     "id",
-    "a name for the tag, for yourself",
-    "for-the-language"
+    "Optional identifier name on a tag",
+    "language-attributes"
+   ],
+   [
+    "bg",
+    "Same as `background`",
+    "property-aliases"
+   ],
+   [
+    "w, h",
+    "Same as `width` and `height`",
+    "property-aliases"
+   ],
+   [
+    "font-size",
+    "Same as `size`",
+    "property-aliases"
+   ],
+   [
+    "font-weight",
+    "Same as `weight`",
+    "property-aliases"
+   ],
+   [
+    "font-family",
+    "Same as `font`",
+    "property-aliases"
+   ],
+   [
+    "border-radius, round",
+    "Same as `radius`",
+    "property-aliases"
+   ],
+   [
+    "space",
+    "Same as `gap`",
+    "property-aliases"
+   ],
+   [
+    "text-color",
+    "Same as `color`",
+    "property-aliases"
+   ],
+   [
+    "checked",
+    "Same as `value` (useful on `toggle`)",
+    "property-aliases"
+   ],
+   [
+    "cond, test",
+    "Same as `when` (on `<if>` and `<else-if>`)",
+    "property-aliases"
+   ]
+  ]
+ },
+ {
+  "section": "reference",
+  "slug": "control-flow",
+  "href": "/reference/control-flow",
+  "title": "Control flow",
+  "summary": "Complete guide to programming logic in .qid — if / else if / else, switch-case patterns, ternary, null-coalescing, for and while loops, break, continue, recursion, and list pipelines.",
+  "level": "",
+  "minutes": 0,
+  "order": 5,
+  "label": "Control Flow",
+  "demo": "",
+  "headings": [
+   [
+    "choosing-if-else-if-else",
+    "Choosing: if, else if, else"
+   ],
+   [
+    "switch-case-in-qid",
+    "Switch / case in .qid"
+   ],
+   [
+    "null-safety-and",
+    "Null safety: ?? and ?."
+   ],
+   [
+    "for-loops-and-range",
+    "for loops and range()"
+   ],
+   [
+    "while-loops-break-and-continue",
+    "while loops, break, and continue"
+   ],
+   [
+    "nested-loops-2d-grids",
+    "Nested loops & 2D grids"
+   ],
+   [
+    "functions-defaults-lambdas-recursion",
+    "Functions, defaults, lambdas & recursion"
+   ],
+   [
+    "reactive-control-flow-let-watch-every-after",
+    "Reactive control flow: let, watch, every, after"
+   ],
+   [
+    "limits-and-safety",
+    "Limits and safety"
+   ]
+  ],
+  "names": [
+   [
+    "a ?? b",
+    "Null-coalescing: evaluates to `b` when `a` is `nil`, otherwise `a`",
+    "null-safety-and"
+   ],
+   [
+    "a?.field",
+    "Safe field access: evaluates to `nil` when `a` is `nil` instead of raising an error",
+    "null-safety-and"
+   ],
+   [
+    "for x in list { }",
+    "Visits every item in `list`",
+    "for-loops-and-range"
+   ],
+   [
+    "for x, i in list { }",
+    "Visits every item along with its 0-based index `i`",
+    "for-loops-and-range"
+   ],
+   [
+    "range(n)",
+    "Builds `[0, 1, ..., n - 1]` (exclusive end)",
+    "for-loops-and-range"
+   ],
+   [
+    "range(a, b)",
+    "Builds `[a, a + 1, ..., b]` (both `a` and `b` are included!)",
+    "for-loops-and-range"
+   ],
+   [
+    "state count = 0",
+    "Mutable variable that triggers UI updates whenever assigned",
+    "reactive-control-flow-let-watch-every-after"
+   ],
+   [
+    "let doubled = count * 2",
+    "Derived value that automatically stays in sync (cannot be assigned directly)",
+    "reactive-control-flow-let-watch-every-after"
+   ],
+   [
+    "watch value { }",
+    "Runs automatically whenever `value` changes. Receives previous/new context in `event`",
+    "reactive-control-flow-let-watch-every-after"
+   ],
+   [
+    "every 1s { }",
+    "Repeats on a timer (`200ms`, `1s`, `1min` — times are milliseconds)",
+    "reactive-control-flow-let-watch-every-after"
+   ],
+   [
+    "after 400ms { }",
+    "Runs once after a delay (valid inside events, functions, `watch`, or `on`)",
+    "reactive-control-flow-let-watch-every-after"
    ]
   ]
  },
@@ -1892,7 +2064,7 @@ export const DOC_INDEX: DocMeta[] = [
   "summary": "What can happen to a tag, and what event holds when it does.",
   "level": "",
   "minutes": 0,
-  "order": 5,
+  "order": 6,
   "label": "Events",
   "demo": "",
   "headings": [
@@ -2029,7 +2201,7 @@ export const DOC_INDEX: DocMeta[] = [
   "summary": "The names that follow the wallpaper, in light and in dark, and how to make other colours.",
   "level": "",
   "minutes": 0,
-  "order": 6,
+  "order": 7,
   "label": "Colours",
   "demo": "",
   "headings": [
@@ -2143,7 +2315,7 @@ export const DOC_INDEX: DocMeta[] = [
   "summary": "Let a change move instead of jump, and say how things come and go.",
   "level": "",
   "minutes": 0,
-  "order": 7,
+  "order": 8,
   "label": "Motion",
   "demo": "",
   "headings": [
@@ -2268,14 +2440,48 @@ export const DOC_INDEX: DocMeta[] = [
   "slug": "icons",
   "href": "/reference/icons",
   "title": "Icons",
-  "summary": "All the icons of Material Symbols, by name.",
+  "summary": "Browse and search all 3,967 Material Symbols icons available in .qid, with live size preview, filled variants, categories, and interactive examples.",
   "level": "",
   "minutes": 0,
-  "order": 8,
+  "order": 9,
   "label": "Icons",
   "demo": "",
-  "headings": [],
-  "names": []
+  "headings": [
+   [
+    "properties",
+    "Properties"
+   ],
+   [
+    "live-icon-patterns",
+    "Live icon patterns"
+   ],
+   [
+    "browse-all-3-967-icons",
+    "Browse all 3,967 icons"
+   ]
+  ],
+  "names": [
+   [
+    "name",
+    "Dash-case icon name from the Material Symbols library below",
+    "properties"
+   ],
+   [
+    "filled",
+    "Boolean flag that switches from the outlined glyph to the solid filled glyph",
+    "properties"
+   ],
+   [
+    "size",
+    "Icon size in pixels (default inherits the surrounding text size)",
+    "properties"
+   ],
+   [
+    "color",
+    "Icon tint color — use theme tokens like `primary`, `error`, or `on-surface-variant`",
+    "properties"
+   ]
+  ]
  },
  {
   "section": "reference",
@@ -2285,7 +2491,7 @@ export const DOC_INDEX: DocMeta[] = [
   "summary": "What is there without writing it yourself, for numbers, texts, lists and the system.",
   "level": "",
   "minutes": 0,
-  "order": 9,
+  "order": 10,
   "label": "Functions",
   "demo": "",
   "headings": [
@@ -2611,7 +2817,7 @@ export const DOC_INDEX: DocMeta[] = [
   "summary": "What the desktop tells your program, and what your program can ask of it.",
   "level": "",
   "minutes": 0,
-  "order": 10,
+  "order": 11,
   "label": "The desktop",
   "demo": "",
   "headings": [
@@ -2839,7 +3045,7 @@ export const DOC_INDEX: DocMeta[] = [
   "summary": "Folders that keep themselves up to date, copying, the Trash and searching.",
   "level": "",
   "minutes": 0,
-  "order": 11,
+  "order": 12,
   "label": "Files",
   "demo": "",
   "headings": [
@@ -2985,7 +3191,7 @@ export const DOC_INDEX: DocMeta[] = [
   "summary": "What to type in the terminal.",
   "level": "",
   "minutes": 0,
-  "order": 12,
+  "order": 13,
   "label": "Commands",
   "demo": "",
   "headings": [

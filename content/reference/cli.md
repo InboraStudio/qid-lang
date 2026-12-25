@@ -1,7 +1,7 @@
 ---
 title: Commands
 summary: What to type in the terminal.
-order: 12
+order: 13
 ---
 ## qid
 

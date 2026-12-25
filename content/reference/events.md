@@ -1,7 +1,7 @@
 ---
 title: Events
 summary: What can happen to a tag, and what event holds when it does.
-order: 5
+order: 6
 ---
 An event takes code between braces: `on-click={ count += 1 }`. Inside it, `event` has what belongs to it.
 

@@ -1,7 +1,7 @@
 ---
 title: Files
 summary: Folders that keep themselves up to date, copying, the Trash and searching.
-order: 11
+order: 12
 ---
 These are for an `app`. A `shell` cannot read or change files. `~` is the home folder.
 

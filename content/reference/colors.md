@@ -1,7 +1,7 @@
 ---
 title: Colours
 summary: The names that follow the wallpaper, in light and in dark, and how to make other colours.
-order: 6
+order: 7
 ---
 Use these names and your program fits every wallpaper, in light and in dark. A new wallpaper changes them smoothly.
 

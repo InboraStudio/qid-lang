@@ -1,7 +1,7 @@
 ---
 title: Functions
 summary: What is there without writing it yourself, for numbers, texts, lists and the system.
-order: 9
+order: 10
 ---
 ## Numbers
 

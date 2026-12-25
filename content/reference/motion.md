@@ -1,7 +1,7 @@
 ---
 title: Motion
 summary: Let a change move instead of jump, and say how things come and go.
-order: 7
+order: 8
 ---
 ```qid part
 animate="width 400ms spring, background 200ms, layout 300ms emphasized"

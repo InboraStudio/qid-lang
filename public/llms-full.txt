@@ -604,6 +604,8 @@ fn total(list) {
 
 Use `and`, `or` and `not`. `a ?? b` is `b` when `a` is nil, and `a?.name` is nil when `a` is.
 
+Need `switch`/`case`? `.qid` uses `else if` chains or record lookup tables (`{ ok: "Done", err: "Failed" }[status] ?? "Unknown"`). See the full [Control flow reference](/reference/control-flow) for every branching and loop pattern.
+
 ## Lists
 
 ```qid live lists.qid
@@ -1486,12 +1488,13 @@ Everything the language has, sorted by what it is.
 New here? The [lessons](/learn) explain the same things step by step.
 
 - [Syntax](/reference/syntax): what a file can hold, statements, operators and literals.
-- [Tags](/reference/nodes): rows, texts, inputs, surfaces and the others.
-- [Properties](/reference/properties): sizes, looks, text, panels.
+- [Tags & Logical Tags](/reference/nodes): layout, display, controls, outer shells, and `<if>`, `<else-if>`, `<else>`, `<each>`, `<slot>`.
+- [Properties](/reference/properties): every design, layout, typography, control, panel and motion property with live playgrounds.
+- [Control flow](/reference/control-flow): `if`/`else if`/`else`, switch/case patterns, `for`, `while`, `break`, `continue`, recursion and list pipelines.
 - [Events](/reference/events): clicks, keys, dragging, and what `event` holds.
 - [Colours](/reference/colors): the names that follow the wallpaper, and how to make others.
 - [Motion](/reference/motion): `animate`, `enter`, `exit` and the curves.
-- [Icons](/reference/icons): search all of them.
+- [Icons](/reference/icons): search all 3,967 Material Symbols with categories, size preview and copy modes.
 - [Functions](/reference/builtins): numbers, texts, lists and the system.
 - [The desktop](/reference/desktop): time, windows, music, weather, and what you can ask for.
 - [Files](/reference/files): folders, copying, the Trash and searching.
@@ -1537,9 +1540,9 @@ on shortcut("super+e") { } | that key was pressed. In a shell
 12, 0.5 | numbers
 "text" | text. `"{n} files"` puts a value in it, and `{{` is a brace
 true, false | yes and no
-nil | nothing
+nil | nothing (also written `null`)
 #1e1e24, #1e1e24cc | colours, the second with how solid it is
-200ms, 1.5s | times. They are numbers, in thousandths of a second
+200ms, 1.5s, 2min | times. They are numbers, in thousandths of a second
 [1, 2, 3] | a list
 { name: "Ada", age: 36 } | a record
 x => x * 2 | a function without a name. `(a, b) => { ... }` for more
@@ -1554,253 +1557,1120 @@ Lists and records are values. Giving one to a function or another name makes a c
 ```list
 let x = 1 | a name for a value, inside this block
 x = 2,  list[0] = 2,  a.b = 2 | give a new value
-x += 1 | also `-=`, `*=` and `/=`
-if a { } else if b { } else { } | choose
-for x in list { } | go through a list. `for x, i in list` also gives the number
-while a { } | as long as it is true
-break, continue | leave the loop, or go on with the next round
-return value | the answer of a function
-after 200ms { } | do this later, once
+x += 1 | also `-=`, `*=`, `/=`, `%=`, `x++`, and `x--`
+if a { } else if b { } else { } | choose between branches (see Control flow for switch/case patterns)
+for x in list { } | go through a list. `for x, i in list` also gives the 0-based index
+while a { } | repeat as long as `a` is true
+break, continue | leave the loop, or skip to the next round
+return value | return the answer of a function
+after 200ms { } | run this block later, once
 ```
 
-A line is a statement. `;` separates several on one line.
+A line is a statement. `;` separates several on one line. For full examples of branching, loops, recursion, and switch/case dispatch tables, see [Control flow](/reference/control-flow).
 
 ## Operators
 
 ```list
-+ - * / % | sums. `+` also joins texts and lists. `%` is never negative for a positive divisor
-== != < > <= >= | compare. Lists and records are equal when what is in them is
-and, or, not | `&&`, `||` and `!` mean the same
-a ? b : c | `b` when `a` is true, otherwise `c`
-a ?? b | `b` when `a` is nil
-a?.b | nil when `a` is nil, instead of a mistake
-list[0], list[-1] | the first, and the last. nil when there is no such number
++ - * / % | arithmetic. `+` also joins texts and lists. `%` is never negative for a positive divisor
+== != < > <= >= | compare. Lists and records are equal when their contents match
+and, or, not | logical operators. `&&`, `||` and `!` mean the same
+a ? b : c | ternary: `b` when `a` is true, otherwise `c`
+a ?? b | null-coalescing: `b` when `a` is `nil`
+a?.b | optional chaining: `nil` when `a` is `nil`, instead of an error
+list[0], list[-1] | the first, and the last. `nil` when out of bounds
 ```
 
-## In the middle of tags
+## Logical tags in the middle of markup
 
 ```list
-words {value} words | text on the screen
+words {value} words | interpolated text on the screen
 <if when={a}> | shows what is inside when `a` is true. `<else-if when={b}>` and `<else>` can follow
-<each x in list key={x.id}> | once for every item. `<each x, i in list>` also gives the number
-<slot /> | where the contents of a component go
+<each x in list key={x.id}> | repeats once per item. `<each x, i in list>` also gives the index
+<slot /> | where the children passed to a component are inserted
 ```
 
-# Reference: Tags
+See [Tags & Logical Tags](/reference/nodes) for every visual and logical tag with interactive examples.
 
-Everything that can stand between < and >.
+# Reference: Tags and logical tags
 
-All tags take the size, look and motion [properties](/reference/properties). Listed here is what is special about each.
+Every tag that can stand between < and > — layout containers, display elements, interactive controls, outer shells, and logical tags (<if>, <else-if>, <else>, <each>, <slot>).
 
-## That hold others
+Every screen in `.qid` is a tree of tags between `<` and `>`. All tags accept the shared size, spacing, look, and motion [properties](/reference/properties) plus any [event](/reference/events) like `on-click`.
+
+There are 27 built-in tags, organized into five groups below: **Layout**, **Display**, **Controls**, **Outer shells**, and **Logical tags**.
+
+> tip: Any tag with no children can close itself with `/>`, like `<divider />` or `<icon name="home" />`. Tags you define yourself with `component Card() { ... }` start with a capital letter and are used the exact same way.
+
+## Layout tags
+
+These containers decide how child tags are arranged inside them.
 
 ```list
-row | next to each other. `gap`, `align`, `justify`, `wrap`
-col | below each other. `gap`, `align`, `justify`
-box | on top of each other. Each goes to its `place`
-grid | `columns={3}`, with `gap`
-scroll | a column that can be longer than its room. `scroll-to` brings something into view
+row | Places children side by side from left to right. Supports `gap`, `align`, `justify`, and `wrap`
+col | Stacks children vertically from top to bottom. Supports `gap`, `align`, and `justify`
+box | Layers children on top of each other (stack/overlay). Each child positions itself using `place`, `margin`, or `x`/`y`
+grid | Arranges children in equal-width columns. Set `columns={3}` and `gap={12}`
+scroll | A vertical column that scrolls when its content is taller than its room. Supports `gap`, `align`, `padding`, and `scroll-to`
+spacer | An invisible flexible gap that pushes siblings apart inside a `row` or `col`
 ```
 
-## That show something
+- Use **`row`** for toolbars, headers, badges, button groups, and horizontal forms. Add `wrap` when items should flow onto the next line instead of overflowing.
+- Use **`col`** for pages, cards, sidebars, and vertical forms.
+- Use **`box`** whenever two elements overlap: a badge on an icon, text centered over an image, a number inside a `<ring>`, or floating buttons anchored with `place="bottom-right"`.
+- Use **`grid`** for dashboards, galleries, icon grids, and calculators. Children automatically wrap to the next row every `columns` items.
+- Use **`scroll`** around long lists or articles. Give it a height (or `grow={1}`) inside a `col` with `height="fill"` so it knows where to clip and scroll.
+- Use **`spacer`** instead of manual margins when you want one item pinned to the left and another pinned to the right.
+
+```qid live layout-tags.qid
+app LayoutTags {
+    state mode = "row"
+    state cols = 3
+
+    <window title="Layout tags" width={620} height={320} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={18} gap={12}>
+            <row width="fill" gap={8} align="center">
+                <each m in ["row", "col", "box", "grid"] key={m}>
+                    <button class={mode == m ? "pill active" : "pill"} on-click={ mode = m }><text size={13}>{m}</text></button>
+                </each>
+                <spacer />
+                <if when={mode == "grid"}>
+                    <text size={12} color={on-surface-variant}>cols: {cols}</text>
+                    <button class="pill" on-click={ cols = cols == 4 ? 2 : cols + 1 }><text size={12}>+</text></button>
+                </if>
+            </row>
+            <box width="fill" grow={1} padding={14} radius={14} background={surface-low}>
+                <if when={mode == "row"}>
+                    <row width="fill" height="fill" gap={10} align="center">
+                        <box class="tile" grow={1} height={80}><text place="center">A (grow 1)</text></box>
+                        <box class="tile" width={120} height={110}><text place="center">B (120px)</text></box>
+                        <spacer />
+                        <box class="tile" width={90} height={64}><text place="center">C</text></box>
+                    </row>
+                </if>
+                <else-if when={mode == "col"}>
+                    <col width="fill" height="fill" gap={8}>
+                        <box class="tile" width="fill" height={44}><text place="center">Header</text></box>
+                        <box class="tile" width="fill" grow={1}><text place="center">Content (grow 1)</text></box>
+                        <box class="tile" width="fill" height={36}><text place="center">Footer</text></box>
+                    </col>
+                </else-if>
+                <else-if when={mode == "box"}>
+                    <box width="fill" height="fill" radius={12} background={surface-mid}>
+                        <text place="top-left" margin={12} size={12} color={on-surface-variant}>top-left</text>
+                        <text place="top-right" margin={12} size={12} color={on-surface-variant}>top-right</text>
+                        <box place="center" width={150} height={64} radius={16} background={primary-container}><text place="center" color={on-primary-container} weight="semibold">centered layer</text></box>
+                        <text place="bottom-left" margin={12} size={12} color={on-surface-variant}>bottom-left</text>
+                        <text place="bottom-right" margin={12} size={12} color={on-surface-variant}>bottom-right</text>
+                    </box>
+                </else-if>
+                <else>
+                    <grid width="fill" columns={cols} gap={8}>
+                        <each n in range(1, 6) key={n}>
+                            <box height={62} radius={10} background={primary-container}><text place="center" color={on-primary-container} weight="semibold">{n}</text></box>
+                        </each>
+                    </grid>
+                </else>
+            </box>
+        </col>
+    </window>
+}
+style pill { padding: 6 14; radius: full; background: surface-high; :hover { background: surface-highest } }
+style active { background: primary; color: on-primary; :hover { background: primary } }
+style tile { radius: 10; background: primary-container; color: on-primary-container }
+```
+
+### Scrolling lists with `scroll` and `scroll-to`
+
+Give `<scroll>` a bounded height (or `grow={1}` inside a filled `col`). Pass `scroll-to={y}` to jump that Y coordinate to the top, or `scroll-to={[top, bottom]}` to scroll just far enough to reveal that range.
+
+```qid live scroll-tag.qid
+app ScrollDemo {
+    state target = 0
+
+    <window title="Scroll" width={480} height={260} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={16} gap={10}>
+            <row gap={8}>
+                <button class="chip" on-click={ target = 0 }><text size={12}>Top</text></button>
+                <button class="chip" on-click={ target = 280 }><text size={12}>Middle</text></button>
+                <button class="chip" on-click={ target = 600 }><text size={12}>Bottom</text></button>
+            </row>
+            <scroll width="fill" grow={1} gap={6} scroll-to={target} padding={4}>
+                <each i in range(1, 18) key={i}>
+                    <row width="fill" padding="10 14" radius={10} background={surface-low} align="center">
+                        <text weight="medium">Item {i}</text>
+                        <spacer />
+                        <text size={12} color={on-surface-variant}>row #{i}</text>
+                    </row>
+                </each>
+            </scroll>
+        </col>
+    </window>
+}
+style chip { padding: 5 12; radius: full; background: surface-high; :hover { background: surface-highest } }
+```
+
+## Display tags
+
+These show text, icons, images, charts, dividers, and visual chrome.
 
 ```list
-text | words. `size`, `weight`, `font`, `lines`, `text-align`, `line-height`, `tracking`
-icon | `name` from Material Symbols, `filled`, `size`
-image | `src` is a file next to the program or a picture the desktop gives you. `fit`
-progress | a bar. `value`, `min`, `max`, `track`, and `wave={3}` for a wave
-ring | the same in a circle. `thickness`, `from` and `sweep` in degrees
-graph | a line through a list of `values`. `min`, `max`
-divider | a thin line
-spacer | takes the room that is left
-corner | an inside corner: `<corner place="top-left" size={24} color={surface} />` makes the screen look rounded below a bar
-preview | a live window, small: `<preview window={w.id} />`. In Quinland
+text | Words on screen. Supports `size`, `weight`, `font`, `lines`, `text-align`, `line-height`, `tracking`, and `text` attribute
+icon | Material Symbols vector icon. Set `name`, optional `filled`, `size`, and `color`. See [Icons](/reference/icons)
+image | Bitmap image from a local file (`src="photo.png"`) or a desktop image source (`music.picture`). Set `fit` to `cover`, `contain`, or `fill`
+progress | Linear progress bar between `min` and `max` showing `value`. Supports `track` color and `wave={3}` for a wavy fill
+ring | Circular progress gauge. Supports `value`, `min`, `max`, `thickness`, `track`, `from`, and `sweep` (degrees)
+graph | Line chart drawn across a list of numbers in `values`. Supports `min`, `max`, and `color`
+divider | A thin horizontal (or vertical inside a `row`) separator line. Style with `color` or `background`
+corner | An inverted rounded corner cutout: `<corner place="top-left" size={24} color={surface} />` for shell chrome
+preview | A live thumbnail of another desktop window: `<preview window={w.id} />`. Used inside Quinland shells
 ```
 
-## That you use
+- **`text`** can read its words either between the tags (`<text>Hello {name}</text>`) or from `text={label}`. Set `lines={1}` to truncate overflow with an ellipsis.
+- **`icon`** uses dash-case names from the 3,967-icon Material Symbols font (for example `"volume-up"` or `"arrow-forward"`).
+- **`ring`** defaults to a full 360° circle; pass `from={135}` and `sweep={270}` for a speedometer-style open arc!
+- **`graph`** takes any list of numbers (`values={[10, 42, 28, 70, 55]}`), ideal for CPU monitors, audio waveforms, and stock charts.
 
-```list
-button | reacts to the pointer and to Enter. Its contents can be anything
-input | a line of text. `bind` or `value`, `placeholder`, `password`, `autofocus`, `select`
-slider | `bind` or `value`, `min`, `max`, `step`
-toggle | a switch. `bind` or `value`
-```
+```qid live display-tags.qid
+app DisplayTags {
+    state pct = 64
+    state wave = 3
 
-```qid live tags.qid
-app Tags {
-    state words = "Type here"
-    state n = 40
-    state on = true
-
-    <window title="Tags" width={620} height={300} background={surface} color={on-surface}>
-        <row width="fill" height="fill" padding={24} gap={30} align="center">
-            <col gap={16} width={250}>
-                <input bind={words} width="fill" background={surface-low} radius={12} padding="10 14" />
-                <slider bind={n} max={100} width="fill" />
-                <progress value={n} max={100} width="fill" />
-                <progress value={n} max={100} width="fill" wave={3} />
-                <row gap={12} align="center"><toggle bind={on} /><text>{on ? "On" : "Off"}</text></row>
+    <window title="Display tags" width={620} height={280} background={surface} color={on-surface}>
+        <row width="fill" height="fill" padding={20} gap={24} align="center">
+            <col gap={14} width={220}>
+                <text size={18} weight="bold">Display tags</text>
+                <text size={13} color={on-surface-variant} lines={2}>Linear bars, wavy bars, dividers, icons and arcs.</text>
+                <divider />
+                <progress value={pct} max={100} width="fill" />
+                <progress value={pct} max={100} width="fill" wave={wave} />
+                <slider bind={pct} max={100} width="fill" />
+                <row gap={12} align="center">
+                    <icon name="home" size={20} />
+                    <icon name="favorite" filled size={20} color={error} />
+                    <icon name="bolt" filled size={20} color={primary} />
+                    <icon name="palette" size={20} color={tertiary} />
+                </row>
             </col>
-            <box width={120} height={120}><ring width={120} height={120} value={n} max={100} thickness={9} /><text place="center" size={24} weight="bold">{floor(n)}</text></box>
-            <col gap={12} grow={1}>
-                <graph values={range(24).map(i => 50 + sin(i * 30 + n * 4) * n / 2)} max={100} width="fill" height={90} />
-                <row gap={12}><icon name="home" /><icon name="favorite" filled /><icon name="settings" /></row>
+            <box width={118} height={118}>
+                <ring width={118} height={118} value={pct} max={100} thickness={10} from={135} sweep={270} />
+                <col place="center" align="center" gap={2}>
+                    <text size={24} weight="bold">{floor(pct)}%</text>
+                    <text size={11} color={on-surface-variant}>arc ring</text>
+                </col>
+            </box>
+            <col grow={1} gap={10}>
+                <text size={12} color={on-surface-variant}>graph</text>
+                <graph values={range(20).map(i => 50 + sin(i * 28 + pct * 3) * (pct * 0.42))} min={0} max={100} width="fill" height={110} />
+                <row gap={8}>
+                    <button class="tag-btn" on-click={ wave = wave == 0 ? 3 : 0 }><text size={12}>Wave: {wave == 0 ? "off" : "on"}</text></button>
+                    <button class="tag-btn" on-click={ pct = pct < 90 ? pct + 15 : 20 }><text size={12}>Step</text></button>
+                </row>
+            </col>
+        </row>
+    </window>
+}
+style tag-btn { padding: 5 12; radius: full; background: surface-high; :hover { background: surface-highest } }
+```
+
+## Interactive control tags
+
+Controls react to mouse clicks, dragging, typing, and keyboard shortcuts.
+
+```list
+button | Clickable container that also responds to Enter when focused. Holds any children (text, icons, rows, cards)
+input | Single-line text field. Supports `bind` or `value`, `placeholder`/`hint`, `password`, `autofocus`, `select` (`none`, `all`, `name`), `on-change`, `on-submit`
+slider | Numeric range drag control. Supports `bind` or `value`, `min`, `max`, `step`, `track`, `disabled`, and `on-change`
+toggle | Boolean on/off switch. Supports `bind` or `value`, `disabled`, and `on-change`
+```
+
+> note: `bind={stateVar}` creates a two-way link on `input`, `slider`, and `toggle` — user edits immediately update your state, and code updates to that state immediately move the control. Use `value={expr}` + `on-change={ ... }` instead when you want to validate or transform the value first.
+
+```qid live control-tags.qid
+app ControlTags {
+    state name = "Ada"
+    state secret = "demo"
+    state volume = 65
+    state muted = false
+    state count = 0
+
+    <window title="Controls" width={540} height={300} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={22} gap={14}>
+            <row width="fill" gap={12} align="center">
+                <text width={85} size={13} color={on-surface-variant}>input</text>
+                <input bind={name} grow={1} placeholder="Your name" padding="9 12" radius={10} background={surface-low} />
+            </row>
+            <row width="fill" gap={12} align="center">
+                <text width={85} size={13} color={on-surface-variant}>password</text>
+                <input bind={secret} password grow={1} padding="9 12" radius={10} background={surface-low} />
+            </row>
+            <row width="fill" gap={12} align="center">
+                <text width={85} size={13} color={on-surface-variant}>slider</text>
+                <slider bind={volume} min={0} max={100} step={5} disabled={muted} grow={1} />
+                <text width={44} font="mono" size={13}>{muted ? "--" : "{floor(volume)}%"}</text>
+            </row>
+            <row width="fill" gap={12} align="center">
+                <text width={85} size={13} color={on-surface-variant}>toggle</text>
+                <toggle bind={muted} />
+                <text size={13}>{muted ? "Muted" : "Sound on"}</text>
+                <spacer />
+                <button class="btn" on-click={ count += 1 }>
+                    <icon name="add" size={16} />
+                    <text size={13}>Clicked {count}</text>
+                </button>
+            </row>
+        </col>
+    </window>
+}
+style btn { padding: 8 14; gap: 6; radius: full; background: primary; color: on-primary; :pressed { scale: 0.96 } }
+```
+
+## Outer shell tags
+
+Every `.qid` file has one top-level `app` or `shell`. These tags define its windows, desktop panels, and popovers.
+
+```list
+window | Standard application window. Takes `title`, `width`, `height`. Inside a `shell`, also supports `open` and `floating`
+surface | Desktop panel/overlay in a `shell`. Takes `edge` (`top`, `bottom`, `left`, `right`, `none`), `reserve`, `margin`, `layer` (`background`, `bottom`, `top`, `overlay`), `open`, `focus` (`never`, `click`, `take`), `glass`, `blur`
+popover | Floating panel anchored to the tag it lives inside. Takes `open` and `side` (`above`, `below`, `left`, `right`), plus `on-dismiss`
+```
+
+- Inside an **`app`**, wrap your UI in `<window title="..." width={...} height={...}>`.
+- Inside a **`shell`** (Quinland), use `<surface>` for top bars, docks, wallpapers, notification centers, and overlays.
+- **`popover`** stays attached to its parent tag and automatically closes on Escape or outside click when you wire `on-dismiss={ menu = false }`.
+
+```qid live popover-tag.qid
+app PopoverDemo {
+    state open = false
+    state picked = "Default"
+
+    <window title="Popover" width={460} height={240} background={surface} color={on-surface}>
+        <col place="top" margin={28} align="center" gap={12}>
+            <box>
+                <button class="btn" on-click={ open = not open }>
+                    <text size={13}>Sort: {picked}</text>
+                    <icon name={open ? "expand-less" : "expand-more"} size={18} />
+                </button>
+                <popover open={open} side="below" on-dismiss={ open = false }>
+                    <col width={170} padding={6} gap={2} radius={12} background={surface-high} shadow="popup" border={outline-variant}>
+                        <each opt in ["Default", "Name", "Date", "Size"] key={opt}>
+                            <button class="item" width="fill" on-click={ picked = opt; open = false }>
+                                <text size={13}>{opt}</text>
+                                <spacer />
+                                <if when={picked == opt}><icon name="check" size={16} color={primary} /></if>
+                            </button>
+                        </each>
+                    </col>
+                </popover>
+            </box>
+            <text size={12} color={on-surface-variant}>Click the button to open a popover below it.</text>
+        </col>
+    </window>
+}
+style btn { padding: 8 14; gap: 6; radius: 10; background: surface-high; :hover { background: surface-highest } }
+style item { padding: 7 10; radius: 8; :hover { background: alpha(on-surface, 0.08) } }
+```
+
+## Logical tags
+
+Logical tags do not draw boxes themselves — they control **whether**, **how many times**, and **where** other tags appear in the UI tree.
+
+```list
+if | Renders its children only when `when={condition}` is true. (`cond` and `test` also work as aliases for `when`)
+else-if | Must immediately follow `<if>` or another `<else-if>`. Renders when all earlier branches were false and its own `when={...}` is true
+else | Must immediately follow `<if>` or `<else-if>`. Takes no condition and renders when every earlier branch was false
+each | Loops over a list: `<each item in list key={item.id}>`. Add a second name for the 0-based index: `<each item, i in list>`
+slot | Placeholder inside a `component` where the caller's child tags are inserted
+```
+
+### Conditional rendering: `<if>`, `<else-if>`, `<else>`
+
+Use `<if>`, `<else-if>`, and `<else>` as **sibling tags** inside the same parent. You can put one or several children inside each branch, and you can combine them with `enter` / `exit` motion on the children inside.
+
+> careful: `<else-if>` and `<else>` must come immediately after `<if>` (or another `<else-if>`) with no other tags between them. Also, a `component` must have exactly one outer tag — wrap `<if>` inside a `<box>` or `<col>` if a component needs to toggle its root content.
+
+```qid live logical-if.qid
+app LogicalIf {
+    state score = 78
+
+    <window title="If / else-if / else" width={520} height={240} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={22} gap={14}>
+            <row width="fill" gap={12} align="center">
+                <text width={90} size={13}>Score: {floor(score)}</text>
+                <slider bind={score} min={0} max={100} step={1} grow={1} />
+            </row>
+            <box width="fill" grow={1} radius={14} background={surface-low} padding={16}>
+                <if when={score >= 90}>
+                    <row place="center" gap={10} align="center">
+                        <icon name="star" filled size={24} color={primary} />
+                        <text size={18} weight="semibold" color={primary}>Grade A — Excellent</text>
+                    </row>
+                </if>
+                <else-if when={score >= 70}>
+                    <row place="center" gap={10} align="center">
+                        <icon name="thumb-up" filled size={22} color={tertiary} />
+                        <text size={18} weight="semibold">Grade B — Nice work</text>
+                    </row>
+                </else-if>
+                <else-if when={score >= 45}>
+                    <row place="center" gap={10} align="center">
+                        <icon name="trending-up" size={22} color={secondary} />
+                        <text size={18} weight="semibold">Grade C — Passing</text>
+                    </row>
+                </else-if>
+                <else>
+                    <row place="center" gap={10} align="center">
+                        <icon name="refresh" size={22} color={error} />
+                        <text size={18} weight="semibold" color={error}>Needs another try</text>
+                    </row>
+                </else>
+            </box>
+        </col>
+    </window>
+}
+```
+
+### Repeating lists: `<each>`
+
+`<each>` creates one copy of its children per element of a list. Use `item, i` when you need the position (starting at `0`), and **always give a stable `key`** (such as `key={item.id}`) for lists where items can be added, removed, or reordered.
+
+You can transform the list directly inside `in={...}` using `.filter()`, `.sort()`, or `.map()`, and pair `<each>` with `<if>` for an empty-state message:
+
+```qid live logical-each.qid
+app LogicalEach {
+    state filter = "all"
+    state tasks = [
+        { id: 1, title: "Write tags docs", done: true },
+        { id: 2, title: "Test live demos", done: false },
+        { id: 3, title: "Update icon search", done: false }
+    ]
+    let visible = filter == "done" ? tasks.filter(t => t.done) : filter == "open" ? tasks.filter(t => not t.done) : tasks
+
+    fn flip(id) {
+        tasks = tasks.map(t => t.id == id ? { id: t.id, title: t.title, done: not t.done } : t)
+    }
+
+    <window title="Each + filter + empty state" width={520} height={280} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={18} gap={12}>
+            <row gap={6} align="center">
+                <each f in ["all", "open", "done"] key={f}>
+                    <button class={filter == f ? "tab on" : "tab"} on-click={ filter = f }><text size={12}>{f}</text></button>
+                </each>
+                <spacer />
+                <text size={12} color={on-surface-variant}>{visible.length} shown</text>
+            </row>
+            <if when={visible.length == 0}>
+                <box width="fill" grow={1} radius={12} background={surface-low}>
+                    <text place="center" color={on-surface-variant}>Nothing in "{filter}".</text>
+                </box>
+            </if>
+            <else>
+                <col width="fill" gap={6}>
+                    <each item, i in visible key={item.id}>
+                        <button class="task" width="fill" on-click={ flip(item.id) } enter="fade 180ms" animate="layout 220ms emphasized">
+                            <icon name={item.done ? "check-circle" : "radio-button-unchecked"} filled={item.done} size={18} color={item.done ? primary : on-surface-variant} />
+                            <text size={14} color={item.done ? on-surface-variant : on-surface}>{i + 1}. {item.title}</text>
+                        </button>
+                    </each>
+                </col>
+            </else>
+        </col>
+    </window>
+}
+style tab { padding: 5 12; radius: full; background: surface-high }
+style on { background: on-surface; color: surface }
+style task { padding: 10 12; gap: 10; radius: 10; background: surface-low; align: center; justify: start; :hover { background: surface-mid } }
+```
+
+### Component projection: `<slot />`
+
+Inside a custom `component`, `<slot />` marks where any child tags written between `<MyCard>...</MyCard>` should be placed. It can only be used inside a `component` — putting `<slot />` directly in an `app` or `shell` is flagged as an error by the compiler.
+
+```qid live logical-slot.qid
+app LogicalSlot {
+    <window title="Slot demo" width={480} height={240} background={surface} color={on-surface}>
+        <col width="fill" padding={20} gap={12}>
+            <Panel title="Quick Tip" icon="lightbulb">
+                <text size={13} color={on-surface-variant}>Anything you place inside Panel appears at its slot.</text>
+            </Panel>
+            <Panel title="Actions" icon="bolt">
+                <row gap={8}>
+                    <button class="pill"><text size={12}>Run</text></button>
+                    <button class="pill"><text size={12}>Inspect</text></button>
+                </row>
+            </Panel>
+        </col>
+    </window>
+}
+
+component Panel(title, icon) {
+    <col width="fill" padding={14} gap={8} radius={14} background={surface-low} border={outline-variant}>
+        <row gap={8} align="center">
+            <icon name={icon} size={18} color={primary} />
+            <text size={14} weight="semibold">{title}</text>
+        </row>
+        <slot />
+    </col>
+}
+style pill { padding: 6 14; radius: full; background: primary-container; color: on-primary-container }
+```
+
+For programming logic outside tags — `if`/`else if`/`else` statements, `for`, `while`, `break`, `continue`, and switch/case patterns — see [Control flow](/reference/control-flow).
+
+# Reference: Properties
+
+Every design, layout, spacing, border, shadow, typography, control, panel and motion property a tag or style can have — with live playgrounds.
+
+Words go in quotes and expressions go in braces: `align="center"`, `gap={8}`, `background={surface-low}`. Boolean properties can stand alone as flags: `glass`, `filled`, `clip`, `wrap`, `disabled`, `password`, `autofocus`.
+
+> tip: Any property can be written directly on a tag OR inside a reusable `style name { ... }` block with `:hover`, `:pressed`, `:focus`, `:disabled`, and `:dropping` states. Inline properties on a tag always override styles.
+
+## Size and spacing
+
+```list
+width, height | Fixed pixels (`120`), percentage (`"50%"`), `"fill"` (match parent), or `"auto"` (fit content — the default)
+min-width, max-width | Minimum and maximum width bounds (`px`, `"%"`, `"fill"`, or `"auto"`)
+min-height, max-height | Minimum and maximum height bounds (`px`, `"%"`, `"fill"`, or `"auto"`)
+grow | Flex share of remaining space inside a `row` or `col`. `grow={1}` fills leftover space; `grow={2}` takes twice as much as `grow={1}`. Boolean `grow` means `1`
+padding | Inner space between a tag's edge and its children. 1 to 4 numbers: `all`, `vertical horizontal`, `top horizontal bottom`, or `top right bottom left`
+margin | Outer space around a tag, using the same 1-to-4 number order as `padding`
+gap | Space between neighboring children inside a `row`, `col`, `grid`, or `scroll`
+```
+
+Multi-value box shorthand works the same way for `padding`, `margin`, and `radius`:
+- **1 value**: `padding={16}` → 16 on all four sides
+- **2 values**: `padding="8 16"` → 8 top/bottom, 16 left/right
+- **3 values**: `padding="8 16 12"` → 8 top, 16 left/right, 12 bottom
+- **4 values**: `padding="6 12 18 24"` → top, right, bottom, left (clockwise)
+
+```qid live box-spacing.qid
+app BoxSpacing {
+    state pad = 16
+    state rad = 14
+    state bw = 2
+    state sh = "card"
+
+    <window title="Box model and surface design" width={650} height={300} background={surface} color={on-surface}>
+        <row width="fill" height="fill" padding={20} gap={22} align="center">
+            <box width={220} height={220} radius={14} background={surface-low} padding={18}>
+                <box width="fill" height="fill" padding={pad} radius={rad} shadow={sh} border={bw > 0 ? "{floor(bw)} primary" : "0 transparent"} background={surface-high} animate="radius 180ms emphasized, layout 150ms">
+                    <box width="fill" height="fill" radius={max(rad - 6, 4)} background={primary-container}>
+                        <text place="center" size={12} color={on-primary-container} weight="semibold">padding {floor(pad)}px</text>
+                    </box>
+                </box>
+            </box>
+            <col grow={1} gap={12}>
+                <row width="fill" gap={10} align="center"><text width={64} size={12} color={on-surface-variant}>padding</text><slider bind={pad} min={0} max={40} step={2} grow={1} /><text width={34} font="mono" size={12}>{floor(pad)}</text></row>
+                <row width="fill" gap={10} align="center"><text width={64} size={12} color={on-surface-variant}>radius</text><slider bind={rad} min={0} max={48} step={2} grow={1} /><text width={34} font="mono" size={12}>{floor(rad)}</text></row>
+                <row width="fill" gap={10} align="center"><text width={64} size={12} color={on-surface-variant}>border</text><slider bind={bw} min={0} max={8} step={1} grow={1} /><text width={34} font="mono" size={12}>{floor(bw)}px</text></row>
+                <row width="fill" gap={5} align="center">
+                    <text width={64} size={12} color={on-surface-variant}>shadow</text>
+                    <each s in ["none", "control", "card", "popup", "window"] key={s}>
+                        <button class={sh == s ? "opt active" : "opt"} on-click={ sh = s }><text size={11}>{s}</text></button>
+                    </each>
+                </row>
+            </col>
+        </row>
+    </window>
+}
+style opt { padding: 4 9; radius: full; background: surface-high }
+style active { background: primary; color: on-primary }
+```
+
+## Alignment and placement
+
+```list
+align | Cross-axis alignment inside `row` or `col`: `start`, `center`, `end`, `stretch`
+justify | Main-axis distribution inside `row` or `col`: `start`, `center`, `end`, `between`, `around`
+place | Anchor position inside a `box` (9-point grid): `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`
+columns | Number of equal-width columns inside a `grid`
+wrap | Boolean on `row`. Lets items wrap onto new lines when a row fills up
+x, y | Visual offset in pixels from the tag's laid-out position, without pushing siblings around
+```
+
+- Remember the axis rule: inside a **`row`**, `justify` moves left↔right and `align` moves top↕bottom. Inside a **`col`**, `justify` moves top↕bottom and `align` moves left↔right.
+- Use **`place`** only for children inside a `<box>` (or directly positioned inside a window/surface).
+- Use **`x` / `y`** for nudges, floating badges, drag interactions, and animated offsets (`animate="x 250ms spring, y 250ms spring"`).
+
+```qid live align-place.qid
+app AlignPlace {
+    state pos = "center"
+    state just = "between"
+
+    <window title="Alignment and placement" width={620} height={290} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={18} gap={12}>
+            <row width="fill" grow={1} gap={14}>
+                <box width={220} height="fill" radius={12} background={surface-low} padding={10}>
+                    <box place={pos} width={74} height={38} radius={10} background={primary} animate="layout 220ms emphasized">
+                        <text place="center" size={11} color={on-primary} weight="semibold">{pos}</text>
+                    </box>
+                </box>
+                <col grow={1} height="fill" gap={8}>
+                    <row width="fill" grow={1} padding={12} radius={12} background={surface-low} align="center" justify={just}>
+                        <each n in [1, 2, 3] key={n}>
+                            <box width={46} height={46} radius={10} background={tertiary-container} animate="layout 220ms emphasized">
+                                <text place="center" color={on-tertiary-container} weight="bold">{n}</text>
+                            </box>
+                        </each>
+                    </row>
+                    <row gap={6} wrap>
+                        <each j in ["start", "center", "end", "between", "around"] key={j}>
+                            <button class={just == j ? "pill active" : "pill"} on-click={ just = j }><text size={11}>{j}</text></button>
+                        </each>
+                    </row>
+                </col>
+            </row>
+            <row gap={5} wrap>
+                <each p in ["top-left", "top", "top-right", "left", "center", "right", "bottom-left", "bottom", "bottom-right"] key={p}>
+                    <button class={pos == p ? "pill active" : "pill"} on-click={ pos = p }><text size={11}>{p}</text></button>
+                </each>
+            </row>
+        </col>
+    </window>
+}
+style pill { padding: 4 10; radius: full; background: surface-high; :hover { background: surface-highest } }
+style active { background: primary; color: on-primary; :hover { background: primary } }
+```
+
+## Surface looks and transforms
+
+```list
+background | Solid color token (`surface-low`), hex (`#1e1e24`), `rgba(...)`, or `gradient(angle, c1, c2, ...)` (up to 4 color stops; default angle 90°)
+color | Text and icon color, inherited by child tags unless overridden
+opacity | Transparency from `0` (invisible) to `1` (fully solid). Values outside `0..1` are clamped
+radius | Corner rounding in pixels (1 to 4 values, clockwise from top-left) or `"full"` for pills and circles
+border | 1px outline with `border={outline}`, width + color with `border="2 outline"`, or dynamic string `border={on ? "2 primary" : "1 outline"}`
+shadow | Drop shadow preset: `none`, `control`, `card`, `popup`, `window`
+shape | Expressive clip mask: `none`, `cookie`, `cookie9`, `cookie7`, `cookie6`, `cookie4`, `flower`, `clover`, `pentagon`, `hexagon`, `squircle`
+clip | Boolean. Clips any child content that sticks out past the tag's rounded rect or border
+scale | Uniform scale multiplier around the center (`1` = normal size, `0.96` = subtle press feedback)
+rotate | Rotation in degrees around the center of the tag
+visible | Boolean. `{false}` hides the tag completely and removes it from layout space
+cursor | Pointer cursor on hover: `arrow`, `hand`, `text`, `grab`, `move`
+class | Space-separated style names: `class="btn primary"` (later style wins; inline props win over all)
+```
+
+> note: `opacity={0}` keeps a tag's layout box reserved (useful for fade transitions), while `visible={false}` collapses its space to zero.
+
+```qid live looks-transform.qid
+app LooksDemo {
+    state op = 1.0
+    state sc = 1.0
+    state rot = 0
+    state clipped = true
+
+    <window title="Looks, gradients and transforms" width={620} height={270} background={surface} color={on-surface}>
+        <row width="fill" height="fill" padding={20} gap={24} align="center">
+            <box width={220} height={200} radius={18} background={surface-low} clip={clipped} border={outline-variant}>
+                <box place="center" width={140} height={92} radius={20} opacity={op} scale={sc} rotate={rot}
+                     background={gradient(135, primary, tertiary)} shadow="popup" animate="rotate 180ms emphasized, scale 150ms spring">
+                    <text place="center" color={on-primary} weight="semibold" size={14}>Gradient</text>
+                </box>
+                <box x={150} y={142} width={94} height={94} radius="full" background={alpha(secondary, 0.45)} />
+            </box>
+            <col grow={1} gap={12}>
+                <row width="fill" gap={10} align="center"><text width={68} size={12} color={on-surface-variant}>opacity</text><slider bind={op} min={0.1} max={1} step={0.05} grow={1} /><text width={40} font="mono" size={12}>{round(op * 100)}%</text></row>
+                <row width="fill" gap={10} align="center"><text width={68} size={12} color={on-surface-variant}>scale</text><slider bind={sc} min={0.5} max={1.4} step={0.05} grow={1} /><text width={40} font="mono" size={12}>{round(sc * 100)}%</text></row>
+                <row width="fill" gap={10} align="center"><text width={68} size={12} color={on-surface-variant}>rotate</text><slider bind={rot} min={-45} max={45} step={5} grow={1} /><text width={40} font="mono" size={12}>{floor(rot)}°</text></row>
+                <row gap={10} align="center">
+                    <toggle bind={clipped} />
+                    <text size={13}>clip corner circle</text>
+                </row>
             </col>
         </row>
     </window>
 }
 ```
 
-## The outer ones
+### Expressive shapes
 
-```list
-window | an ordinary window. `title`, `width`, `height`, and in a shell also `open` and `floating`
-surface | a panel of a shell. `edge`, `reserve`, `margin`, `layer`, `open`, `focus`, `glass`
-popover | a panel that belongs to the tag it is written in. `open`, and `side` says where it goes
-```
-
-## That decide
-
-```list
-if, else-if, else | `when` says whether what is inside is there
-each | `<each x in list key={x.id}>`
-slot | the place for the contents of a component
-```
-
-# Reference: Properties
-
-Every property a tag or a style can have.
-
-Words go in quotes and anything else in braces: `align="center"`, `gap={8}`. A property that is only on or off can stand alone: `glass`, `filled`, `clip`.
-
-## Size and room
-
-```list
-width, height | pixels, `"50%"`, `"fill"` or `"auto"`
-min-width, max-width | the least and the most
-min-height, max-height | the same for the height
-grow | takes its share of the room that is left: `1`, or `2` for twice as much
-padding | the room inside. One to four numbers: top, right, bottom, left
-margin | the room around it, in the same order
-gap | the room between the things in a row, col or grid
-```
-
-## Place
-
-```list
-align | across the row or column: `start`, `center`, `end`, `stretch`
-justify | along it: `start`, `center`, `end`, `between`, `around`
-place | in a box: `top-left`, `top`, `top-right`, `left`, `center`, `right`, `bottom-left`, `bottom`, `bottom-right`
-columns | how many columns a grid has
-wrap | a row that goes on below when it is full
-x, y | moves the tag this many pixels from its place, without moving the others
-```
-
-## Looks
-
-```list
-background | a colour or a `gradient(...)`
-color | of the text and icons inside
-opacity | `0` for invisible, `1` for solid
-radius | how round the corners are. One to four numbers from the top left, or `"full"`
-border | `border={outline}`, or with a thickness first: `border="2 outline"`
-shadow | `none`, `control`, `card`, `popup`, `window`
-shape | `cookie`, `cookie9`, `cookie7`, `cookie6`, `cookie4`, `flower`, `clover`, `pentagon`, `hexagon`, `squircle` or `none`
-clip | cuts off what sticks out
-scale | `1` is its own size
-rotate | degrees, around the middle of the tag
-visible | `{false}` hides it, and it takes no room
-cursor | `arrow`, `hand`, `text`, `grab`, `move`
-class | the names of the styles to use
-```
+The `shape` property works on boxes, buttons, and images — great for avatars, album covers, badges, and dock icons.
 
 ```qid live shapes.qid
 app Shapes {
     <window title="Shapes" width={620} height={250} background={surface} color={on-surface}>
         <grid place="center" columns={5} gap={16}>
             <each s, i in ["cookie", "cookie9", "cookie7", "cookie6", "cookie4", "flower", "clover", "pentagon", "hexagon", "squircle"] key={s}>
-                <col align="center" gap={6}><box width={64} height={64} shape={s} background={i % 2 == 0 ? primary-container : tertiary-container} /><text size={12}>{s}</text></col>
+                <col align="center" gap={6}>
+                    <box width={64} height={64} shape={s} background={i % 2 == 0 ? primary-container : tertiary-container} />
+                    <text size={12}>{s}</text>
+                </col>
             </each>
         </grid>
     </window>
 }
 ```
 
-## Text and icons
+## Typography and icons
 
 ```list
-size | in pixels, for text and icons
-weight | `normal`, `medium`, `semibold`, `bold`, `extrabold`
-font | `ui`, or `mono` where every letter is as wide
-lines | the most lines. What does not fit ends in dots
-text-align | `start`, `center`, `end`
-line-height | the height of a line
-tracking | extra room between letters
-text | the words, instead of writing them between the tags
-name | which icon
-filled | the solid form of an icon
+size | Font or icon size in pixels (`size={14}`)
+weight | Named weight (`normal` = 400, `medium` = 500, `semibold` = 600, `bold` = 700, `extrabold` = 800) or numeric weight (`weight={600}`)
+font | Font family: `ui` (proportional default) or `mono` (fixed-width, ideal for code, counters, and tables)
+lines | Maximum visible lines on `<text>`. Overflow ends in an ellipsis (`...`)
+text-align | Horizontal alignment of multi-line text: `start`, `center`, `end`
+line-height | Height of each text line in pixels
+tracking | Extra letter spacing in pixels
+text | Text string passed as an attribute instead of between `<text>...</text>`
+name | Material Symbols icon name (for `<icon />`), using dash-case like `"settings"` or `"volume-up"`
+filled | Boolean flag on `<icon />` to draw the solid filled glyph variant
 ```
 
-## Pictures and controls
+```qid live typography.qid
+app TypographyDemo {
+    state sz = 20
+    state wt = "semibold"
+    state mono = false
+    state tr = 0
+
+    <window title="Typography" width={580} height={270} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={22} gap={14}>
+            <box width="fill" grow={1} padding={16} radius={12} background={surface-low}>
+                <text place="center" text-align="center" size={sz} weight={wt} font={mono ? "mono" : "ui"} tracking={tr} lines={2}>Design every detail in .qid</text>
+            </box>
+            <row width="fill" gap={12} align="center">
+                <text width={64} size={12} color={on-surface-variant}>size</text>
+                <slider bind={sz} min={12} max={36} step={1} grow={1} />
+                <text width={36} font="mono" size={12}>{floor(sz)}</text>
+            </row>
+            <row width="fill" gap={12} align="center">
+                <text width={64} size={12} color={on-surface-variant}>tracking</text>
+                <slider bind={tr} min={0} max={8} step={1} grow={1} />
+                <text width={36} font="mono" size={12}>{floor(tr)}</text>
+            </row>
+            <row gap={6} wrap align="center">
+                <each w in ["normal", "medium", "semibold", "bold", "extrabold"] key={w}>
+                    <button class={wt == w ? "pill active" : "pill"} on-click={ wt = w }><text size={11}>{w}</text></button>
+                </each>
+                <spacer />
+                <toggle bind={mono} />
+                <text size={12}>mono</text>
+            </row>
+        </col>
+    </window>
+}
+style pill { padding: 4 10; radius: full; background: surface-high }
+style active { background: primary; color: on-primary }
+```
+
+## Media and controls
 
 ```list
-src | the file, or a picture the desktop gives you
-fit | `cover` fills and cuts off, `contain` shows all of it, `fill` stretches
-value | what a control shows
-bind | ties a control to a state, in both directions
-min, max, step | the range of a slider, and how far it jumps
-track | the colour of the part that is not filled
-thickness | of a ring
-from, sweep | where a ring starts and how far it goes, in degrees
-wave | the height of the wave in a progress bar
-values | the numbers of a graph
-placeholder, hint | what an empty input says
-password | shows dots
-autofocus | the input has the cursor when it appears
-select | `"all"` selects its text, `"name"` leaves out the ending of a file name
-disabled | cannot be used
-drag | makes a tag something you can pick up. The value goes to `on-drop`
-scroll-to | `{200}` puts that point at the top, `{[top, bottom]}` moves just far enough
-window | which window a preview shows
+src | File path next to the program, or a system image source (like `music.picture`)
+fit | How an `<image>` fills its box: `cover` (fill & crop), `contain` (fit inside), `fill` (stretch)
+value | Current value displayed by `input`, `slider`, `toggle`, `progress`, or `ring`
+bind | Two-way binding between a state variable and `input`, `slider`, or `toggle`
+min, max, step | Range limits and snap step for `slider`, `progress`, `ring`, and `graph`
+track | Unfilled background track color on `slider`, `progress`, or `ring`
+thickness | Stroke thickness in pixels on `<ring>`
+from, sweep | Start angle and arc length in degrees on `<ring>` (e.g. `from={135} sweep={270}`)
+wave | Wave amplitude in pixels on `<progress>` (`wave={3}` for an animated wave bar)
+values | List of numeric samples plotted by `<graph>`
+placeholder, hint | Placeholder text shown inside an empty `<input>`
+password | Boolean on `<input>` that masks typed characters with dots
+autofocus | Boolean on `<input>` that focuses the field immediately when it appears
+select | Auto-selection mode when an `<input>` focuses: `none`, `all`, or `name` (excludes file extension)
+disabled | Boolean that grays out a control and blocks interaction
+drag | Marks a tag as draggable and sets the payload received as `event.value` in `on-drop`
+scroll-to | On `<scroll>`: `{y}` puts that offset at the top; `{[top, bottom]}` scrolls just enough to reveal the range
+window | Window ID passed to `<preview window={w.id} />` in a Quinland shell
 ```
 
-## Panels and windows
+## Panels, windows and glass
 
 ```list
-edge | `top`, `bottom`, `left`, `right`, or `none` for the middle
-reserve | keeps windows out of this many pixels
-layer | `background`, `bottom` below the windows, `top`, `overlay` above everything
-open | shows and hides it
-focus | the keyboard: `never`, `click`, `take`
-glass | blurs what is behind
-blur | how much
-side | where a popover goes: `above`, `below`, `left`, `right`
-title | of a window
-floating | a window above the tiles
-moves | a tag that drags its window along
+title | Window title text on `<window>`
+floating | Boolean on a `<window>` inside a `shell` to float above tiled windows
+moves | Boolean marking a tag (like a custom titlebar) that drags its window when held
+open | Boolean showing or hiding a `<surface>`, `<popover>`, or shell `<window>`
+edge | Screen edge where a `<surface>` docks: `top`, `bottom`, `left`, `right`, or `none` (centered/floating)
+reserve | Space in pixels kept clear for a docked `<surface>` so tiled windows never slide underneath it
+layer | Stacking plane for a `<surface>`: `background`, `bottom`, `top`, or `overlay`
+focus | Keyboard focus rule for a `<surface>`: `never`, `click`, or `take`
+glass | Boolean that blurs what sits behind a `<surface>` or frosted panel
+blur | Blur radius strength used with `glass`
+side | Anchor direction for a `<popover>`: `above`, `below`, `left`, `right`
 ```
 
-## Motion
+## Motion properties
 
 ```list
-animate | which properties move when they change, and how
-enter, exit | how a tag comes and goes
+animate | Transitions properties when they change: `"width 400ms spring, background 200ms"`
+enter | Entrance animation when a tag or surface appears: `"fade 200ms, slide-up 250ms emphasized"`
+exit | Exit animation when a tag or surface disappears: `"fade 150ms, scale 150ms"`
 ```
 
-These have [a page of their own](/reference/motion).
+See [Motion](/reference/motion) for every animatable property, curve preset, delay syntax, and interactive spring demos.
 
-## For the language
+## Language attributes
 
 ```list
-when | the condition of `if` and `else-if`
-in | the list of `each`, as in `<each x in list>`
-key | tells the items of a list apart
-id | a name for the tag, for yourself
+when | Condition expression for `<if>` and `<else-if>` (`cond` and `test` are accepted aliases)
+in | List expression iterated by `<each x in list>`
+key | Unique identity expression on `<each>` so animations and focus track the right item when lists change
+id | Optional identifier name on a tag
 ```
 
-## Other spellings
+## Property aliases
 
-These mean the same: `bg` for `background`, `font-size` for `size`, `font-weight` for `weight`, `font-family` for `font`, `border-radius` and `round` for `radius`, `space` for `gap`, `text-color` for `color`, `checked` for `value`, `w` for `width` and `h` for `height`.
+These shorthand spellings resolve directly to their canonical names in the compiler:
+
+```list
+bg | Same as `background`
+w, h | Same as `width` and `height`
+font-size | Same as `size`
+font-weight | Same as `weight`
+font-family | Same as `font`
+border-radius, round | Same as `radius`
+space | Same as `gap`
+text-color | Same as `color`
+checked | Same as `value` (useful on `toggle`)
+cond, test | Same as `when` (on `<if>` and `<else-if>`)
+```
+
+# Reference: Control flow
+
+Complete guide to programming logic in .qid — if / else if / else, switch-case patterns, ternary, null-coalescing, for and while loops, break, continue, recursion, and list pipelines.
+
+`.qid` combines declarative UI tags with a real programming language for logic, state updates, and algorithms. Every example on this page is checked and run by the real `.qid` engine.
+
+## Choosing: `if`, `else if`, `else`
+
+Inside functions, events, `watch`, `every`, and `on` blocks, use `if`, `else if`, and `else`. Parentheses around the condition are optional.
+
+```qid
+fn classify(temp) {
+    if temp <= 0 {
+        return "Freezing"
+    } else if temp < 18 {
+        return "Cool"
+    } else if temp < 28 {
+        return "Comfortable"
+    } else {
+        return "Hot"
+    }
+}
+```
+
+You can combine conditions with `and` / `&&`, `or` / `||`, and `not` / `!`:
+
+```qid
+fn can-publish(user, ready) {
+    if user != nil and (user.admin or ready) {
+        return true
+    }
+    return false
+}
+```
+
+For switching **UI elements** instead of values, use the sibling logical tags `<if when={...}>`, `<else-if when={...}>`, and `<else>` — see [Logical tags](/reference/nodes#logical-tags).
+
+## Switch / case in `.qid`
+
+> note: `.qid` does **not** have a `switch` or `case` keyword. Instead, it gives you three cleaner patterns that cover every switch/case use case — and every one of them works inside expressions, functions, and live UI bindings.
+
+### Pattern 1: `else if` chain (best for ranges and multi-step actions)
+
+Use `else if` whenever a branch checks ranges (`>=`), multiple conditions, or runs several statements:
+
+```qid
+fn handle-key(k, count) {
+    if k == "up" or k == "k" {
+        return count + 1
+    } else if k == "down" or k == "j" {
+        return count - 1
+    } else if k == "reset" or k == "r" {
+        return 0
+    } else {
+        return count
+    }
+}
+```
+
+### Pattern 2: Record lookup table (closest to `switch` on values)
+
+When mapping a fixed value (string key, status code, mode name) to a result, a **record literal indexed by `[key]`** with `??` for the `default` branch is concise, fast, and readable:
+
+```qid
+fn status-label(code) {
+    let labels = {
+        ok: "All systems normal",
+        warn: "Check disk space",
+        err: "Build failed",
+        idle: "Waiting for input"
+    }
+    return labels[code] ?? "Unknown status"
+}
+```
+
+You can store **records or functions** inside the lookup table too — effectively a full `switch` dispatch table with a `default` fallback:
+
+```qid live switch-patterns.qid
+app SwitchPatterns {
+    state mode = "add"
+    state a = 12
+    state b = 4
+
+    let ops = {
+        add: (x, y) => x + y,
+        sub: (x, y) => x - y,
+        mul: (x, y) => x * y,
+        div: (x, y) => y == 0 ? 0 : round(x / y * 100) / 100
+    }
+    let titles = {
+        add: "Addition",
+        sub: "Subtraction",
+        mul: "Multiplication",
+        div: "Division"
+    }
+    let symbols = { add: "+", sub: "-", mul: "×", div: "÷" }
+
+    let fallback = (x, y) => x
+    let result = (ops[mode] ?? fallback)(a, b)
+    let title = titles[mode] ?? "Unknown"
+    let sym = symbols[mode] ?? "?"
+
+    <window title="Switch / case patterns" width={540} height={270} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={22} gap={14}>
+            <row gap={8} align="center">
+                <each m in ["add", "sub", "mul", "div", "other"] key={m}>
+                    <button class={mode == m ? "pill active" : "pill"} on-click={ mode = m }>
+                        <text size={12}>{m}</text>
+                    </button>
+                </each>
+            </row>
+            <box width="fill" grow={1} radius={14} background={surface-low} padding={18}>
+                <col place="center" align="center" gap={6}>
+                    <text size={13} color={on-surface-variant}>{title}</text>
+                    <text size={32} weight="bold" font="mono">{a} {sym} {b} = {result}</text>
+                    <text size={11} color={on-surface-variant}>Try "other" to see the ?? default branch</text>
+                </col>
+            </box>
+            <row width="fill" gap={12} align="center">
+                <text size={12} width={30}>a={floor(a)}</text>
+                <slider bind={a} min={0} max={20} step={1} grow={1} />
+                <text size={12} width={30}>b={floor(b)}</text>
+                <slider bind={b} min={0} max={20} step={1} grow={1} />
+            </row>
+        </col>
+    </window>
+}
+style pill { padding: 6 14; radius: full; background: surface-high; :hover { background: surface-highest } }
+style active { background: primary; color: on-primary; :hover { background: primary } }
+```
+
+### Pattern 3: Chained ternary `? :` (best for inline tag attributes)
+
+Use `? :` right inside a property value such as `color`, `class`, or `text`:
+
+```qid
+fn badge-tone(level) {
+    return level == "error" ? "danger"
+        : level == "warn" ? "caution"
+        : level == "ok" ? "success"
+        : "neutral"
+}
+```
+
+## Null safety: `??` and `?.`
+
+`.qid` uses `nil` to represent "nothing / missing". Two operators make handling `nil` safe without deep `if` nesting:
+
+```list
+a ?? b | Null-coalescing: evaluates to `b` when `a` is `nil`, otherwise `a`
+a?.field | Safe field access: evaluates to `nil` when `a` is `nil` instead of raising an error
+```
+
+```qid
+fn user-city(user) {
+    return user?.address?.city ?? "Unknown city"
+}
+```
+
+## `for` loops and `range()`
+
+Loop through any list with `for item in list { ... }`, or capture both the value and its 0-based index with `for item, i in list { ... }`. Parentheses around the header (`for (x in list)`) are allowed too.
+
+```list
+for x in list { } | Visits every item in `list`
+for x, i in list { } | Visits every item along with its 0-based index `i`
+range(n) | Builds `[0, 1, ..., n - 1]` (exclusive end)
+range(a, b) | Builds `[a, a + 1, ..., b]` (both `a` and `b` are included!)
+```
+
+> careful: `range(5)` has **5 items** (`[0, 1, 2, 3, 4]`), whereas `range(1, 5)` includes both endpoints (`[1, 2, 3, 4, 5]`). Double-check which form you need when indexing a list!
+
+```qid
+fn sum-even(nums) {
+    let total = 0
+    for n, i in nums {
+        if i % 2 == 0 { total += n }
+    }
+    return total
+}
+
+fn countdown(start) {
+    return range(1, start).reverse()
+}
+```
+
+## `while` loops, `break`, and `continue`
+
+Use `while` when you don't know ahead of time how many steps you need. Use `break` to exit a loop early, and `continue` to skip straight to the next iteration.
+
+```qid
+fn first-multiple(limit, step) {
+    let n = step
+    while n < limit {
+        n += step
+    }
+    return n
+}
+
+fn first-positive(list) {
+    for x in list {
+        if x == nil or x == 0 { continue }
+        if x > 0 { return x }
+    }
+    return nil
+}
+
+fn count-until-stop(items) {
+    let seen = 0
+    for item in items {
+        if item == "STOP" { break }
+        seen += 1
+    }
+    return seen
+}
+```
+
+```qid live loops-demo.qid
+app LoopsDemo {
+    state n = 7
+    state mode = "collatz"
+
+    fn collatz(start) {
+        let cur = max(1, floor(start))
+        let seq = [cur]
+        while cur > 1 and seq.length < 40 {
+            if cur % 2 == 0 { cur = cur / 2 }
+            else { cur = cur * 3 + 1 }
+            seq.push(cur)
+        }
+        return seq
+    }
+
+    fn fib(count) {
+        let seq = []
+        let a = 0
+        let b = 1
+        for i in range(max(1, floor(count))) {
+            seq.push(a)
+            let next = a + b
+            a = b
+            b = next
+        }
+        return seq
+    }
+
+    fn primes(limit) {
+        let out = []
+        for x in range(2, max(2, floor(limit))) {
+            let prime = true
+            for d in range(2, floor(sqrt(x))) {
+                if d < 2 { continue }
+                if x % d == 0 { prime = false; break }
+            }
+            if prime { out.push(x) }
+        }
+        return out
+    }
+
+    let values = mode == "collatz" ? collatz(n) : mode == "fib" ? fib(n) : primes(n * 4)
+
+    <window title="Loops in action" width={580} height={310} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={14}>
+            <row gap={8} align="center">
+                <each m in ["collatz", "fib", "primes"] key={m}>
+                    <button class={mode == m ? "pill active" : "pill"} on-click={ mode = m }><text size={12}>{m}</text></button>
+                </each>
+                <spacer />
+                <text size={12} color={on-surface-variant}>{values.length} items</text>
+            </row>
+            <row width="fill" gap={10} align="center">
+                <text width={70} size={12}>n = {floor(n)}</text>
+                <slider bind={n} min={2} max={18} step={1} grow={1} />
+            </row>
+            <graph values={values} width="fill" grow={1} />
+            <text font="mono" size={12} color={on-surface-variant} lines={2}>{values.join(", ")}</text>
+        </col>
+    </window>
+}
+style pill { padding: 5 12; radius: full; background: surface-high; :hover { background: surface-highest } }
+style active { background: primary; color: on-primary; :hover { background: primary } }
+```
+
+## Nested loops & 2D grids
+
+Nested `for` loops iterate cleanly over rows and columns (like tilemaps, spreadsheets, and board games). Because lists are copied by value, building a new list row-by-row guarantees zero accidental aliasing:
+
+```qid
+fn times-table(size) {
+    let rows = []
+    for r in range(1, size) {
+        let line = []
+        for c in range(1, size) {
+            line.push(r * c)
+        }
+        rows.push(line)
+    }
+    return rows
+}
+```
+
+## Functions, defaults, lambdas & recursion
+
+- Functions declared **outside** `app { }` are pure helpers; functions **inside** `app { }` can read and update `state`.
+- Calling a function with fewer arguments passes `nil` for the rest, so pair parameters with `??` or `=` defaults (`fn greet(name = "there")`).
+- Arrow functions (lambdas) can be single-expression (`x => x * 2`) or multi-statement blocks (`(a, b) => { return a + b }`).
+- Recursion works up to **200 calls deep** — enough for tree traversals, merge sort, quicksort, and backtracking!
+
+```qid
+fn fact(n) {
+    if n <= 1 { return 1 }
+    return n * fact(n - 1)
+}
+
+fn format-names(people, min-age = 18) {
+    return people
+        .filter(p => p.age >= min-age)
+        .sort("age")
+        .map(p => "{p.name} ({p.age})")
+        .join(", ")
+}
+```
+
+## Reactive control flow: `let`, `watch`, `every`, `after`
+
+In `.qid`, you do not manually re-render after state changes:
+
+```list
+state count = 0 | Mutable variable that triggers UI updates whenever assigned
+let doubled = count * 2 | Derived value that automatically stays in sync (cannot be assigned directly)
+watch value { } | Runs automatically whenever `value` changes. Receives previous/new context in `event`
+every 1s { } | Repeats on a timer (`200ms`, `1s`, `1min` — times are milliseconds)
+after 400ms { } | Runs once after a delay (valid inside events, functions, `watch`, or `on`)
+```
+
+> tip: Lists and records in `.qid` are **value types** (copied on assignment or function call). If a function mutates a list parameter (`list.push(x)`), the caller's list is untouched unless you `return` the new list!
+
+## Limits and safety
+
+- **Recursion depth**: up to 200 frames before the engine stops cleanly with a line number.
+- **Infinite loops**: long-running loops are stopped automatically with an error message naming the line so your app cannot freeze the desktop.
+- **Division by zero**: evaluates to `0` instead of crashing.
+- **Modulo `%`**: always non-negative for a positive divisor, so `(i - 1) % n` wraps backward around a circular buffer cleanly!
+- **Negative indexing**: `list[-1]` reads the last item; out-of-range reads return `nil`.
 
 # Reference: Events
 
@@ -1999,9 +2869,55 @@ none | at once
 
 # Reference: Icons
 
-All the icons of Material Symbols, by name.
+Browse and search all 3,967 Material Symbols icons available in .qid, with live size preview, filled variants, categories, and interactive examples.
 
-`<icon name="volume-up" />` shows one, `filled` its solid form, and `size` and `color` do what they say. Click an icon to copy its tag.
+`.qid` ships the full **Material Symbols** icon font (`3,967` glyphs in both outlined and filled weights), synced directly with Quin OS. Write icon names in dash-case (for example `"volume-up"`, `"arrow-forward"`, `"check-circle"`).
+
+## Properties
+
+```list
+name | Dash-case icon name from the Material Symbols library below
+filled | Boolean flag that switches from the outlined glyph to the solid filled glyph
+size | Icon size in pixels (default inherits the surrounding text size)
+color | Icon tint color — use theme tokens like `primary`, `error`, or `on-surface-variant`
+```
+
+## Live icon patterns
+
+Icons work inside rows, buttons, badges, and dynamic expressions:
+
+```qid live icons-demo.qid
+app IconsDemo {
+    state liked = true
+    state sz = 24
+    state filled = false
+
+    <window title="Icons" width={540} height={240} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={22} gap={16}>
+            <row width="fill" gap={16} align="center" justify="between" padding={16} radius={14} background={surface-low}>
+                <each n in ["home", "search", "palette", "terminal", "cloud", "settings"] key={n}>
+                    <icon name={n} size={sz} filled={filled} color={primary} />
+                </each>
+            </row>
+            <row width="fill" gap={14} align="center">
+                <text width={58} size={12} color={on-surface-variant}>size {floor(sz)}</text>
+                <slider bind={sz} min={16} max={40} step={2} grow={1} />
+                <toggle bind={filled} />
+                <text size={12}>filled</text>
+                <button class="like" on-click={ liked = not liked }>
+                    <icon name="favorite" filled={liked} size={18} color={liked ? error : on-surface-variant} />
+                    <text size={12}>{liked ? "Liked" : "Like"}</text>
+                </button>
+            </row>
+        </col>
+    </window>
+}
+style like { padding: 6 12; gap: 6; radius: full; background: surface-high; :hover { background: surface-highest } }
+```
+
+> tip: Click any icon below to copy its `<icon />` tag or switch copy mode to **name only** when passing icon names inside lists or records.
+
+## Browse all 3,967 icons
 
 ```icons
 ```

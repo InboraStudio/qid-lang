@@ -24,12 +24,13 @@
 ## Reference
 - [Reference](https://qid-lang.vercel.app/reference): Everything the language has, sorted by what it is.
 - [Syntax](https://qid-lang.vercel.app/reference/syntax): What a .qid file can hold, and how values, statements and operators are written.
-- [Tags](https://qid-lang.vercel.app/reference/nodes): Everything that can stand between < and >.
-- [Properties](https://qid-lang.vercel.app/reference/properties): Every property a tag or a style can have.
+- [Tags and logical tags](https://qid-lang.vercel.app/reference/nodes): Every tag that can stand between < and > — layout containers, display elements, interactive controls, outer shells, and logical tags (<if>, <else-if>, <else>, <each>, <slot>).
+- [Properties](https://qid-lang.vercel.app/reference/properties): Every design, layout, spacing, border, shadow, typography, control, panel and motion property a tag or style can have — with live playgrounds.
+- [Control flow](https://qid-lang.vercel.app/reference/control-flow): Complete guide to programming logic in .qid — if / else if / else, switch-case patterns, ternary, null-coalescing, for and while loops, break, continue, recursion, and list pipelines.
 - [Events](https://qid-lang.vercel.app/reference/events): What can happen to a tag, and what event holds when it does.
 - [Colours](https://qid-lang.vercel.app/reference/colors): The names that follow the wallpaper, in light and in dark, and how to make other colours.
 - [Motion](https://qid-lang.vercel.app/reference/motion): Let a change move instead of jump, and say how things come and go.
-- [Icons](https://qid-lang.vercel.app/reference/icons): All the icons of Material Symbols, by name.
+- [Icons](https://qid-lang.vercel.app/reference/icons): Browse and search all 3,967 Material Symbols icons available in .qid, with live size preview, filled variants, categories, and interactive examples.
 - [Functions](https://qid-lang.vercel.app/reference/builtins): What is there without writing it yourself, for numbers, texts, lists and the system.
 - [The desktop](https://qid-lang.vercel.app/reference/desktop): What the desktop tells your program, and what your program can ask of it.
 - [Files](https://qid-lang.vercel.app/reference/files): Folders that keep themselves up to date, copying, the Trash and searching.

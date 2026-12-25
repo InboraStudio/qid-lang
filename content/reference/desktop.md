@@ -1,7 +1,7 @@
 ---
 title: The desktop
 summary: What the desktop tells your program, and what your program can ask of it.
-order: 10
+order: 11
 ---
 These are values like any other. They change by themselves, and a program that does not read one pays nothing for it. One that the computer does not have is `nil`.
 
