@@ -19,6 +19,10 @@
 - [Core data structures & patterns](https://qid-lang.vercel.app/learn/dsa-patterns): Master the everyday tools behind 80% of coding problems — frequency maps, stacks, queues, linked lists, prefix sums, two pointers, and sliding windows.
 - [Recursion, trees & graphs](https://qid-lang.vercel.app/learn/dsa-trees-graphs): Learn how recursion really works, traverse binary trees, and solve graph problems with BFS, DFS, Dijkstra, Union-Find, and Topological Sort.
 - [Dynamic programming & backtracking](https://qid-lang.vercel.app/learn/dsa-dp-backtracking): Solve optimization and puzzle problems systematically with bottom-up DP tables, Kadane's algorithm, backtracking (try, recurse, undo), and string/math techniques.
+- [State machines & predictable flows](https://qid-lang.vercel.app/learn/pro-state-machines): Eliminate impossible UI bugs by replacing tangled boolean flags with explicit finite state machines and guarded transition tables.
+- [Higher-order functions & pipelines](https://qid-lang.vercel.app/learn/pro-functional): Write cleaner, bug-resistant code by passing functions as values, building reusable transforms, and chaining map/filter/sort pipelines with live previews.
+- [Immutability, undo/redo & architecture](https://qid-lang.vercel.app/learn/pro-architecture): Turn .qid's copy-on-assign value semantics into effortless time-travel Undo/Redo, command logs, and clean multi-file app architecture.
+- [Caching, debouncing & performance](https://qid-lang.vercel.app/learn/pro-performance): Keep real apps instant at scale using debouncing (after), memoization caches, smart derived values, and responsive layouts with live dynamic previews.
 - [How a .qid program runs](https://qid-lang.vercel.app/learn/how-it-works): What happens between saving a file and seeing it, and why only a part of the screen is drawn again.
 - [From the first version of QID](https://qid-lang.vercel.app/learn/first-version): What changed since QID v5, and how to rewrite an older file.
 

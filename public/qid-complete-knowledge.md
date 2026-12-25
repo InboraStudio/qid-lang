@@ -4257,6 +4257,439 @@ Because lists in `.qid` are **value types**, passing `chosen + [nums[i]]` never 
 
 ---
 
+## [Lessons] State machines & predictable flows
+
+> Eliminate impossible UI bugs by replacing tangled boolean flags with explicit finite state machines and guarded transition tables.
+> Online: https://qid-lang.vercel.app/learn/pro-state-machines
+
+Beginner apps often accumulate booleans like `loading`, `error`, `saved`, and `retrying`. With 4 booleans, there are **16 possible combinations** — most of them impossible (like `loading == true` *and* `error == true` *and* `saved == true`).
+
+A **finite state machine (FSM)** fixes that forever: your app is always in **exactly one named state**, and only **explicitly allowed events** can move it to the next state.
+
+## The transition table pattern in `.qid`
+
+Because `.qid` has no `switch`/`case` keyword, a **nested record** maps `current-state → event → next-state` cleanly:
+
+```qid
+let transitions = {
+    idle:    { start: "uploading" },
+    uploading: { succeed: "done", fail: "error", cancel: "idle" },
+    error:   { retry: "uploading", cancel: "idle" },
+    done:    { reset: "idle" }
+}
+```
+
+## Live interactive state machine
+
+Click any event button — **allowed** transitions move the machine and log the step, while **invalid** transitions stay safely ignored:
+
+```qid fsm-demo.qid
+app StateMachineDemo {
+    state status = "idle"
+    state progress = 0
+    state history = ["Started in idle"]
+
+    let transitions = {
+        idle:      { start: "uploading" },
+        uploading: { succeed: "done", fail: "error", cancel: "idle" },
+        error:     { retry: "uploading", cancel: "idle" },
+        done:      { reset: "idle" }
+    }
+
+    let colors = {
+        idle: surface-high,
+        uploading: tertiary-container,
+        error: error-container,
+        done: primary-container
+    }
+
+    let inks = {
+        idle: on-surface,
+        uploading: on-tertiary-container,
+        error: on-error-container,
+        done: on-primary-container
+    }
+
+    fn can-send(ev) {
+        let row = transitions[status]
+        return row != nil and row[ev] != nil
+    }
+
+    fn send(ev) {
+        let allowed = transitions[status]
+        let next = allowed == nil ? nil : allowed[ev]
+        if next == nil {
+            history = (["Ignored '{ev}' while in '{status}'"] + history).slice(0, 5)
+            return
+        }
+        let prev = status
+        status = next
+        if next == "idle" { progress = 0 }
+        else if next == "uploading" { progress = 42 }
+        else if next == "done" { progress = 100 }
+        history = (["{prev} --({ev})--> {next}"] + history).slice(0, 5)
+    }
+
+    <window title="Finite state machine" width={600} height={330} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={22} gap={14}>
+            <row width="fill" gap={8} justify="between">
+                <each st in ["idle", "uploading", "error", "done"] key={st}>
+                    <box grow={1} height={46} radius={12} animate="background 200ms emphasized"
+                         background={status == st ? colors[st] : surface-low}
+                         border={status == st ? "2 primary" : "1 outline-variant"}>
+                        <text place="center" font="mono" size={13} weight={status == st ? "bold" : "normal"}
+                              color={status == st ? inks[st] : on-surface-variant}>{st}</text>
+                    </box>
+                </each>
+            </row>
+            <progress value={progress} max={100} width="fill" />
+            <row gap={6} wrap>
+                <each ev in ["start", "succeed", "fail", "retry", "cancel", "reset"] key={ev}>
+                    <button class={can-send(ev) ? "btn valid" : "btn"} on-click={ send(ev) }>
+                        <text size={12}>{ev}</text>
+                    </button>
+                </each>
+            </row>
+            <col width="fill" grow={1} padding={12} gap={4} radius={12} background={surface-low}>
+                <text size={11} color={on-surface-variant}>Transition log (impossible jumps are safely rejected)</text>
+                <each line, i in history key={line + text(i)}>
+                    <text font="mono" size={12}>{line}</text>
+                </each>
+            </col>
+        </col>
+    </window>
+}
+style btn { padding: 6 12; radius: full; background: surface-high; color: on-surface-variant; :hover { background: surface-highest } }
+style valid { background: primary; color: on-primary; :hover { background: primary } }
+```
+
+## When to reach for a state machine
+
+- Network fetches (`idle` → `loading` → `ready` / `error`)
+- Multi-step wizards & onboarding flows
+- Media players (`stopped` → `playing` ↔ `paused` → `buffering`)
+- Drag-and-drop gestures and checkout screens
+
+> tip: **Pro rule:** Whenever you find yourself writing `if not loading and not error and started and not finished`, stop and replace those booleans with a single `state status = "..."`.
+
+---
+
+## [Lessons] Higher-order functions & pipelines
+
+> Write cleaner, bug-resistant code by passing functions as values, building reusable transforms, and chaining map/filter/sort pipelines with live previews.
+> Online: https://qid-lang.vercel.app/learn/pro-functional
+
+Senior developers avoid deeply nested `for`/`if` spaghetti by treating **functions as data**: pass small single-purpose functions into `.filter()`, `.map()`, and `.sort()` so every transformation reads like plain English.
+
+## Functions that return functions (factories)
+
+A function can return another function that **remembers** the configuration it was built with (a **closure**):
+
+```qid
+fn make-multiplier(factor) {
+    return x => x * factor
+}
+
+let double = make-multiplier(2)
+let triple = make-multiplier(3)
+double(10)   // 20
+triple(10)   // 30
+```
+
+## Pure vs impure functions
+
+- **Pure function**: depends ONLY on its inputs and always returns the same output without modifying outside `state`. Trivial to test and reason about!
+- **Impure function**: reads/writes `state`, calls `save()`, `notify()`, or reads `time`. Keep these small and pushed to the edges of your app.
+
+## Live interactive data pipeline
+
+Toggle each stage of a real `.qid` pipeline and watch the **item count, average, and transformed records** update instantaneously:
+
+```qid pipeline-demo.qid
+app PipelineDemo {
+    state only-active = true
+    state min-score = 60
+    state sort-desc = true
+    state bonus = 5
+
+    let raw = [
+        { name: "Ada", role: "eng", active: true, score: 92 },
+        { name: "Linus", role: "eng", active: true, score: 78 },
+        { name: "Grace", role: "lead", active: true, score: 95 },
+        { name: "Alan", role: "eng", active: false, score: 88 },
+        { name: "Maya", role: "design", active: true, score: 54 },
+        { name: "Kai", role: "design", active: true, score: 71 }
+    ]
+
+    let stage1 = only-active ? raw.filter(p => p.active) : raw
+    let stage2 = stage1.filter(p => p.score >= floor(min-score))
+    let stage3 = stage2.map(p => ({ name: p.name, role: p.role, score: min(100, p.score + floor(bonus)) }))
+    let result = sort-desc ? stage3.sort("score").reverse() : stage3.sort("score")
+    let avg = result.length == 0 ? 0 : round(result.map(p => p.score).sum() / result.length)
+
+    <window title="Live functional pipeline" width={620} height={350} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={12}>
+            <row width="fill" gap={12} align="center" wrap>
+                <row gap={6} align="center"><toggle bind={only-active} /><text size={12}>active only</text></row>
+                <row gap={6} align="center"><toggle bind={sort-desc} /><text size={12}>high → low</text></row>
+                <spacer />
+                <text font="mono" size={12} color={primary}>avg: {avg}</text>
+            </row>
+            <row width="fill" gap={12} align="center">
+                <text width={92} size={12} color={on-surface-variant}>min score {floor(min-score)}</text>
+                <slider bind={min-score} min={0} max={95} step={5} grow={1} />
+                <text width={66} size={12} color={on-surface-variant}>bonus +{floor(bonus)}</text>
+                <slider bind={bonus} min={0} max={15} step={1} width={110} />
+            </row>
+            <row width="fill" gap={6} align="center">
+                <text size={11} font="mono" color={on-surface-variant}>raw({raw.length})</text>
+                <icon name="arrow-forward" size={13} color={on-surface-variant} />
+                <text size={11} font="mono" color={on-surface-variant}>active({stage1.length})</text>
+                <icon name="arrow-forward" size={13} color={on-surface-variant} />
+                <text size={11} font="mono" color={on-surface-variant}>score({stage2.length})</text>
+                <icon name="arrow-forward" size={13} color={on-surface-variant} />
+                <text size={11} font="mono" color={primary} weight="bold">out({result.length})</text>
+            </row>
+            <scroll width="fill" grow={1} gap={6}>
+                <each p in result key={p.name}>
+                    <row width="fill" padding="8 12" radius={10} background={surface-low} align="center">
+                        <text weight="semibold" width={88}>{p.name}</text>
+                        <text size={12} color={on-surface-variant} grow={1}>{p.role}</text>
+                        <text font="mono" size={14} weight="bold" color={primary}>{p.score}</text>
+                    </row>
+                </each>
+            </scroll>
+        </col>
+    </window>
+}
+```
+
+## Why pipelines beat imperative loops
+
+- **No mutation bugs**: `raw` is never modified; every stage produces a fresh list.
+- **Self-documenting**: you can inspect `stage1.length`, `stage2.length`, and `result.length` right in the UI.
+- **Easy to extend**: adding a search filter is one extra `.filter(...)` line!
+
+---
+
+## [Lessons] Immutability, undo/redo & architecture
+
+> Turn .qid's copy-on-assign value semantics into effortless time-travel Undo/Redo, command logs, and clean multi-file app architecture.
+> Online: https://qid-lang.vercel.app/learn/pro-architecture
+
+In most languages, building Undo/Redo requires tedious cloning libraries to stop old snapshots from mutating when you edit the current state. In `.qid`, **lists and records are already value types** — pushing `items` onto a `past` list saves an immutable snapshot automatically!
+
+## Time-travel Undo/Redo in 12 lines
+
+Keep three variables:
+- `past`: list of previous snapshots
+- `present`: current state
+- `future`: snapshots popped by Undo (cleared on any new edit)
+
+```qid undo-redo.qid
+app UndoRedoDemo {
+    state past = []
+    state present = ["Sketch layout", "Wire state"]
+    state future = []
+    state draft = ""
+
+    fn commit(next) {
+        past = past + [present]
+        present = next
+        future = []
+    }
+
+    fn undo() {
+        if past.length == 0 { return }
+        future = [present] + future
+        present = past.last
+        past = past.slice(0, past.length - 1)
+    }
+
+    fn redo() {
+        if future.length == 0 { return }
+        past = past + [present]
+        present = future.first
+        future = future.slice(1)
+    }
+
+    fn add() {
+        let t = draft.trim()
+        if t == "" { return }
+        commit(present + [t])
+        draft = ""
+    }
+
+    <window title="Time-travel Undo / Redo" width={580} height={310} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={12}>
+            <row width="fill" gap={8}>
+                <input bind={draft} grow={1} placeholder="Add an item..." padding="8 12" radius={10} background={surface-low} on-submit={ add() } />
+                <button class="btn primary" on-click={ add() }><text size={12}>Add</text></button>
+                <button class="btn" disabled={past.length == 0} on-click={ undo() }><icon name="undo" size={16} /><text size={12}>Undo</text></button>
+                <button class="btn" disabled={future.length == 0} on-click={ redo() }><icon name="redo" size={16} /><text size={12}>Redo</text></button>
+            </row>
+            <row width="fill" gap={12} align="center">
+                <text font="mono" size={11} color={on-surface-variant}>past: {past.length}</text>
+                <text font="mono" size={11} color={primary}>present: {present.length} items</text>
+                <text font="mono" size={11} color={on-surface-variant}>future: {future.length}</text>
+                <spacer />
+                <button class="btn" disabled={present.length == 0} on-click={ commit([]) }><text size={11}>Clear all</text></button>
+            </row>
+            <scroll width="fill" grow={1} gap={6}>
+                <if when={present.length == 0}>
+                    <box width="fill" padding={20} radius={10} background={surface-low}><text place="center" size={12} color={on-surface-variant}>Empty — hit Undo to travel back in time!</text></box>
+                </if>
+                <else>
+                    <each item, i in present key={item + text(i)}>
+                        <row width="fill" padding="8 12" radius={10} background={surface-low} align="center">
+                            <text grow={1} size={13}>{item}</text>
+                            <button class="icon-btn" on-click={ commit(present.filter((x, j) => j != i)) }>
+                                <icon name="close" size={15} color={on-surface-variant} />
+                            </button>
+                        </row>
+                    </each>
+                </else>
+            </scroll>
+        </col>
+    </window>
+}
+style btn { padding: 7 12; gap: 5; radius: 10; background: surface-high; :hover { background: surface-highest } :disabled { opacity: 0.4 } }
+style primary { background: primary; color: on-primary; :hover { background: primary } }
+style icon-btn { padding: 4; radius: full; :hover { background: alpha(on-surface, 0.08) } }
+```
+
+## Structuring large multi-file `.qid` apps
+
+Once a file grows past ~250 lines, split it cleanly inside the same folder and import with `use`:
+
+```text
+my-app/
+├── app.qid          // top-level `app`, state, derived `let`, and main window
+├── components.qid   // reusable `<Card>`, `<Sidebar>`, `<Row>` components
+├── logic.qid        // pure helper functions (filters, sorting, math, validation)
+└── styles.qid       // shared `style` definitions
+```
+
+At the top of `app.qid`:
+
+```qid
+use "styles.qid"
+use "logic.qid"
+use "components.qid"
+```
+
+That exact architecture powers Quin OS's own **Aurora 1.4.0** desktop theme (14 focused `.qid` files sharing `parts.qid`).
+
+---
+
+## [Lessons] Caching, debouncing & performance
+
+> Keep real apps instant at scale using debouncing (after), memoization caches, smart derived values, and responsive layouts with live dynamic previews.
+> Online: https://qid-lang.vercel.app/learn/pro-performance
+
+Fast apps rarely come from clever micro-tricks — they come from **not doing unnecessary work**. Here are the three highest-impact techniques used in production UIs.
+
+## 1. Debouncing (wait until the user stops typing)
+
+If you search a large database or save to disk on **every single keystroke**, typing 10 characters triggers 10 expensive jobs. **Debouncing** waits until there is a short pause (e.g. `400ms`), then runs **once**.
+
+In `.qid`, write a debounce in 4 lines using `watch` + `after`:
+
+```qid debounce-demo.qid
+app DebounceDemo {
+    state query = ""
+    state raw-runs = 0
+    state debounced-runs = 0
+    state last-run = "(nothing yet)"
+
+    watch query {
+        raw-runs += 1
+        let snapshot = query
+        after 450ms {
+            if snapshot == query {
+                debounced-runs += 1
+                last-run = query == "" ? "(empty)" : query
+            }
+        }
+    }
+
+    <window title="Immediate vs Debounced (450ms)" width={580} height={240} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={22} gap={14} justify="center">
+            <input bind={query} width="fill" placeholder="Type fast here and pause..." padding="10 14" radius={10} background={surface-low} />
+            <row width="fill" gap={12}>
+                <col grow={1} padding={14} radius={12} background={surface-low} align="center" gap={4}>
+                    <text size={11} color={on-surface-variant}>Immediate calls</text>
+                    <text font="mono" size={28} weight="bold" color={error}>{raw-runs}</text>
+                </col>
+                <col grow={1} padding={14} radius={12} background={surface-low} align="center" gap={4}>
+                    <text size={11} color={on-surface-variant}>Debounced calls (450ms)</text>
+                    <text font="mono" size={28} weight="bold" color={primary}>{debounced-runs}</text>
+                </col>
+            </row>
+            <row gap={6} align="center">
+                <text size={12} color={on-surface-variant}>Last debounced search:</text>
+                <text font="mono" size={12} color={on-surface}>{last-run}</text>
+            </row>
+        </col>
+    </window>
+}
+```
+
+## 2. Memoization (cache repeated calculations)
+
+Caching saves computed answers inside a record (`memo[key]`) so asking for the same input twice returns in **`O(1)` instant time**. Slide `n` below and compare naive recursion vs cached lookups:
+
+```qid memo-demo.qid
+app MemoDemo {
+    state n = 10
+
+    fn count-naive(k) {
+        if k <= 1 { return 1 }
+        return 1 + count-naive(k - 1) + count-naive(k - 2)
+    }
+
+    let k = floor(n)
+    let naive-calls = count-naive(min(k, 16))
+    let memo-calls = k <= 1 ? 1 : (k * 2 - 1)
+    let saved = round((1 - memo-calls / naive-calls) * 100)
+
+    <window title="Naive recursion vs Memoization cache" width={580} height={250} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={22} gap={14} justify="center">
+            <row width="fill" gap={12} align="center">
+                <text width={68} font="mono" size={13}>fib({k})</text>
+                <slider bind={n} min={2} max={16} step={1} grow={1} />
+                <text font="mono" size={12} color={primary}>{saved}% fewer calls</text>
+            </row>
+            <col width="fill" gap={10}>
+                <row width="fill" gap={12} align="center">
+                    <text width={90} size={12} color={on-surface-variant}>Naive calls</text>
+                    <progress value={naive-calls} max={naive-calls} grow={1} color={error} />
+                    <text width={68} text-align="end" font="mono" size={13}>{naive-calls}</text>
+                </row>
+                <row width="fill" gap={12} align="center">
+                    <text width={90} size={12} color={on-surface-variant}>Memo calls</text>
+                    <progress value={memo-calls} max={naive-calls} grow={1} color={primary} />
+                    <text width={68} text-align="end" font="mono" size={13}>{memo-calls}</text>
+                </row>
+            </col>
+            <text size={12} color={on-surface-variant}>At fib({k}), caching cuts {naive-calls} calls down to just {memo-calls}!</text>
+        </col>
+    </window>
+}
+```
+
+## 3. UI performance rules in `.qid`
+
+- **Read desktop values sparingly**: `.qid` never fetches `weather`, `music`, or `files` unless your program reads them.
+- **Stable keys on `<each>`**: always use `key={item.id}` so `.qid` updates only changed rows instead of rebuilding the entire list.
+- **Bounded `<scroll>` lists**: give `<scroll>` a height or `grow={1}` so layout stays snappy.
+- **Precompute in `let`**: avoid calling `.sort()` or `.filter()` repeatedly inside deeply nested `<each>` loops when one `let filtered = ...` computes it once!
+- **Responsive sizing**: use `grow`, `"fill"`, `wrap`, and `screen.width` breakpoints instead of brittle hardcoded pixel widths.
+
+> tip: You just finished **all 20 lessons (0 → Pro)**! Bookmark the [Algorithm Lab](/logic-lab), download the [AI Knowledge Pack](/knowledge), or inspect [Aurora 1.4.0](/quinland/aurora) to build your own apps and desktops on Quin OS.
+
+---
+
 ## [Lessons] How a .qid program runs
 
 > What happens between saving a file and seeing it, and why only a part of the screen is drawn again.

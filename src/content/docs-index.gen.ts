@@ -766,6 +766,114 @@ export const DOC_INDEX: DocMeta[] = [
  },
  {
   "section": "learn",
+  "slug": "pro-state-machines",
+  "href": "/learn/pro-state-machines",
+  "title": "State machines & predictable flows",
+  "summary": "Eliminate impossible UI bugs by replacing tangled boolean flags with explicit finite state machines and guarded transition tables.",
+  "level": "Hard",
+  "minutes": 18,
+  "order": 17,
+  "label": "17. State machines",
+  "demo": "",
+  "headings": [
+   [
+    "the-transition-table-pattern-in-qid",
+    "The transition table pattern in .qid"
+   ],
+   [
+    "live-interactive-state-machine",
+    "Live interactive state machine"
+   ],
+   [
+    "when-to-reach-for-a-state-machine",
+    "When to reach for a state machine"
+   ]
+  ],
+  "names": []
+ },
+ {
+  "section": "learn",
+  "slug": "pro-functional",
+  "href": "/learn/pro-functional",
+  "title": "Higher-order functions & pipelines",
+  "summary": "Write cleaner, bug-resistant code by passing functions as values, building reusable transforms, and chaining map/filter/sort pipelines with live previews.",
+  "level": "Hard",
+  "minutes": 18,
+  "order": 18,
+  "label": "18. Functional pipelines",
+  "demo": "",
+  "headings": [
+   [
+    "functions-that-return-functions-factories",
+    "Functions that return functions (factories)"
+   ],
+   [
+    "pure-vs-impure-functions",
+    "Pure vs impure functions"
+   ],
+   [
+    "live-interactive-data-pipeline",
+    "Live interactive data pipeline"
+   ],
+   [
+    "why-pipelines-beat-imperative-loops",
+    "Why pipelines beat imperative loops"
+   ]
+  ],
+  "names": []
+ },
+ {
+  "section": "learn",
+  "slug": "pro-architecture",
+  "href": "/learn/pro-architecture",
+  "title": "Immutability, undo/redo & architecture",
+  "summary": "Turn .qid's copy-on-assign value semantics into effortless time-travel Undo/Redo, command logs, and clean multi-file app architecture.",
+  "level": "Hard",
+  "minutes": 20,
+  "order": 19,
+  "label": "19. Undo/redo & architecture",
+  "demo": "",
+  "headings": [
+   [
+    "time-travel-undo-redo-in-12-lines",
+    "Time-travel Undo/Redo in 12 lines"
+   ],
+   [
+    "structuring-large-multi-file-qid-apps",
+    "Structuring large multi-file .qid apps"
+   ]
+  ],
+  "names": []
+ },
+ {
+  "section": "learn",
+  "slug": "pro-performance",
+  "href": "/learn/pro-performance",
+  "title": "Caching, debouncing & performance",
+  "summary": "Keep real apps instant at scale using debouncing (after), memoization caches, smart derived values, and responsive layouts with live dynamic previews.",
+  "level": "Hard",
+  "minutes": 18,
+  "order": 20,
+  "label": "20. Performance & debounce",
+  "demo": "",
+  "headings": [
+   [
+    "1-debouncing-wait-until-the-user-stops-typing",
+    "1. Debouncing (wait until the user stops typing)"
+   ],
+   [
+    "2-memoization-cache-repeated-calculations",
+    "2. Memoization (cache repeated calculations)"
+   ],
+   [
+    "3-ui-performance-rules-in-qid",
+    "3. UI performance rules in .qid"
+   ]
+  ],
+  "names": []
+ },
+ {
+  "section": "learn",
   "slug": "how-it-works",
   "href": "/learn/how-it-works",
   "title": "How a .qid program runs",

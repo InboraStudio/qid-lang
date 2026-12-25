@@ -33,10 +33,17 @@ const STAGES = [
   },
   {
     id: "dsa",
-    tag: "100+",
+    tag: "DSA",
     title: "Stage 4 · DSA & logic solving",
     description: "Think in algorithms and Big-O, master core data structures and patterns, traverse trees & graphs, and solve DP & backtracking puzzles.",
     range: [13, 16] as const,
+  },
+  {
+    id: "pro",
+    tag: "PRO",
+    title: "Stage 5 · Pro engineering",
+    description: "State machines, higher-order functional pipelines, time-travel Undo/Redo, multi-file architecture, debouncing, and memoization.",
+    range: [17, 20] as const,
   },
 ];
 
