@@ -1,10 +1,10 @@
 ---
 title: Functions, lists and loops
-label: 5. Functions and lists
+label: 8. Functions & lists
 summary: The part of the language that works things out, up to writing your own algorithms.
 level: Medium
 minutes: 20
-order: 5
+order: 8
 ---
 ## Functions
 
@@ -129,3 +129,5 @@ More of these are in the [algorithm lab](/logic-lab): sorting, trees, graphs, dy
 ## Limits
 
 A function can call itself 200 deep, and one that goes on for too long is stopped with a message that names the line. Dividing by 0 gives 0, and `%` is never negative for a positive divisor, so `(i - 1) % n` goes around a ring in both directions.
+
+> tip: **Try changing this!** Open `bubble.qid`, add two more numbers to `[42, 17, 63, 8, 51, 29]`, and change `list[i] > list[i + 1]` to `<` to watch it sort from largest to smallest!

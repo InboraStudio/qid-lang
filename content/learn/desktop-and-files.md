@@ -1,10 +1,10 @@
 ---
 title: The desktop and its files
-label: 6. Desktop and files
+label: 11. Desktop and files
 summary: Read the time, the music or a folder as if they were your own state, and ask Quin to do things.
 level: Medium
 minutes: 15
-order: 6
+order: 11
 ---
 ## Values that change by themselves
 

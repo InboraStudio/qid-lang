@@ -1,14 +1,14 @@
 ---
 title: Your first window
-label: 1. Your first window
-summary: Write a window, start it, and let it react to a click.
+label: 2. Your first window
+summary: Understand tags, nesting, quotes vs braces, styles, and button clicks — and run your first .qid program on Quin OS or right here.
 level: Easy
 minutes: 10
-order: 1
+order: 2
 ---
-A `.qid` file is plain text. It says what is on the screen and what happens when someone uses it. Nothing has to be compiled: you save the file and start it.
+A `.qid` file is plain text that describes what is on the screen and what happens when someone uses it. Nothing has to be compiled: save the file and start it.
 
-## A program
+## Your first interactive program
 
 ```qid live hello.qid
 app Hello {
@@ -30,51 +30,54 @@ style key {
 }
 ```
 
-The window above is not a picture. It is the real `.qid` engine from Quin, running in this page. Press the button.
+The window above is not a picture — it is the real `.qid` engine from Quin OS running right inside this page. Press the button!
 
-## Start it on Quin
+## Start it on Quin OS
 
-Save the text as `hello.qid` and start it from the terminal.
+Save the text as `hello.qid` and run it from the terminal:
 
 ```bash
 qid run hello.qid
 ```
 
-To look for mistakes without starting it:
+To check for mistakes without opening a window:
 
 ```bash
 qid check hello.qid
 ```
 
-A mistake is reported with its file and line, and with a suggestion when a name is nearly right. For example, `backgroud` gives you "did you mean 'background'?".
+## Line-by-line anatomy
 
-## What each part does
+1. **`app Hello { ... }`** — declares a program with normal windows. It runs on both Quin Desktop and Quinland. (Desktop bars and panels use `shell` instead, covered in [Lesson 12](/learn/quinland-panels).)
+2. **`state count = 0`** — remembers a number that starts at `0`. Whenever `count` changes, every piece of UI reading it updates automatically.
+3. **`<window ...> ... </window>`** — the outer window frame. Its `title`, `width`, `height`, `background`, and `color` configure the window.
+4. **`<col ...> ... </col>`** — a layout tag that stacks everything inside it from top to bottom with `gap={14}` pixels between them.
+5. **`<text ...>Pressed {count} times</text>`** — shows words on screen, plugging the live value of `count` into `{count}`.
+6. **`<button class="key" on-click={ count += 1 }>`** — a clickable button styled with `key`. Clicking it runs `count += 1` (shorthand for `count = count + 1`).
+7. **`style key { ... }`** — a reusable look. Inside `:hover { ... }`, you describe what changes when the mouse rests over it.
 
-`app Hello { }` is a program with ordinary windows. It runs on Quin Desktop and in Quinland. The other kind is `shell`, for panels in Quinland, and has [a lesson of its own](/learn/quinland-panels).
+## Nesting tags (boxes inside boxes)
 
-`state count = 0` is something that changes. Whatever shows it is drawn again by itself when it does.
+Every tag that holds other tags has an **opening tag** (`<col>`) and a matching **closing tag** (`</col>`). Close inner tags before outer tags — like Russian nesting dolls:
 
-Tags such as `<window>`, `<col>` and `<button>` are what you see. A tag is closed with `</col>`, or in one go with `<spacer />` when nothing goes inside.
+- **Right:** `<row><button><text>OK</text></button></row>`
+- **Wrong:** `<row><button><text>OK</row></button></text>`
 
-`style key { }` is a look you can use many times. A tag takes it with `class="key"`.
+A tag with nothing inside (like `<spacer />`, `<divider />`, or `<icon name="home" />`) closes itself in one piece using `/>`.
 
-## Properties
+## Quotes vs braces — the golden rule
 
-A property that is a word is written in quotes. Anything else goes between braces.
-
-```qid
-app Properties {
-    <window title="Properties" width={300}>
-        <text size={24} weight="bold" color={#e06c75}>Red</text>
-    </window>
-}
+```list
+Quotes `"..."` | Fixed words: `align="center"`, `weight="bold"`, `title="Hello"`, `class="key"`
+Braces `{...}` | Numbers, variables, colors, or formulas: `size={24}`, `gap={12}`, `background={surface}`, `width={w * 2}`
+Flag alone | True/false switches turned on: `filled`, `clip`, `glass`, `wrap`, `disabled`, `password`
 ```
 
-Words on the screen go straight between the tags, and braces put a value among them: `Pressed {count} times`. Braces hold a whole expression, so `{count * 2}` works too. To show a brace itself, write it twice: `{{`.
+Braces work inside text too: `Pressed {count} times` or `Double is {count * 2}`. To show a literal `{` or `}`, type it twice (`{{` or `}}`).
 
-## Lines of code
+## Running multiple steps on click
 
-Inside `on-click={ ... }` you write what has to happen. Put each step on a line of its own, or separate them with `;`.
+Inside `on-click={ ... }`, write one step per line or separate them with `;`:
 
 ```qid live steps.qid
 app Steps {
@@ -94,4 +97,4 @@ app Steps {
 style key { background: surface-high; radius: 12; padding: 10 18; :hover { background: surface-highest } }
 ```
 
-Notes for yourself start with `//` and go on to the end of the line.
+> tip: **Try changing this!** Open `hello.qid` in the playground, add `<icon name="add" size={18} />` next to `<text>Press</text>`, add `:pressed { scale: 0.95 }` inside `style key`, and watch the button feel tactile when clicked.

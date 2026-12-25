@@ -37,6 +37,15 @@ export function toCleanMarkdown(raw, programs) {
         out.push(code.trimEnd());
         out.push("```");
       }
+    } else if (l.startsWith("```gallery")) {
+      const items = [];
+      for (i++; i < lines.length && !lines[i].startsWith("```"); i++) {
+        if (!lines[i].trim()) continue;
+        const [src, title, caption] = lines[i].split(" | ").map((s) => s.trim());
+        items.push(`- **${title}** (${SITE}${src})${caption ? `: ${caption}` : ""}`);
+      }
+      i++;
+      if (items.length) out.push(items.join("\n"));
     } else if (l.startsWith("```icons")) {
       for (i++; i < lines.length && !lines[i].startsWith("```"); i++) {}
       i++;

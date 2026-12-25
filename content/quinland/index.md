@@ -8,6 +8,8 @@ Quinland places your windows next to each other, so that you see all of them. Th
 
 Quin Desktop is the first desktop and stays as it is. Nothing you do in Quinland changes its wallpaper, dock, icons or widgets.
 
+![Quinland running Aurora 1.4.0 on Quin OS.](/images/aurora/preview.png)
+
 ## Getting in
 
 1. Lock the screen or sign out.

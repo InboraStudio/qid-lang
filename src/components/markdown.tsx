@@ -41,7 +41,24 @@ export function Markdown({ text }: { text: string }) {
         if (!p) throw new Error(`there is no program ${words[0]}`);
         out.push(<QidExample key={key} source={sourceOf(p.id)} name={nameOf(p.id)} files={filesOf(p.id)} demo={p.id} />);
       } else if (kind === "icons") out.push(<IconSearch key={key} />);
-      else if (kind === "list") out.push(<NameList key={key} rows={body.filter(Boolean).map((r) => r.split(" | ") as [string, string])} />);
+      else if (kind === "gallery") {
+        const cards = body.filter(Boolean).map((r) => r.split(" | ").map((s) => s.trim()) as [string, string, string?]);
+        out.push(
+          <div key={key} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            {cards.map(([src, title, caption]) => (
+              <figure key={src} className="overflow-hidden rounded-lg border border-border bg-card/50">
+                <a href={src} target="_blank" rel="noopener noreferrer" className="block bg-background/60">
+                  <img src={src} alt={title} loading="lazy" className="aspect-video w-full object-cover transition-transform duration-200 hover:scale-[1.015]" />
+                </a>
+                <figcaption className="space-y-0.5 border-t border-border px-3.5 py-2.5">
+                  <div className="text-[13px] font-medium text-foreground">{title}</div>
+                  {caption && <div className="text-[12px] leading-relaxed text-muted-foreground">{inline(caption)}</div>}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        );
+      } else if (kind === "list") out.push(<NameList key={key} rows={body.filter(Boolean).map((r) => r.split(" | ") as [string, string])} />);
       else if (kind === "qid" && words[0] === "live") out.push(<QidExample key={key} source={code} name={words[1] ?? "try.qid"} />);
       else out.push(<CodeBlock key={key} code={code} lang={kind === "qid" ? "qid" : kind === "bash" ? "bash" : "text"} filename={words[0]} />);
     } else if (l.startsWith("### ")) { out.push(<h3 key={key} id={slug(l.slice(4))} className="pt-3 text-base font-semibold tracking-tight text-foreground">{inline(l.slice(4))}</h3>); i++; }
@@ -58,6 +75,18 @@ export function Markdown({ text }: { text: string }) {
       const body: string[] = [];
       for (; i < lines.length && lines[i].trim() && !/^(```|## |### |- )/.test(lines[i]); i++) body.push(lines[i]);
       const t = body.join(" ");
+      const img = t.match(/^!\[([^\]]*)\]\(([^)]+)\)$/);
+      if (img) {
+        out.push(
+          <figure key={key} className="overflow-hidden rounded-lg border border-border bg-card/50">
+            <a href={img[2]} target="_blank" rel="noopener noreferrer" className="block bg-background/60">
+              <img src={img[2]} alt={img[1]} className="w-full object-cover" />
+            </a>
+            {img[1] && <figcaption className="border-t border-border px-3.5 py-2 text-[12px] text-muted-foreground">{img[1]}</figcaption>}
+          </figure>
+        );
+        continue;
+      }
       const c = t.match(/^> (tip|note|careful): (.*)$/);
       if (c) {
         const [Icon, label] = CALLOUTS[c[1] as keyof typeof CALLOUTS];

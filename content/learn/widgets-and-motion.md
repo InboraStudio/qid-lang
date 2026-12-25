@@ -1,10 +1,10 @@
 ---
 title: Controls, pictures and motion
-label: 4. Controls and motion
+label: 7. Controls & motion
 summary: Sliders, switches, icons and progress, and how to make a change move instead of jump.
 level: Medium
 minutes: 15
-order: 4
+order: 7
 ---
 ## The controls
 
@@ -81,3 +81,5 @@ style key { background: surface-high; radius: full; padding: 9 18; :hover { back
 ```
 
 `on-drag` is for moving something yourself. A tag that sets its own `x` and `y` in it stays under the pointer while it is held, and follows its `animate` again once it is let go.
+
+> tip: **Try changing this!** Open `move.qid`, change `spring` to `bouncy`, and add `rotate={wide ? 180 : 0}` plus `rotate 400ms bouncy` to `animate`.

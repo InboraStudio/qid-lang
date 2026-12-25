@@ -33,7 +33,7 @@ export default function HomePage() {
           <code className="font-mono text-[0.92em] text-foreground">.qid</code> is the language of Quin OS. A file says what is on the screen and what happens when you use it. Quinland, Quin&apos;s second desktop, is written in it from the bar to the file manager.
         </p>
         <div className="flex flex-wrap gap-3">
-          <Button asChild size="lg"><Link href="/learn/easy-basics">Start with a window <ArrowRight className="h-4 w-4" /></Link></Button>
+          <Button asChild size="lg"><Link href="/learn/start-from-zero">Start from zero <ArrowRight className="h-4 w-4" /></Link></Button>
           <Button asChild variant="outline" size="lg"><Link href="/quinland">Get into Quinland</Link></Button>
           <Button asChild variant="ghost" size="lg"><Link href="/playground">Playground</Link></Button>
         </div>
@@ -85,9 +85,24 @@ export default function HomePage() {
         <div className="space-y-1.5">
           <h2 className="text-2xl font-semibold tracking-tight">A desktop you can read</h2>
           <p className="max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
-            This is a bar with a panel, as it would run in Quinland. Press the clock. <Link href="/quinland" className="text-foreground underline decoration-foreground/30 underline-offset-4">What Quinland is</Link>, and <Link href="/quinland/make-a-theme" className="text-foreground underline decoration-foreground/30 underline-offset-4">how to make a theme</Link>.
+            Aurora 1.4.0, the default Quinland theme, is written completely in <code className="font-mono text-[0.92em] text-foreground">.qid</code>. Explore <Link href="/quinland/aurora" className="text-foreground underline decoration-foreground/30 underline-offset-4">Aurora&apos;s gallery and source files</Link>, read <Link href="/quinland" className="text-foreground underline decoration-foreground/30 underline-offset-4">what Quinland is</Link>, or <Link href="/quinland/make-a-theme" className="text-foreground underline decoration-foreground/30 underline-offset-4">make your own theme</Link>.
           </p>
         </div>
+        <figure className="overflow-hidden rounded-xl border border-border bg-card/50">
+          <Link href="/quinland/aurora" className="block bg-background/60">
+            <img
+              src="/images/aurora/preview.png"
+              alt="Aurora 1.4.0 desktop running on Quinland in Quin OS"
+              className="aspect-video w-full object-cover transition-transform duration-200 hover:scale-[1.01]"
+            />
+          </Link>
+          <figcaption className="flex flex-wrap items-center justify-between gap-2 border-t border-border px-4 py-2.5 text-[12px] text-muted-foreground">
+            <span>Aurora 1.4.0 running on Quin OS — every bar, widget, and overlay is written in .qid</span>
+            <Link href="/quinland/aurora" className="font-medium text-foreground underline underline-offset-4">
+              View all screenshots
+            </Link>
+          </figcaption>
+        </figure>
         <QidExample source={sourceOf("shells/bar")} name="bar.qid" demo="shells/bar" />
       </section>
 

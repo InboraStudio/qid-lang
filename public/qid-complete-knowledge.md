@@ -2024,14 +2024,152 @@ The rest is in [Settings and terminal](/quinland/settings).
 
 ---
 
+## [Lessons] Start from zero
+
+> Never written a single line of code? Learn what a program is, how variables and types work, and read your first .qid app line by line.
+> Online: https://qid-lang.vercel.app/learn/start-from-zero
+
+If you have **never coded before**, you are in the exact right place. You do not need math degrees, scary terminals, or prior experience with another language.
+
+## What is a program?
+
+Think of a program like a **recipe card** for a computer:
+1. It remembers a few pieces of information (like your name, or a score).
+2. It describes what should appear on the screen (words, buttons, boxes).
+3. It says what to do when someone clicks, types, or drags.
+
+In `.qid`, all three live together in one plain-text file ending in `.qid`. Save the file and run `qid run file.qid` — there is no complicated setup or compile step.
+
+## Variables: labeled boxes that remember values
+
+A **variable** is just a box with a name written on the front. Inside a `.qid` program, you make a variable that can change using the word `state`:
+
+```qid
+state name = "Ada"
+state age = 20
+state ready = true
+state note = nil
+```
+
+Read those four lines out loud:
+- Make a box called `name` and put the text `"Ada"` inside.
+- Make a box called `age` and put the number `20` inside.
+- Make a box called `ready` and put `true` (yes) inside.
+- Make a box called `note` and leave it empty (`nil` means "nothing yet").
+
+## The four basic kinds of values (types)
+
+Every piece of data in `.qid` has a kind (called a **type**):
+
+| Name | Description |
+| --- | --- |
+| `Number` | Whole or decimal numbers: `0`, `42`, `3.14`, `-10`. No quotes around them |
+| `Text` | Words, letters, or symbols inside double quotes: `"Hello"`, `"Ada"`, `"42"` |
+| `Boolean` | Only two values exist: `true` (yes / on) or `false` (no / off) |
+| `nil` | Means "nothing here yet" or "empty" (you can also write `null`) |
+
+> tip: `"42"` (in quotes) is **text**, while `42` (no quotes) is a **number**. You can multiply `42 * 2` to get `84`, whereas `"Hi " + "there"` joins two texts into `"Hi there"`.
+
+Try typing your name below — notice how the screen updates **automatically** the instant the value inside the `name` box changes:
+
+```qid greeter.qid
+app Greeter {
+    state name = ""
+
+    <window title="Your first variable" width={480} height={220} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={24} gap={14} justify="center">
+            <text size={24} weight="semibold">Hello, {name == "" ? "friend" : name}!</text>
+            <input bind={name} width="fill" placeholder="Type your name here..." padding="10 14" radius={12} background={surface-low} />
+            <text size={12} color={on-surface-variant}>The word you type lives inside the state box called "name".</text>
+        </col>
+    </window>
+}
+```
+
+## Doing math and combining text
+
+You can combine boxes using familiar symbols:
+- `+` adds numbers (`5 + 3` → `8`) or joins text (`"Hi " + "Ada"` → `"Hi Ada"`)
+- `-` subtracts numbers (**always leave spaces around `-`**, like `10 - 3`!)
+- `*` multiplies (`4 * 5` → `20`)
+- `/` divides (`10 / 2` → `5`; dividing by `0` safely gives `0` instead of crashing)
+- `%` gives the remainder after dividing (`10 % 3` → `1`)
+
+To drop any value inside text on screen, wrap its name in curly braces `{ }`:
+
+```qid mini-math.qid
+app MiniMath {
+    state a = 6
+    state b = 4
+
+    <window title="Math and expressions" width={500} height={250} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={22} gap={12}>
+            <row width="fill" gap={12} align="center">
+                <text width={56} font="mono">a = {floor(a)}</text>
+                <slider bind={a} min={0} max={20} step={1} grow={1} />
+            </row>
+            <row width="fill" gap={12} align="center">
+                <text width={56} font="mono">b = {floor(b)}</text>
+                <slider bind={b} min={1} max={20} step={1} grow={1} />
+            </row>
+            <row width="fill" gap={8} justify="between" padding={14} radius={12} background={surface-low}>
+                <col align="center"><text size={11} color={on-surface-variant}>a + b</text><text font="mono" size={18} weight="bold">{floor(a + b)}</text></col>
+                <col align="center"><text size={11} color={on-surface-variant}>a - b</text><text font="mono" size={18} weight="bold">{floor(a - b)}</text></col>
+                <col align="center"><text size={11} color={on-surface-variant}>a * b</text><text font="mono" size={18} weight="bold">{floor(a * b)}</text></col>
+                <col align="center"><text size={11} color={on-surface-variant}>a % b</text><text font="mono" size={18} weight="bold">{floor(a % b)}</text></col>
+            </row>
+        </col>
+    </window>
+}
+```
+
+## Reading error messages without panicking
+
+Every programmer makes typos — even people with 20 years of experience. When `.qid` finds a mistake, it refuses to start broken code and tells you **exactly three things**:
+1. The **file name** and **line number**.
+2. **What** looks wrong.
+3. A **suggestion** when your spelling is close — for example, typing `backgroud` prints: `there is no property 'backgroud'; did you mean 'background'?`
+
+## Reading a tiny `.qid` app line by line
+
+Look at every single line of this program:
+
+```qid boxes.qid
+app Boxes {
+    // 1. A variable (box) that starts at 0
+    state apples = 0
+
+    // 2. A window that holds everything visible on screen
+    <window title="Apples" width={420} height={210} background={surface} color={on-surface}>
+        // 3. Stack the inside items vertically, centered
+        <col place="center" align="center" gap={12}>
+            <text size={26} weight="bold">{apples} apples</text>
+            <row gap={8}>
+                <button class="btn" on-click={ apples += 1 }><text>Add 1</text></button>
+                <button class="btn" on-click={ apples = 0 }><text>Reset</text></button>
+            </row>
+        </col>
+    </window>
+}
+
+// 4. A reusable look named "btn"
+style btn { padding: 8 16; radius: full; background: surface-high; :hover { background: surface-highest } }
+```
+
+Lines starting with `//` are **comments** — notes for humans that the computer ignores completely.
+
+> tip: **Try changing this!** Click *Change it in the playground* above and try three tiny experiments: change `apples += 1` to `apples += 5`, add a third button for `apples -= 1`, and change `"apples"` to `"stars"`.
+
+---
+
 ## [Lessons] Your first window
 
-> Write a window, start it, and let it react to a click.
+> Understand tags, nesting, quotes vs braces, styles, and button clicks — and run your first .qid program on Quin OS or right here.
 > Online: https://qid-lang.vercel.app/learn/easy-basics
 
-A `.qid` file is plain text. It says what is on the screen and what happens when someone uses it. Nothing has to be compiled: you save the file and start it.
+A `.qid` file is plain text that describes what is on the screen and what happens when someone uses it. Nothing has to be compiled: save the file and start it.
 
-## A program
+## Your first interactive program
 
 ```qid hello.qid
 app Hello {
@@ -2053,51 +2191,54 @@ style key {
 }
 ```
 
-The window above is not a picture. It is the real `.qid` engine from Quin, running in this page. Press the button.
+The window above is not a picture — it is the real `.qid` engine from Quin OS running right inside this page. Press the button!
 
-## Start it on Quin
+## Start it on Quin OS
 
-Save the text as `hello.qid` and start it from the terminal.
+Save the text as `hello.qid` and run it from the terminal:
 
 ```bash
 qid run hello.qid
 ```
 
-To look for mistakes without starting it:
+To check for mistakes without opening a window:
 
 ```bash
 qid check hello.qid
 ```
 
-A mistake is reported with its file and line, and with a suggestion when a name is nearly right. For example, `backgroud` gives you "did you mean 'background'?".
+## Line-by-line anatomy
 
-## What each part does
+1. **`app Hello { ... }`** — declares a program with normal windows. It runs on both Quin Desktop and Quinland. (Desktop bars and panels use `shell` instead, covered in [Lesson 12](/learn/quinland-panels).)
+2. **`state count = 0`** — remembers a number that starts at `0`. Whenever `count` changes, every piece of UI reading it updates automatically.
+3. **`<window ...> ... </window>`** — the outer window frame. Its `title`, `width`, `height`, `background`, and `color` configure the window.
+4. **`<col ...> ... </col>`** — a layout tag that stacks everything inside it from top to bottom with `gap={14}` pixels between them.
+5. **`<text ...>Pressed {count} times</text>`** — shows words on screen, plugging the live value of `count` into `{count}`.
+6. **`<button class="key" on-click={ count += 1 }>`** — a clickable button styled with `key`. Clicking it runs `count += 1` (shorthand for `count = count + 1`).
+7. **`style key { ... }`** — a reusable look. Inside `:hover { ... }`, you describe what changes when the mouse rests over it.
 
-`app Hello { }` is a program with ordinary windows. It runs on Quin Desktop and in Quinland. The other kind is `shell`, for panels in Quinland, and has [a lesson of its own](/learn/quinland-panels).
+## Nesting tags (boxes inside boxes)
 
-`state count = 0` is something that changes. Whatever shows it is drawn again by itself when it does.
+Every tag that holds other tags has an **opening tag** (`<col>`) and a matching **closing tag** (`</col>`). Close inner tags before outer tags — like Russian nesting dolls:
 
-Tags such as `<window>`, `<col>` and `<button>` are what you see. A tag is closed with `</col>`, or in one go with `<spacer />` when nothing goes inside.
+- **Right:** `<row><button><text>OK</text></button></row>`
+- **Wrong:** `<row><button><text>OK</row></button></text>`
 
-`style key { }` is a look you can use many times. A tag takes it with `class="key"`.
+A tag with nothing inside (like `<spacer />`, `<divider />`, or `<icon name="home" />`) closes itself in one piece using `/>`.
 
-## Properties
+## Quotes vs braces — the golden rule
 
-A property that is a word is written in quotes. Anything else goes between braces.
+| Name | Description |
+| --- | --- |
+| `Quotes `"..."`` | Fixed words: `align="center"`, `weight="bold"`, `title="Hello"`, `class="key"` |
+| `Braces `{...}`` | Numbers, variables, colors, or formulas: `size={24}`, `gap={12}`, `background={surface}`, `width={w * 2}` |
+| `Flag alone` | True/false switches turned on: `filled`, `clip`, `glass`, `wrap`, `disabled`, `password` |
 
-```qid
-app Properties {
-    <window title="Properties" width={300}>
-        <text size={24} weight="bold" color={#e06c75}>Red</text>
-    </window>
-}
-```
+Braces work inside text too: `Pressed {count} times` or `Double is {count * 2}`. To show a literal `{` or `}`, type it twice (`{{` or `}}`).
 
-Words on the screen go straight between the tags, and braces put a value among them: `Pressed {count} times`. Braces hold a whole expression, so `{count * 2}` works too. To show a brace itself, write it twice: `{{`.
+## Running multiple steps on click
 
-## Lines of code
-
-Inside `on-click={ ... }` you write what has to happen. Put each step on a line of its own, or separate them with `;`.
+Inside `on-click={ ... }`, write one step per line or separate them with `;`:
 
 ```qid steps.qid
 app Steps {
@@ -2117,7 +2258,306 @@ app Steps {
 style key { background: surface-high; radius: 12; padding: 10 18; :hover { background: surface-highest } }
 ```
 
-Notes for yourself start with `//` and go on to the end of the line.
+> tip: **Try changing this!** Open `hello.qid` in the playground, add `<icon name="add" size={18} />` next to `<text>Press</text>`, add `:pressed { scale: 0.95 }` inside `style key`, and watch the button feel tactile when clicked.
+
+---
+
+## [Lessons] Making decisions
+
+> Teach your app to choose with if, else if, else, switch-case patterns, ternary shortcuts, null safety, and conditional UI tags.
+> Online: https://qid-lang.vercel.app/learn/decisions
+
+Real programs react differently depending on what is true right now: show a warning when a battery is low, allow access when someone is signed in, or pick a color for a score. That is called **branching**.
+
+## Asking yes/no questions (comparisons)
+
+| Name | Description |
+| --- | --- |
+| `== and !=` | Equal to (`a == 5`), and not equal to (`a != 5`) |
+| `< and <=` | Less than (`a < 10`), and less than or equal (`a <= 10`) |
+| `> and >=` | Greater than (`a > 0`), and greater than or equal (`a >= 0`) |
+| `and, or, not` | Combine rules (`age >= 18 and has-id`, `a or b`, `not done`). `&&`, `\|\|`, `!` mean the same |
+
+> careful: **One `=` sets a box; two `==` checks it!** `count = 5` stores `5`. `count == 5` asks "is `count` equal to `5`?"
+
+## `if`, `else if`, and `else`
+
+```qid
+fn describe-temp(c) {
+    if c <= 0 {
+        return "Freezing"
+    } else if c < 18 {
+        return "Cool"
+    } else if c < 28 {
+        return "Comfortable"
+    } else {
+        return "Warm"
+    }
+}
+```
+
+The computer checks each condition from top to bottom and runs **only the first block that is `true`**. If none match, it runs `else`.
+
+## What about `switch` / `case`?
+
+`.qid` does **not** have a `switch` or `case` keyword. Instead, use one of three clean patterns:
+1. **`else if` chain** — best for ranges (`>=`) or multi-step blocks.
+2. **Record lookup table + `??`** — cleanest replacement for `switch` on exact values (and `??` acts as `default`!).
+3. **Chained ternary `? :`** — best inline inside tag attributes like `color={...}`.
+
+```qid switch-lesson.qid
+app SwitchLesson {
+    state day = "mon"
+
+    let plan = {
+        mon: "Plan the week",
+        tue: "Build UI layouts",
+        wed: "Practice loops",
+        thu: "Write components",
+        fri: "Ship and polish"
+    }
+    let summary = plan[day] ?? "Weekend — rest or explore!"
+
+    <window title="Switch-case via lookup table" width={520} height={220} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={14} justify="center">
+            <row gap={6} wrap justify="center">
+                <each d in ["mon", "tue", "wed", "thu", "fri", "sat", "sun"] key={d}>
+                    <button class={day == d ? "pill on" : "pill"} on-click={ day = d }><text size={12}>{d}</text></button>
+                </each>
+            </row>
+            <box width="fill" padding={18} radius={12} background={surface-low}>
+                <text place="center" size={18} weight="semibold">{summary}</text>
+            </box>
+        </col>
+    </window>
+}
+style pill { padding: 6 12; radius: full; background: surface-high }
+style on { background: primary; color: on-primary }
+```
+
+See all three patterns in depth in the [Control flow reference](/reference/control-flow#switch-case-in-qid).
+
+## The quick shortcut: ternary `? :`
+
+Instead of a whole `if / else` just to pick between two values, write:
+`condition ? value-when-true : value-when-false`
+
+For example: `on ? "Active" : "Paused"` or `score >= 50 ? primary : error`.
+
+## Handling "nothing" safely: `??` and `?.`
+
+Sometimes a value does not exist yet (`nil`). Two tiny operators stop missing data from turning into bugs:
+- `name ?? "Guest"` — uses `"Guest"` when `name` is `nil`.
+- `user?.city` — safely returns `nil` when `user` is `nil` instead of failing.
+
+```qid safe-profile.qid
+app SafeProfile {
+    state signed-in = false
+    let user = signed-in ? { name: "Ada", city: "London" } : nil
+
+    <window title="Null safety" width={480} height={210} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={22} gap={12} justify="center" align="center">
+            <text size={20} weight="semibold">{user?.name ?? "Guest"}</text>
+            <text size={13} color={on-surface-variant}>City: {user?.city ?? "Not signed in"}</text>
+            <button class="btn" on-click={ signed-in = not signed-in }>
+                <text>{signed-in ? "Sign out" : "Sign in as Ada"}</text>
+            </button>
+        </col>
+    </window>
+}
+style btn { padding: 8 16; radius: full; background: primary; color: on-primary }
+```
+
+## Choosing what appears on screen: `<if>`, `<else-if>`, `<else>`
+
+Inside your UI markup, wrap elements in sibling logical tags:
+
+```qid mood-check.qid
+app MoodCheck {
+    state level = 72
+
+    <window title="Battery check" width={500} height={210} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={22} gap={14} justify="center">
+            <row width="fill" gap={12} align="center">
+                <text width={86} size={13}>Battery {floor(level)}%</text>
+                <slider bind={level} min={0} max={100} step={1} grow={1} />
+            </row>
+            <box width="fill" padding={16} radius={12} background={surface-low}>
+                <if when={level >= 60}>
+                    <row place="center" gap={8} align="center"><icon name="battery-full" color={primary} /><text weight="semibold">Plenty of charge left</text></row>
+                </if>
+                <else-if when={level >= 20}>
+                    <row place="center" gap={8} align="center"><icon name="battery-std" color={tertiary} /><text weight="semibold">Getting moderate — save big tasks</text></row>
+                </else-if>
+                <else>
+                    <row place="center" gap={8} align="center"><icon name="battery-alert" color={error} /><text weight="semibold" color={error}>Low battery — plug in soon!</text></row>
+                </else>
+            </box>
+        </col>
+    </window>
+}
+```
+
+> tip: **Try changing this!** Add a fourth branch `<else-if when={level == 100}>` **above** `level >= 60` that says `"Fully charged!"` — remember, order matters because the first matching branch wins.
+
+---
+
+## [Lessons] Loops & repeating work
+
+> Stop copy-pasting code — repeat actions with for, while, range, break, continue, nested loops, and build dynamic UIs with <each>.
+> Online: https://qid-lang.vercel.app/learn/loops
+
+Imagine writing a shopping app with 500 items or drawing a 10×10 game board. Nobody writes 500 copies of `<text>` by hand! A **loop** tells the computer: *"Do this pattern for every item."*
+
+## `for`: visit every item in a list
+
+A **list** holds multiple values inside square brackets `[...]`: `["Apples", "Milk", "Bread"]`.
+
+```qid
+let total = 0
+for price in [5, 12, 8] {
+    total += price          // runs 3 times: 5, then 17, then 25
+}
+```
+
+Need the item's position too? Add a second name after a comma — counting starts at `0`:
+
+```qid
+for fruit, i in ["Apple", "Pear", "Mango"] {
+    print("{i}: {fruit}")   // 0: Apple, 1: Pear, 2: Mango
+}
+```
+
+## Making number lists with `range()`
+
+| Name | Description |
+| --- | --- |
+| `range(5)` | `[0, 1, 2, 3, 4]` — stops **before** 5 (5 items total) |
+| `range(1, 5)` | `[1, 2, 3, 4, 5]` — **includes** both 1 and 5! |
+
+> careful: `range(n)` excludes `n`, while `range(a, b)` **includes** `b`. Always double-check which one you need!
+
+## `while`, `break`, and `continue`
+
+Use `while` when you want to repeat **as long as** a condition stays `true` (like doubling a number until it crosses 100):
+- **`continue`** skips the rest of the current round and jumps to the next one.
+- **`break`** exits the loop immediately.
+
+```qid countdown-stop.qid
+app LoopControls {
+    state skip = 3
+    state stop = 8
+
+    fn run-seq(s, st) {
+        let out = []
+        for n in range(1, 10) {
+            if n == floor(s) { continue }
+            if n > floor(st) { break }
+            out.push(n)
+        }
+        return out
+    }
+
+    let result = run-seq(skip, stop)
+
+    <window title="continue and break" width={520} height={240} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={14} justify="center">
+            <row width="fill" gap={12} align="center">
+                <text width={86} size={13}>skip {floor(skip)}</text>
+                <slider bind={skip} min={1} max={10} step={1} grow={1} />
+            </row>
+            <row width="fill" gap={12} align="center">
+                <text width={86} size={13}>stop at {floor(stop)}</text>
+                <slider bind={stop} min={1} max={10} step={1} grow={1} />
+            </row>
+            <row gap={8} wrap padding={14} radius={12} background={surface-low}>
+                <each v in result key={v}>
+                    <box width={36} height={36} radius={10} background={primary-container}>
+                        <text place="center" weight="bold" color={on-primary-container}>{v}</text>
+                    </box>
+                </each>
+            </row>
+        </col>
+    </window>
+}
+```
+
+## Nested loops (a loop inside a loop)
+
+Putting one loop inside another builds **rows and columns** — spreadsheets, calendars, chessboards, pixel grids:
+
+```qid times-table.qid
+app TimesTable {
+    state size = 5
+
+    <window title="Nested loops — times table" width={500} height={320} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={18} gap={12}>
+            <row width="fill" gap={12} align="center">
+                <text width={72} size={13}>{floor(size)} × {floor(size)}</text>
+                <slider bind={size} min={2} max={7} step={1} grow={1} />
+            </row>
+            <col width="fill" grow={1} gap={4} justify="center">
+                <each r in range(1, floor(size)) key={r}>
+                    <row width="fill" gap={4} justify="center">
+                        <each c in range(1, floor(size)) key={c}>
+                            <box width={44} height={32} radius={8} background={r == c ? primary-container : surface-low}>
+                                <text place="center" font="mono" size={13} color={r == c ? on-primary-container : on-surface}>{r * c}</text>
+                            </box>
+                        </each>
+                    </row>
+                </each>
+            </col>
+        </col>
+    </window>
+}
+```
+
+## Repeating UI tags with `<each>` and `key`
+
+In your UI, `<each>` draws its child tags once for every item in a list. Give each item a stable **`key`** (like `key={item.id}`) so `.qid` knows which row is which when you add, remove, or reorder items:
+
+```qid tag-list.qid
+app TagList {
+    state draft = ""
+    state next-id = 4
+    state tags = [
+        { id: 1, label: "Learn loops" },
+        { id: 2, label: "Build UI" },
+        { id: 3, label: "Have fun" }
+    ]
+
+    fn add-tag() {
+        let t = draft.trim()
+        if t != "" {
+            tags.push({ id: next-id, label: t })
+            next-id += 1
+            draft = ""
+        }
+    }
+
+    <window title="Dynamic list with <each>" width={500} height={240} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={14}>
+            <row width="fill" gap={8}>
+                <input bind={draft} placeholder="Add a tag and press Add..." grow={1} padding="8 12" radius={10} background={surface-low} on-submit={ add-tag() } />
+                <button class="add" on-click={ add-tag() }><text>Add</text></button>
+            </row>
+            <row gap={8} wrap width="fill">
+                <each item in tags key={item.id}>
+                    <button class="chip" on-click={ tags = tags.filter(x => x.id != item.id) } enter="pop 180ms" animate="layout 200ms emphasized">
+                        <text size={13}>{item.label}</text>
+                        <icon name="close" size={14} color={on-surface-variant} />
+                    </button>
+                </each>
+            </row>
+            <text size={12} color={on-surface-variant}>Click any chip to remove it. Notice the smooth layout shift!</text>
+        </col>
+    </window>
+}
+style add { padding: 8 16; radius: 10; background: primary; color: on-primary }
+style chip { padding: 6 12; gap: 6; radius: full; background: surface-high; :hover { background: surface-highest } }
+```
+
+> tip: **Try changing this!** In `times-table.qid`, change `r == c` to `(r + c) % 2 == 0` to turn the diagonal highlight into a checkerboard!
 
 ---
 
@@ -2231,7 +2671,7 @@ component Colour(name, back, ink) {
 
 On `primary` you write in `on-primary`, on `surface` in `on-surface`, and so on. That way there is always enough contrast. [All colour names](/reference/colors).
 
-> tip: `alpha(surface, 0.8)` makes a colour see-through, `mix(a, b, 0.5)` is halfway between two, and `gradient(90, a, b)` runs from one to the other at an angle.
+> tip: `alpha(surface, 0.8)` makes a colour see-through, `mix(a, b, 0.5)` is halfway between two, and `gradient(90, a, b)` runs from one to the other at an angle. **Try changing this:** open `align.qid`, add a fourth height (`90`) to `[30, 70, 46]`, and test `justify="around"` with `align="stretch"`.
 
 ---
 
@@ -2422,6 +2862,8 @@ Something that comes and goes with `<if>` cannot be the only thing in a componen
 
 A name may have a dash in it, so `a-b` is one name. A subtraction needs spaces: `a - b`.
 
+> tip: **Try changing this!** Open `cards.qid`, add a third `<Card title="Brightness" icon="brightness-6">` with a slider, and reuse the exact same `Card` component without duplicating its layout!
+
 ---
 
 ## [Lessons] Controls, pictures and motion
@@ -2594,6 +3036,8 @@ style card { width: fill; padding: 12; radius: 12; background: surface-highest; 
 
 `on-drag` is for moving something yourself. A tag that sets its own `x` and `y` in it stays under the pointer while it is held, and follows its `animate` again once it is let go.
 
+> tip: **Try changing this!** Open `move.qid`, change `spring` to `bouncy`, and add `rotate={wide ? 180 : 0}` plus `rotate 400ms bouncy` to `animate`.
+
 ---
 
 ## [Lessons] Functions, lists and loops
@@ -2724,6 +3168,259 @@ More of these are in the [algorithm lab](/logic-lab): sorting, trees, graphs, dy
 ## Limits
 
 A function can call itself 200 deep, and one that goes on for too long is stopped with a message that names the line. Dividing by 0 gives 0, and `%` is never negative for a positive divisor, so `(i - 1) % n` goes around a ring in both directions.
+
+> tip: **Try changing this!** Open `bubble.qid`, add two more numbers to `[42, 17, 63, 8, 51, 29]`, and change `list[i] > list[i + 1]` to `<` to watch it sort from largest to smallest!
+
+---
+
+## [Lessons] Debugging & thinking like a programmer
+
+> Learn how to break any app idea into small pieces, read errors calmly, use print(), and avoid the 8 most common .qid bugs.
+> Online: https://qid-lang.vercel.app/learn/debugging
+
+Writing code is mostly **thinking clearly**, not memorizing syntax. Even when something breaks, a calm 4-step workflow turns any bug into a quick fix.
+
+## How to plan any app before writing a line
+
+1. **Data (`state`)**: What minimal facts must the app remember? (Example: a list of habits, which filter is selected.)
+2. **Derived values (`let`)**: What can be computed automatically from `state`? (Example: `done-count`, `percent`, `visible`.)
+3. **Actions (`fn`)**: What events change `state`? (Example: `add-habit()`, `toggle-done(id)`.)
+4. **Screen (tags)**: Draw the UI strictly from `state` and `let`.
+
+Keep data minimal and let `.qid` recompute the rest — your app will stay bug-free and tiny.
+
+## The top 8 real `.qid` mistakes (and exact fixes)
+
+| Name | Description |
+| --- | --- |
+| ``a-b` instead of `a - b`` | Dashes belong to names! Always put spaces around `-` when subtracting. |
+| ``range(5)` vs `range(1, 5)`` | One number stops at `4`; two numbers **include** `5`. Check which one you meant. |
+| `Changing a list parameter` | Lists are value types! Calling `list.push(x)` inside a helper edits a **copy** — `return list` and assign it back. |
+| ``key={i}` on a changing list` | Removing item `0` shifts every index down and confuses animations. Use a unique `key={item.id}`. |
+| `Animating `padding` or `margin`` | Neither is animatable. Use `animate="layout 220ms emphasized"` instead. |
+| ``switch` / `case` keyword` | Not in `.qid`. Use `if / else if / else`, record lookup `{ ... }[k] ?? default`, or ternary `? :`. |
+| ``border="{w} primary"`` | Quotes don't interpolate `{...}` on `border`. Use `border={w > 0 ? "{floor(w)} primary" : "0 transparent"}`. |
+| `Parameter hides a built-in` | Naming a component prop `open` or `text` hides the built-in function of the same name. Rename the prop (e.g. `shown`, `label`). |
+
+## Finding sneaky bugs with `print()`
+
+Whenever a value looks wrong, print it right where it changes:
+
+```qid
+fn add-score(points) {
+    print("before: {score}, adding: {points}")
+    score += points
+    print("after: {score}")
+}
+```
+
+In the terminal, `qid run app.qid` shows every line printed. On this site's [Playground](/playground), output appears in the panel right below the live window!
+
+## Defensive coding in action
+
+Look how a few tiny habits (`trim()`, `clamp()`, `??`, value returns, stable `id` keys) make an app practically unbreakable:
+
+```qid safe-counter.qid
+app SafeCounter {
+    state step-text = "5"
+    state total = 10
+    state log = ["Started at 10"]
+
+    let step = clamp(round(number(step-text.trim()) ?? 1), 1, 50)
+
+    fn apply(sign) {
+        let next = clamp(total + sign * step, 0, 100)
+        if next == total {
+            log = (["Clamped at {next}"] + log).slice(0, 4)
+            return
+        }
+        total = next
+        log = (["{sign > 0 ? "+" : "-"}{step} -> {total}"] + log).slice(0, 4)
+    }
+
+    <window title="Safe habits demo" width={520} height={270} background={surface} color={on-surface}>
+        <col width="fill" height="fill" padding={20} gap={12}>
+            <row width="fill" gap={10} align="center">
+                <text size={13} color={on-surface-variant}>Step (1..50)</text>
+                <input bind={step-text} width={80} padding="6 10" radius={8} background={surface-low} />
+                <spacer />
+                <button class="btn" on-click={ apply(-1) }><text>-{step}</text></button>
+                <text width={52} text-align="center" font="mono" size={22} weight="bold">{total}</text>
+                <button class="btn primary" on-click={ apply(1) }><text>+{step}</text></button>
+            </row>
+            <progress value={total} max={100} width="fill" />
+            <col width="fill" grow={1} padding={12} gap={4} radius={10} background={surface-low}>
+                <text size={11} color={on-surface-variant}>Recent log (clamped to 0..100, invalid text safely falls back to 1)</text>
+                <each entry, i in log key={entry + text(i)}>
+                    <text font="mono" size={12}>{entry}</text>
+                </each>
+            </col>
+        </col>
+    </window>
+}
+style btn { padding: 6 14; radius: 8; background: surface-high; :hover { background: surface-highest } }
+style primary { background: primary; color: on-primary; :hover { background: primary } }
+```
+
+> tip: **Try changing this!** Type `"abc"` or `999` into the Step box and click `+`. Watch how `number(...) ?? 1` and `clamp(..., 1, 50)` keep the app completely safe instead of showing `NaN` or overflowing!
+
+---
+
+## [Lessons] "Capstone: build a full app"
+
+> Put everything together — state, derived let, persistence, timers, custom components, <slot />, <ring>, filtering, and smooth motion — in one polished Focus & Habit Tracker.
+> Online: https://qid-lang.vercel.app/learn/build-an-app
+
+Let's combine every idea from Lessons 1–9 into a real, polished application: a **Focus & Habit Tracker** with:
+- A live **countdown focus timer** (`every 1s`) with circular `<ring>` progress gauge.
+- **Add, toggle, filter, and delete habits** with stable `key={h.id}` and smooth `enter` / `layout` animations.
+- **Live derived completion percentage** (`let done`, `let pct`).
+- **Automatic persistence** with `save()` and `load()`.
+- A reusable **`Card` component** using `<slot />`.
+- **Theme-aware colors** so it looks crisp in both light and dark modes.
+
+## Play with the finished app
+
+```qid focus-habits.qid
+app FocusHabits {
+    state seconds-left = 25 * 60
+    state running = false
+    state filter = "all"
+    state draft = ""
+    state next-id = 4
+    state habits = load("capstone-habits", [
+        { id: 1, title: "Read one lesson", done: true },
+        { id: 2, title: "Build a live demo", done: false },
+        { id: 3, title: "Review shortcuts", done: false }
+    ])
+
+    let total-time = 25 * 60
+    let mins = floor(seconds-left / 60)
+    let secs = seconds-left % 60
+    let done-count = habits.filter(h => h.done).length
+    let pct = habits.length == 0 ? 0 : round(done-count * 100 / habits.length)
+    let visible = filter == "open" ? habits.filter(h => not h.done)
+        : filter == "done" ? habits.filter(h => h.done)
+        : habits
+
+    every 1s {
+        if running and seconds-left > 0 { seconds-left -= 1 }
+        if running and seconds-left == 0 {
+            running = false
+            notify("Focus complete", "Take a short break!")
+        }
+    }
+
+    watch habits { save("capstone-habits", habits) }
+
+    fn add-habit() {
+        let t = draft.trim()
+        if t == "" { return }
+        habits.push({ id: next-id, title: t, done: false })
+        next-id += 1
+        draft = ""
+    }
+
+    fn toggle-habit(id) {
+        habits = habits.map(h => h.id == id ? { id: h.id, title: h.title, done: not h.done } : h)
+    }
+
+    fn remove-habit(id) {
+        habits = habits.filter(h => h.id != id)
+    }
+
+    <window title="Focus & Habits" width={720} height={380} background={surface} color={on-surface}>
+        <row width="fill" height="fill" padding={18} gap={16}>
+            <Card title="Focus Timer" icon="timer" width={235}>
+                <box width={136} height={136} place="center">
+                    <ring width={136} height={136} value={total-time - seconds-left} max={total-time} thickness={10} />
+                    <col place="center" align="center" gap={2}>
+                        <text font="mono" size={26} weight="bold">{pad(mins, 2)}:{pad(secs, 2)}</text>
+                        <text size={11} color={on-surface-variant}>{running ? "Focusing" : "Paused"}</text>
+                    </col>
+                </box>
+                <row width="fill" gap={8} justify="center">
+                    <button class={running ? "btn" : "btn primary"} on-click={ running = not running }>
+                        <icon name={running ? "pause" : "play-arrow"} size={16} />
+                        <text size={12}>{running ? "Pause" : "Start"}</text>
+                    </button>
+                    <button class="btn" on-click={ running = false; seconds-left = total-time }>
+                        <icon name="refresh" size={16} />
+                    </button>
+                </row>
+                <divider />
+                <row width="fill" justify="between" align="center">
+                    <text size={12} color={on-surface-variant}>Habits done</text>
+                    <text font="mono" size={13} weight="semibold">{done-count}/{habits.length} ({pct}%)</text>
+                </row>
+                <progress value={pct} max={100} width="fill" />
+            </Card>
+
+            <Card title="Daily Habits" icon="check-circle" grow={1}>
+                <row width="fill" gap={8}>
+                    <input bind={draft} grow={1} placeholder="Add a habit..." padding="8 12" radius={10} background={surface-mid} on-submit={ add-habit() } />
+                    <button class="btn primary" on-click={ add-habit() }><text size={12}>Add</text></button>
+                </row>
+                <row width="fill" gap={6} align="center">
+                    <each f in ["all", "open", "done"] key={f}>
+                        <button class={filter == f ? "tab active" : "tab"} on-click={ filter = f }><text size={11}>{f}</text></button>
+                    </each>
+                    <spacer />
+                    <text size={11} color={on-surface-variant}>{visible.length} shown</text>
+                </row>
+                <scroll width="fill" grow={1} gap={6}>
+                    <if when={visible.length == 0}>
+                        <box width="fill" padding={24} radius={10} background={surface-mid}>
+                            <text place="center" size={12} color={on-surface-variant}>No habits in "{filter}".</text>
+                        </box>
+                    </if>
+                    <else>
+                        <each h in visible key={h.id}>
+                            <row width="fill" padding="8 10" gap={10} radius={10} background={surface-mid} align="center" enter="fade 180ms" animate="layout 200ms emphasized">
+                                <button class="icon-btn" on-click={ toggle-habit(h.id) }>
+                                    <icon name={h.done ? "check-circle" : "radio-button-unchecked"} filled={h.done} size={18} color={h.done ? primary : on-surface-variant} />
+                                </button>
+                                <text grow={1} size={13} color={h.done ? on-surface-variant : on-surface} lines={1}>{h.title}</text>
+                                <button class="icon-btn" on-click={ remove-habit(h.id) }>
+                                    <icon name="close" size={15} color={on-surface-variant} />
+                                </button>
+                            </row>
+                        </each>
+                    </else>
+                </scroll>
+            </Card>
+        </row>
+    </window>
+}
+
+component Card(title, icon) {
+    <col height="fill" padding={16} gap={12} radius={16} background={surface-low} border={outline-variant}>
+        <row gap={8} align="center">
+            <icon name={icon} size={18} color={primary} />
+            <text size={14} weight="semibold">{title}</text>
+        </row>
+        <slot />
+    </col>
+}
+
+style btn { padding: 7 14; gap: 6; radius: full; background: surface-high; :hover { background: surface-highest } :pressed { scale: 0.96 } }
+style primary { background: primary; color: on-primary; :hover { background: primary } }
+style tab { padding: 4 12; radius: full; background: surface-high }
+style active { background: on-surface; color: surface }
+style icon-btn { padding: 4; radius: full; :hover { background: alpha(on-surface, 0.08) } }
+```
+
+## Why this architecture scales
+
+- **Single source of truth**: `habits`, `filter`, `seconds-left`, and `running` are the only mutable `state` variables. Every percentage, filtered list, and clock string is a reactive `let`.
+- **Pure-feeling updates**: `toggle-habit` uses `.map()` and `remove-habit` uses `.filter()`, never mutating by fragile list index.
+- **Reusable shell**: `Card` wraps `<slot />` so both columns share identical border, padding, radius, and header spacing.
+- **Persistence in 1 line**: `watch habits { save("capstone-habits", habits) }` automatically saves every change without manual Save buttons.
+
+> tip: **Next-level challenges:**
+> 1. Add a 5-minute **Break** preset button alongside the 25-minute timer.
+> 2. Add a search `<input>` that filters `visible` with `search(habits, q, "title")`.
+> 3. Split `Card` into `parts.qid` and import it with `use "parts.qid"`.
 
 ---
 
@@ -3060,7 +3757,7 @@ shell WithSettings {
 
 ## Try it on Quin
 
-Panels only show in Quinland. `theme dev FOLDER` puts yours in place of the theme you have, and loads it again whenever you save. [Make a theme](/quinland/make-a-theme) goes through it.
+Panels only show in Quinland. `theme dev FOLDER` puts yours in place of the theme you have, and loads it again whenever you save. [Make a theme](/quinland/make-a-theme) goes through it — and check out the [Aurora 1.4.0 gallery & source walkthrough](/quinland/aurora) to see a complete real-world desktop written in `.qid`.
 
 ---
 
@@ -3251,9 +3948,22 @@ A `rule` is a text from the title of a window, a colon, and `float`, `fullscreen
 
 Aurora has a bar, an overview with search, a dock, a sidebar, widgets on the desktop, pop-ups, a wallpaper picker, a power screen, its own settings and its own file manager. All of it is in `.qid`, and its colours come from your wallpaper.
 
+![Aurora 1.4.0 running on Quin OS — top bar, shaped analog clock, weather, week calendar, greeting, system stats, music player and bottom audio visualizer.](/images/aurora/preview.png)
+
 ```bash
 theme use aurora
 ```
+
+## Gallery
+
+Every panel below is rendered directly from Aurora 1.4.0's real `.qid` source files (`bar.qid`, `overview.qid`, `sidebar.qid`, `settings.qid`, `power.qid`, `files.qid`) using the same engine that powers this site.
+
+- **Desktop & widgets** (https://qid-lang.vercel.app/images/aurora/desktop.png): `shell.qid`, `bar.qid`, and `widgets.qid` — dynamic wallpaper colors with live CPU, memory, disk, clock, weather, and media cards.
+- **Overview & search** (https://qid-lang.vercel.app/images/aurora/overview.png): `overview.qid` (press Super) — search apps or calculate sums, and jump across workspaces.
+- **Quick sidebar** (https://qid-lang.vercel.app/images/aurora/sidebar.png): `sidebar.qid` — quick toggles, volume slider, notifications, and calendar.
+- **Aurora settings** (https://qid-lang.vercel.app/images/aurora/settings.png): `settings.qid` — live light/dark switch, wallpaper accent palette, bar edge/style, dock, and desktop widget controls.
+- **Power screen** (https://qid-lang.vercel.app/images/aurora/power.png): `power.qid` (Super+Escape) — lock, suspend, sign out, monitor, restart, and power off.
+- **File manager** (https://qid-lang.vercel.app/images/aurora/files.png): `files.qid` & `file-parts.qid` (Super+E) — standalone `.qid` app with image thumbnails, grid/list view, search, and Trash.
 
 ## Using it
 

@@ -3,38 +3,224 @@ export interface DocMeta { section: string; slug: string; href: string; title: s
 export const DOC_INDEX: DocMeta[] = [
  {
   "section": "learn",
-  "slug": "easy-basics",
-  "href": "/learn/easy-basics",
-  "title": "Your first window",
-  "summary": "Write a window, start it, and let it react to a click.",
+  "slug": "start-from-zero",
+  "href": "/learn/start-from-zero",
+  "title": "Start from zero",
+  "summary": "Never written a single line of code? Learn what a program is, how variables and types work, and read your first .qid app line by line.",
   "level": "Easy",
-  "minutes": 10,
+  "minutes": 12,
   "order": 1,
-  "label": "1. Your first window",
+  "label": "1. Start from zero",
   "demo": "",
   "headings": [
    [
-    "a-program",
-    "A program"
+    "what-is-a-program",
+    "What is a program?"
    ],
    [
-    "start-it-on-quin",
-    "Start it on Quin"
+    "variables-labeled-boxes-that-remember-values",
+    "Variables: labeled boxes that remember values"
    ],
    [
-    "what-each-part-does",
-    "What each part does"
+    "the-four-basic-kinds-of-values-types",
+    "The four basic kinds of values (types)"
    ],
    [
-    "properties",
-    "Properties"
+    "doing-math-and-combining-text",
+    "Doing math and combining text"
    ],
    [
-    "lines-of-code",
-    "Lines of code"
+    "reading-error-messages-without-panicking",
+    "Reading error messages without panicking"
+   ],
+   [
+    "reading-a-tiny-qid-app-line-by-line",
+    "Reading a tiny .qid app line by line"
    ]
   ],
-  "names": []
+  "names": [
+   [
+    "Number",
+    "Whole or decimal numbers: `0`, `42`, `3.14`, `-10`. No quotes around them",
+    "the-four-basic-kinds-of-values-types"
+   ],
+   [
+    "Text",
+    "Words, letters, or symbols inside double quotes: `\"Hello\"`, `\"Ada\"`, `\"42\"`",
+    "the-four-basic-kinds-of-values-types"
+   ],
+   [
+    "Boolean",
+    "Only two values exist: `true` (yes / on) or `false` (no / off)",
+    "the-four-basic-kinds-of-values-types"
+   ],
+   [
+    "nil",
+    "Means \"nothing here yet\" or \"empty\" (you can also write `null`)",
+    "the-four-basic-kinds-of-values-types"
+   ]
+  ]
+ },
+ {
+  "section": "learn",
+  "slug": "easy-basics",
+  "href": "/learn/easy-basics",
+  "title": "Your first window",
+  "summary": "Understand tags, nesting, quotes vs braces, styles, and button clicks — and run your first .qid program on Quin OS or right here.",
+  "level": "Easy",
+  "minutes": 10,
+  "order": 2,
+  "label": "2. Your first window",
+  "demo": "",
+  "headings": [
+   [
+    "your-first-interactive-program",
+    "Your first interactive program"
+   ],
+   [
+    "start-it-on-quin-os",
+    "Start it on Quin OS"
+   ],
+   [
+    "line-by-line-anatomy",
+    "Line-by-line anatomy"
+   ],
+   [
+    "nesting-tags-boxes-inside-boxes",
+    "Nesting tags (boxes inside boxes)"
+   ],
+   [
+    "quotes-vs-braces-the-golden-rule",
+    "Quotes vs braces — the golden rule"
+   ],
+   [
+    "running-multiple-steps-on-click",
+    "Running multiple steps on click"
+   ]
+  ],
+  "names": [
+   [
+    "Quotes `\"...\"`",
+    "Fixed words: `align=\"center\"`, `weight=\"bold\"`, `title=\"Hello\"`, `class=\"key\"`",
+    "quotes-vs-braces-the-golden-rule"
+   ],
+   [
+    "Braces `{...}`",
+    "Numbers, variables, colors, or formulas: `size={24}`, `gap={12}`, `background={surface}`, ",
+    "quotes-vs-braces-the-golden-rule"
+   ],
+   [
+    "Flag alone",
+    "True/false switches turned on: `filled`, `clip`, `glass`, `wrap`, `disabled`, `password`",
+    "quotes-vs-braces-the-golden-rule"
+   ]
+  ]
+ },
+ {
+  "section": "learn",
+  "slug": "decisions",
+  "href": "/learn/decisions",
+  "title": "Making decisions",
+  "summary": "Teach your app to choose with if, else if, else, switch-case patterns, ternary shortcuts, null safety, and conditional UI tags.",
+  "level": "Easy",
+  "minutes": 15,
+  "order": 3,
+  "label": "3. Making decisions",
+  "demo": "",
+  "headings": [
+   [
+    "asking-yes-no-questions-comparisons",
+    "Asking yes/no questions (comparisons)"
+   ],
+   [
+    "if-else-if-and-else",
+    "if, else if, and else"
+   ],
+   [
+    "what-about-switch-case",
+    "What about switch / case?"
+   ],
+   [
+    "the-quick-shortcut-ternary",
+    "The quick shortcut: ternary ? :"
+   ],
+   [
+    "handling-nothing-safely-and",
+    "Handling \"nothing\" safely: ?? and ?."
+   ],
+   [
+    "choosing-what-appears-on-screen-if-else-if-else",
+    "Choosing what appears on screen: <if>, <else-if>, <else>"
+   ]
+  ],
+  "names": [
+   [
+    "== and !=",
+    "Equal to (`a == 5`), and not equal to (`a != 5`)",
+    "asking-yes-no-questions-comparisons"
+   ],
+   [
+    "< and <=",
+    "Less than (`a < 10`), and less than or equal (`a <= 10`)",
+    "asking-yes-no-questions-comparisons"
+   ],
+   [
+    "> and >=",
+    "Greater than (`a > 0`), and greater than or equal (`a >= 0`)",
+    "asking-yes-no-questions-comparisons"
+   ],
+   [
+    "and, or, not",
+    "Combine rules (`age >= 18 and has-id`, `a or b`, `not done`). `&&`, `||`, `!` mean the sam",
+    "asking-yes-no-questions-comparisons"
+   ]
+  ]
+ },
+ {
+  "section": "learn",
+  "slug": "loops",
+  "href": "/learn/loops",
+  "title": "Loops & repeating work",
+  "summary": "Stop copy-pasting code — repeat actions with for, while, range, break, continue, nested loops, and build dynamic UIs with <each>.",
+  "level": "Easy",
+  "minutes": 15,
+  "order": 4,
+  "label": "4. Loops & repeating",
+  "demo": "",
+  "headings": [
+   [
+    "for-visit-every-item-in-a-list",
+    "for: visit every item in a list"
+   ],
+   [
+    "making-number-lists-with-range",
+    "Making number lists with range()"
+   ],
+   [
+    "while-break-and-continue",
+    "while, break, and continue"
+   ],
+   [
+    "nested-loops-a-loop-inside-a-loop",
+    "Nested loops (a loop inside a loop)"
+   ],
+   [
+    "repeating-ui-tags-with-each-and-key",
+    "Repeating UI tags with <each> and key"
+   ]
+  ],
+  "names": [
+   [
+    "range(5)",
+    "`[0, 1, 2, 3, 4]` — stops **before** 5 (5 items total)",
+    "making-number-lists-with-range"
+   ],
+   [
+    "range(1, 5)",
+    "`[1, 2, 3, 4, 5]` — **includes** both 1 and 5!",
+    "making-number-lists-with-range"
+   ]
+  ]
  },
  {
   "section": "learn",
@@ -44,8 +230,8 @@ export const DOC_INDEX: DocMeta[] = [
   "summary": "Put things next to each other, give them room, and use colours that follow the wallpaper.",
   "level": "Easy",
   "minutes": 15,
-  "order": 2,
-  "label": "2. Layout and looks",
+  "order": 5,
+  "label": "5. Layout and looks",
   "demo": "",
   "headings": [
    [
@@ -79,8 +265,8 @@ export const DOC_INDEX: DocMeta[] = [
   "summary": "Keep what changes in one place, work the rest out from it, and make tags of your own.",
   "level": "Medium",
   "minutes": 20,
-  "order": 3,
-  "label": "3. State and components",
+  "order": 6,
+  "label": "6. State & components",
   "demo": "",
   "headings": [
    [
@@ -126,8 +312,8 @@ export const DOC_INDEX: DocMeta[] = [
   "summary": "Sliders, switches, icons and progress, and how to make a change move instead of jump.",
   "level": "Medium",
   "minutes": 15,
-  "order": 4,
-  "label": "4. Controls and motion",
+  "order": 7,
+  "label": "7. Controls & motion",
   "demo": "",
   "headings": [
    [
@@ -165,8 +351,8 @@ export const DOC_INDEX: DocMeta[] = [
   "summary": "The part of the language that works things out, up to writing your own algorithms.",
   "level": "Medium",
   "minutes": 20,
-  "order": 5,
-  "label": "5. Functions and lists",
+  "order": 8,
+  "label": "8. Functions & lists",
   "demo": "",
   "headings": [
    [
@@ -198,14 +384,109 @@ export const DOC_INDEX: DocMeta[] = [
  },
  {
   "section": "learn",
+  "slug": "debugging",
+  "href": "/learn/debugging",
+  "title": "Debugging & thinking like a programmer",
+  "summary": "Learn how to break any app idea into small pieces, read errors calmly, use print(), and avoid the 8 most common .qid bugs.",
+  "level": "Medium",
+  "minutes": 15,
+  "order": 9,
+  "label": "9. Debugging & mindset",
+  "demo": "",
+  "headings": [
+   [
+    "how-to-plan-any-app-before-writing-a-line",
+    "How to plan any app before writing a line"
+   ],
+   [
+    "the-top-8-real-qid-mistakes-and-exact-fixes",
+    "The top 8 real .qid mistakes (and exact fixes)"
+   ],
+   [
+    "finding-sneaky-bugs-with-print",
+    "Finding sneaky bugs with print()"
+   ],
+   [
+    "defensive-coding-in-action",
+    "Defensive coding in action"
+   ]
+  ],
+  "names": [
+   [
+    "`a-b` instead of `a - b`",
+    "Dashes belong to names! Always put spaces around `-` when subtracting.",
+    "the-top-8-real-qid-mistakes-and-exact-fixes"
+   ],
+   [
+    "`range(5)` vs `range(1, 5)`",
+    "One number stops at `4`; two numbers **include** `5`. Check which one you meant.",
+    "the-top-8-real-qid-mistakes-and-exact-fixes"
+   ],
+   [
+    "Changing a list parameter",
+    "Lists are value types! Calling `list.push(x)` inside a helper edits a **copy** — `return l",
+    "the-top-8-real-qid-mistakes-and-exact-fixes"
+   ],
+   [
+    "`key={i}` on a changing list",
+    "Removing item `0` shifts every index down and confuses animations. Use a unique `key={item",
+    "the-top-8-real-qid-mistakes-and-exact-fixes"
+   ],
+   [
+    "Animating `padding` or `margin`",
+    "Neither is animatable. Use `animate=\"layout 220ms emphasized\"` instead.",
+    "the-top-8-real-qid-mistakes-and-exact-fixes"
+   ],
+   [
+    "`switch` / `case` keyword",
+    "Not in `.qid`. Use `if / else if / else`, record lookup `{ ... }[k] ?? default`, or ternar",
+    "the-top-8-real-qid-mistakes-and-exact-fixes"
+   ],
+   [
+    "`border=\"{w} primary\"`",
+    "Quotes don't interpolate `{...}` on `border`. Use `border={w > 0 ? \"{floor(w)} primary\" : ",
+    "the-top-8-real-qid-mistakes-and-exact-fixes"
+   ],
+   [
+    "Parameter hides a built-in",
+    "Naming a component prop `open` or `text` hides the built-in function of the same name. Ren",
+    "the-top-8-real-qid-mistakes-and-exact-fixes"
+   ]
+  ]
+ },
+ {
+  "section": "learn",
+  "slug": "build-an-app",
+  "href": "/learn/build-an-app",
+  "title": "\"Capstone: build a full app\"",
+  "summary": "Put everything together — state, derived let, persistence, timers, custom components, <slot />, <ring>, filtering, and smooth motion — in one polished Focus & Habit Tracker.",
+  "level": "Hard",
+  "minutes": 25,
+  "order": 10,
+  "label": "10. Capstone: full app",
+  "demo": "",
+  "headings": [
+   [
+    "play-with-the-finished-app",
+    "Play with the finished app"
+   ],
+   [
+    "why-this-architecture-scales",
+    "Why this architecture scales"
+   ]
+  ],
+  "names": []
+ },
+ {
+  "section": "learn",
   "slug": "desktop-and-files",
   "href": "/learn/desktop-and-files",
   "title": "The desktop and its files",
   "summary": "Read the time, the music or a folder as if they were your own state, and ask Quin to do things.",
   "level": "Medium",
   "minutes": 15,
-  "order": 6,
-  "label": "6. Desktop and files",
+  "order": 11,
+  "label": "11. Desktop and files",
   "demo": "",
   "headings": [
    [
@@ -239,8 +520,8 @@ export const DOC_INDEX: DocMeta[] = [
   "summary": "Make a bar, a panel that slides in, a launcher and widgets on the desktop.",
   "level": "Hard",
   "minutes": 25,
-  "order": 7,
-  "label": "7. Panels for Quinland",
+  "order": 12,
+  "label": "12. Panels for Quinland",
   "demo": "",
   "headings": [
    [
@@ -805,6 +1086,10 @@ export const DOC_INDEX: DocMeta[] = [
   "label": "Aurora",
   "demo": "",
   "headings": [
+   [
+    "gallery",
+    "Gallery"
+   ],
    [
     "using-it",
     "Using it"

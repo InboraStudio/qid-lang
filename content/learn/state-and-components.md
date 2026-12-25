@@ -1,10 +1,10 @@
 ---
 title: State and components
-label: 3. State and components
+label: 6. State & components
 summary: Keep what changes in one place, work the rest out from it, and make tags of your own.
 level: Medium
 minutes: 20
-order: 3
+order: 6
 ---
 ## What changes, and what follows
 
@@ -146,3 +146,5 @@ A name between the brackets hides a function with the same name. In a component 
 Something that comes and goes with `<if>` cannot be the only thing in a component. Put it in a `box` or `col`.
 
 A name may have a dash in it, so `a-b` is one name. A subtraction needs spaces: `a - b`.
+
+> tip: **Try changing this!** Open `cards.qid`, add a third `<Card title="Brightness" icon="brightness-6">` with a slider, and reuse the exact same `Card` component without duplicating its layout!

@@ -1,10 +1,10 @@
 ---
 title: Panels for Quinland
-label: 7. Panels for Quinland
+label: 12. Panels for Quinland
 summary: Make a bar, a panel that slides in, a launcher and widgets on the desktop.
 level: Hard
 minutes: 25
-order: 7
+order: 12
 ---
 In [Quinland](/quinland), everything around the windows is a `.qid` program: a `shell`. It has surfaces instead of windows. They share their state, because they are all part of the same program.
 
@@ -67,4 +67,4 @@ shell WithSettings {
 
 ## Try it on Quin
 
-Panels only show in Quinland. `theme dev FOLDER` puts yours in place of the theme you have, and loads it again whenever you save. [Make a theme](/quinland/make-a-theme) goes through it.
+Panels only show in Quinland. `theme dev FOLDER` puts yours in place of the theme you have, and loads it again whenever you save. [Make a theme](/quinland/make-a-theme) goes through it — and check out the [Aurora 1.4.0 gallery & source walkthrough](/quinland/aurora) to see a complete real-world desktop written in `.qid`.

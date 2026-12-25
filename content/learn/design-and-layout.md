@@ -1,10 +1,10 @@
 ---
 title: Layout and looks
-label: 2. Layout and looks
+label: 5. Layout and looks
 summary: Put things next to each other, give them room, and use colours that follow the wallpaper.
 level: Easy
 minutes: 15
-order: 2
+order: 5
 ---
 Everything is a box inside another box. Five tags decide how what is inside them is placed.
 
@@ -111,4 +111,4 @@ component Colour(name, back, ink) {
 
 On `primary` you write in `on-primary`, on `surface` in `on-surface`, and so on. That way there is always enough contrast. [All colour names](/reference/colors).
 
-> tip: `alpha(surface, 0.8)` makes a colour see-through, `mix(a, b, 0.5)` is halfway between two, and `gradient(90, a, b)` runs from one to the other at an angle.
+> tip: `alpha(surface, 0.8)` makes a colour see-through, `mix(a, b, 0.5)` is halfway between two, and `gradient(90, a, b)` runs from one to the other at an angle. **Try changing this:** open `align.qid`, add a fourth height (`90`) to `[30, 70, 46]`, and test `justify="around"` with `align="stretch"`.

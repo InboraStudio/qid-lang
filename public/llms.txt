@@ -3,11 +3,16 @@
 > The language for programs and desktops on Quin OS. A .qid file describes windows (`app`) or the panels of the Quinland desktop (`shell`), what they show, and what happens when they are used. `qid run file.qid` starts it.
 
 ## Lessons
-- [Your first window](https://qid-lang.vercel.app/learn/easy-basics): Write a window, start it, and let it react to a click.
+- [Start from zero](https://qid-lang.vercel.app/learn/start-from-zero): Never written a single line of code? Learn what a program is, how variables and types work, and read your first .qid app line by line.
+- [Your first window](https://qid-lang.vercel.app/learn/easy-basics): Understand tags, nesting, quotes vs braces, styles, and button clicks — and run your first .qid program on Quin OS or right here.
+- [Making decisions](https://qid-lang.vercel.app/learn/decisions): Teach your app to choose with if, else if, else, switch-case patterns, ternary shortcuts, null safety, and conditional UI tags.
+- [Loops & repeating work](https://qid-lang.vercel.app/learn/loops): Stop copy-pasting code — repeat actions with for, while, range, break, continue, nested loops, and build dynamic UIs with <each>.
 - [Layout and looks](https://qid-lang.vercel.app/learn/design-and-layout): Put things next to each other, give them room, and use colours that follow the wallpaper.
 - [State and components](https://qid-lang.vercel.app/learn/state-and-components): Keep what changes in one place, work the rest out from it, and make tags of your own.
 - [Controls, pictures and motion](https://qid-lang.vercel.app/learn/widgets-and-motion): Sliders, switches, icons and progress, and how to make a change move instead of jump.
 - [Functions, lists and loops](https://qid-lang.vercel.app/learn/logic-and-lists): The part of the language that works things out, up to writing your own algorithms.
+- [Debugging & thinking like a programmer](https://qid-lang.vercel.app/learn/debugging): Learn how to break any app idea into small pieces, read errors calmly, use print(), and avoid the 8 most common .qid bugs.
+- ["Capstone: build a full app"](https://qid-lang.vercel.app/learn/build-an-app): Put everything together — state, derived let, persistence, timers, custom components, <slot />, <ring>, filtering, and smooth motion — in one polished Focus & Habit Tracker.
 - [The desktop and its files](https://qid-lang.vercel.app/learn/desktop-and-files): Read the time, the music or a folder as if they were your own state, and ask Quin to do things.
 - [Panels for Quinland](https://qid-lang.vercel.app/learn/quinland-panels): Make a bar, a panel that slides in, a launcher and widgets on the desktop.
 - [How a .qid program runs](https://qid-lang.vercel.app/learn/how-it-works): What happens between saving a file and seeing it, and why only a part of the screen is drawn again.

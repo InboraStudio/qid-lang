@@ -5,8 +5,23 @@ order: 4
 ---
 Aurora has a bar, an overview with search, a dock, a sidebar, widgets on the desktop, pop-ups, a wallpaper picker, a power screen, its own settings and its own file manager. All of it is in `.qid`, and its colours come from your wallpaper.
 
+![Aurora 1.4.0 running on Quin OS — top bar, shaped analog clock, weather, week calendar, greeting, system stats, music player and bottom audio visualizer.](/images/aurora/preview.png)
+
 ```bash
 theme use aurora
+```
+
+## Gallery
+
+Every panel below is rendered directly from Aurora 1.4.0's real `.qid` source files (`bar.qid`, `overview.qid`, `sidebar.qid`, `settings.qid`, `power.qid`, `files.qid`) using the same engine that powers this site.
+
+```gallery
+/images/aurora/desktop.png | Desktop & widgets | `shell.qid`, `bar.qid`, and `widgets.qid` — dynamic wallpaper colors with live CPU, memory, disk, clock, weather, and media cards.
+/images/aurora/overview.png | Overview & search | `overview.qid` (press Super) — search apps or calculate sums, and jump across workspaces.
+/images/aurora/sidebar.png | Quick sidebar | `sidebar.qid` — quick toggles, volume slider, notifications, and calendar.
+/images/aurora/settings.png | Aurora settings | `settings.qid` — live light/dark switch, wallpaper accent palette, bar edge/style, dock, and desktop widget controls.
+/images/aurora/power.png | Power screen | `power.qid` (Super+Escape) — lock, suspend, sign out, monitor, restart, and power off.
+/images/aurora/files.png | File manager | `files.qid` & `file-parts.qid` (Super+E) — standalone `.qid` app with image thumbnails, grid/list view, search, and Trash.
 ```
 
 ## Using it
