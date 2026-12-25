@@ -18,6 +18,7 @@ interface SearchItem {
 const GROUP: Record<string, string> = { learn: "Lessons", quinland: "Quinland", reference: "Reference" };
 
 const ITEMS: SearchItem[] = [
+  { label: "Knowledge Panel", hint: "Download complete .qid AI knowledge pack (.md)", href: "/knowledge", group: "Pages", icon: BookOpen },
   { label: "Playground", hint: "Write .qid and see it run", href: "/playground", group: "Pages", icon: Code2 },
   { label: "Algorithm lab", hint: "Data structures and algorithms, step by step", href: "/logic-lab", group: "Pages", icon: Cpu },
   { label: "What is new", hint: "In the language, Quinland and this site", href: "/releases", group: "Pages", icon: BookOpen },

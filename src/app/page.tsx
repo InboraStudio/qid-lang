@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { ArrowRight, AppWindow, PanelTop, Palette, Waves, Radio, FolderOpen } from "lucide-react";
+import { ArrowRight, AppWindow, PanelTop, Palette, Waves, Radio, FolderOpen, Download, Sparkles } from "lucide-react";
 import { SITE_URL, LAB_COUNT } from "@/content/site";
+import { KNOWLEDGE_STATS } from "@/content/knowledge-stats.gen";
 import { LESSONS } from "@/content/docs";
 import { FAQ_ITEMS } from "@/content/faq";
 import { sourceOf } from "@/content/programs";
@@ -55,6 +56,28 @@ export default function HomePage() {
               <span className="block text-[13.5px] leading-relaxed text-muted-foreground">{text}</span>
             </Link>
           ))}
+        </div>
+      </section>
+
+      <section className="mt-12 flex flex-col justify-between gap-4 rounded-xl border border-border bg-card/60 p-6 sm:flex-row sm:items-center">
+        <div className="space-y-1.5">
+          <h2 className="flex items-center gap-2 text-lg font-semibold tracking-tight text-foreground">
+            <Sparkles className="h-4 w-4 text-muted-foreground" />
+            Learn faster with any AI
+          </h2>
+          <p className="max-w-xl text-[13.5px] leading-relaxed text-muted-foreground">
+            Download one <code className="font-mono text-[0.9em] text-foreground">.md</code> pack ({Math.round(KNOWLEDGE_STATS.complete.bytes / 1024)} KB) containing every tag, logical tag, design property, loop, switch/case pattern, and working example — ready for ChatGPT, Claude, Gemini, or Cursor.
+          </p>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2">
+          <Button asChild size="sm">
+            <a href="/qid-complete-knowledge.md" download="qid-complete-knowledge.md">
+              <Download className="h-3.5 w-3.5" /> Download .md
+            </a>
+          </Button>
+          <Button asChild variant="outline" size="sm">
+            <Link href="/knowledge">Open Knowledge Panel</Link>
+          </Button>
         </div>
       </section>
 

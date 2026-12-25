@@ -36,6 +36,11 @@
 - [Files](https://qid-lang.vercel.app/reference/files): Folders that keep themselves up to date, copying, the Trash and searching.
 - [Commands](https://qid-lang.vercel.app/reference/cli): What to type in the terminal.
 
+## AI Knowledge Packs (.md downloads)
+- [Complete Knowledge Pack](https://qid-lang.vercel.app/qid-complete-knowledge.md): 100% of .qid syntax, tags, logical tags, design properties, control flow, switch/case patterns, loops, reference, lessons, Quinland, and working programs in one .md file.
+- [Compact AI Cheat Sheet](https://qid-lang.vercel.app/qid-ai-cheatsheet.md): low-token quick reference + base examples + anti-hallucination rules for system prompts.
+- [Knowledge Panel](https://qid-lang.vercel.app/knowledge): custom builder, preview, and one-click downloads.
+
 ## Try it
 - [Playground](https://qid-lang.vercel.app/playground): write .qid and see it run in the browser.
 - [Algorithm lab](https://qid-lang.vercel.app/logic-lab): data structures and algorithms, step by step.

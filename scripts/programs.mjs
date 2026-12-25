@@ -35,12 +35,14 @@ const index = Object.entries(docs).map(([file, text]) => {
 await writeFile(path.join(root, "src/content/docs-index.gen.ts"), `// Made by scripts/programs.mjs from content/. Change it there.\nexport interface DocMeta { section: string; slug: string; href: string; title: string; summary: string; level: string; minutes: number; order: number; label: string; demo: string; headings: [string, string][]; names: [string, string, string][] }\nexport const DOC_INDEX: DocMeta[] = ${JSON.stringify(index, null, 1)};\n`);
 
 // The same pages for language models, as plain text.
+import { buildKnowledgePacks } from "./knowledge.mjs";
 const SITE = "https://qid-lang.vercel.app";
 const names = { learn: "Lessons", quinland: "Quinland", reference: "Reference" };
 const order = ["learn", "quinland", "reference"];
 const programs = await walk("programs", ".qid");
+await buildKnowledgePacks({ root, docs, index, programs });
 const about = "# QID (.qid)\n\n> The language for programs and desktops on Quin OS. A .qid file describes windows (`app`) or the panels of the Quinland desktop (`shell`), what they show, and what happens when they are used. `qid run file.qid` starts it.\n";
-await writeFile(path.join(root, "public/llms.txt"), about + order.map((s) => `\n## ${names[s]}\n` + index.filter((d) => d.section === s).map((d) => `- [${d.title}](${SITE}${d.href}): ${d.summary}`).join("\n") + "\n").join("") + `\n## Try it\n- [Playground](${SITE}/playground): write .qid and see it run in the browser.\n- [Algorithm lab](${SITE}/logic-lab): data structures and algorithms, step by step.\n\n## Everything in one file\n- [llms-full.txt](${SITE}/llms-full.txt)\n`);
+await writeFile(path.join(root, "public/llms.txt"), about + order.map((s) => `\n## ${names[s]}\n` + index.filter((d) => d.section === s).map((d) => `- [${d.title}](${SITE}${d.href}): ${d.summary}`).join("\n") + "\n").join("") + `\n## AI Knowledge Packs (.md downloads)\n- [Complete Knowledge Pack](${SITE}/qid-complete-knowledge.md): 100% of .qid syntax, tags, logical tags, design properties, control flow, switch/case patterns, loops, reference, lessons, Quinland, and working programs in one .md file.\n- [Compact AI Cheat Sheet](${SITE}/qid-ai-cheatsheet.md): low-token quick reference + base examples + anti-hallucination rules for system prompts.\n- [Knowledge Panel](${SITE}/knowledge): custom builder, preview, and one-click downloads.\n\n## Try it\n- [Playground](${SITE}/playground): write .qid and see it run in the browser.\n- [Algorithm lab](${SITE}/logic-lab): data structures and algorithms, step by step.\n\n## Everything in one file\n- [llms-full.txt](${SITE}/llms-full.txt)\n`);
 await writeFile(path.join(root, "public/llms-full.txt"), about + index.filter((d) => d.slug !== "first-version").sort((a, b) => order.indexOf(a.section) - order.indexOf(b.section) || a.order - b.order).map((d) => {
   const body = docs[`${d.section}/${d.slug}.md`].replace(/^---[\s\S]*?\n---\n/, "").replace(/```live (\S+)\n```/g, (_, id) => "```qid " + id.split("/")[1] + ".qid\n" + programs[`${id}.qid`] + "```");
   return `\n# ${names[d.section]}: ${d.title}\n\n${d.summary}\n\n${body}`;
